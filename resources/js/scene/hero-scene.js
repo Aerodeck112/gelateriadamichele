@@ -1,10 +1,12 @@
-// Hero scene – "De la laborator la cornet".
-// A procedural waffle cone with one generous gelato scoop, rendered on demand with three.js.
+// Scena cornetului – „De la laborator la cornet”.
+// Un cornet procedural, modelat după produsul real (vafă aurie cu relief pătrat, șervețel alb cu bandă
+// închisă, o cupă generoasă pusă cu spatula), desenat la cerere cu three.js.
 //
-//   const scene = await mountHeroScene(canvas, { flavors, initial, reducedMotion, lowPower, onContextLost });
+//   const scene = await mountHeroScene(canvas, { flavors, initial, reducedMotion, lowPower, config, onContextLost });
 //   scene.setFlavor('fistic'); scene.setScroll(0.4); scene.setPointer(0.2, -0.1);
 //
-// Rejects with an Error whose `code === 'NO_WEBGL'` when a WebGL context cannot be created.
+// `config` vine din setările „scena” (vezi Site::DEFAULTS) – toate cheile sunt opționale și limitate aici.
+// Respinge cu un Error având `code === 'NO_WEBGL'` când nu se poate crea un context WebGL.
 import {
     BackSide,
     BoxGeometry,
@@ -27,18 +29,18 @@ import {
     Vector3,
     WebGLRenderer,
 } from 'three';
-import { CONE, SCOOP, buildConeGeometry, buildPlugGeometry, buildScoopGeometry, buildToppingAnchors, buildToppingGeometry } from './geometry.js';
+import { buildConeGeometry, buildScoopGeometry, buildSleeveGeometry, buildToppingAnchors, buildToppingGeometry, makeDims } from './geometry.js';
 import {
     createConeMaterial,
     createGroundMaterial,
     createScoopMaterial,
+    createSleeveMaterial,
     createToppingMaterial,
     flavorParams,
 } from './materials.js';
 
 const ENTRY_MS = 880;
 const FLAVOR_MS = 450;
-const PIVOT_Y = 1.6;
 
 const TOPPINGS = {
     alune: { colors: ['#c99a62', '#a9743e', '#e3c290', '#8a5a2c'], scale: [0.054, 0.044, 0.05], count: 30 },
@@ -50,6 +52,32 @@ const TOPPINGS = {
 const easeOutCubic = (t) => 1 - Math.pow(1 - t, 3);
 const easeInOut = (t) => t * t * (3 - 2 * t);
 const clamp = (x, a, b) => (x < a ? a : x > b ? b : x);
+
+const HEX = /^#[0-9a-f]{6}$/i;
+const num = (v, def, a, b) => {
+    const n = typeof v === 'string' ? parseFloat(v.replace(',', '.')) : Number(v);
+    return Number.isFinite(n) ? clamp(n, a, b) : def;
+};
+const bool = (v, def) => (v === undefined || v === null || v === '' ? def : !(v === false || v === 0 || v === '0' || v === 'false'));
+const hex = (v, def) => (typeof v === 'string' && HEX.test(v.trim()) ? v.trim() : def);
+
+/** Configurarea scenei, cu valori implicite și limite sănătoase (orice vine greșit din setări e ignorat). */
+export function normalizeConfig(c) {
+    c = c && typeof c === 'object' ? c : {};
+    return {
+        cone_color: hex(c.cone_color, '#d9a866'),
+        cone_height: num(c.cone_height, 1, 0.7, 1.4),
+        cone_width: num(c.cone_width, 1, 0.7, 1.4),
+        waffle_density: num(c.waffle_density, 1, 0.5, 2),
+        waffle_pattern: c.waffle_pattern === 'romb' ? 'romb' : 'patrat',
+        scoop_size: num(c.scoop_size, 1, 0.75, 1.35),
+        scoops: Math.round(num(c.scoops, 1, 1, 3)),
+        sleeve: bool(c.sleeve, true),
+        sleeve_height: num(c.sleeve_height, 0.55, 0.3, 0.75),
+        sleeve_color: hex(c.sleeve_color, '#f8f6f1'),
+        sleeve_band_color: hex(c.sleeve_band_color, '#1f1b1a'),
+    };
+}
 
 function noWebGL(cause) {
     const err = new Error('WebGL is not available');
@@ -98,7 +126,7 @@ function buildEnvironment(renderer) {
 
 export async function mountHeroScene(
     canvas,
-    { flavors = [], initial, reducedMotion = false, lowPower = false, onContextLost } = {},
+    { flavors = [], initial, reducedMotion = false, lowPower = false, config, onContextLost } = {},
 ) {
     if (!canvas || typeof canvas.getContext !== 'function') throw noWebGL();
     if (typeof window === 'undefined' || !window.WebGL2RenderingContext) throw noWebGL();
@@ -135,8 +163,17 @@ export async function mountHeroScene(
     scene.environment = envTarget.texture;
     scene.environmentIntensity = 0.62;
 
+    const cfg = normalizeConfig(config);
+    const D = makeDims(cfg);
+    // Modelul stă cu punctul cel mai de jos (vârful hârtiei sau al vafei) pe sol, la y=0.
+    const baseY = D.sleeveExt;
+    const scoopY0 = baseY + D.scoopY; // originea primei cupe
+    const totalH = scoopY0 + (D.scoops - 1) * D.scoopStep + D.scoopTop * (D.scoops > 1 ? 0.9 : 1);
+    const halfW = Math.max(D.skirtR * 1.3, D.topRadius) + 0.1 * totalH + 0.08;
+    const PIVOT_Y = totalH * 0.45;
+
     const camera = new PerspectiveCamera(26, 1, 0.5, 60);
-    const lookAt = new Vector3(0.05, 1.72, 0);
+    const lookAt = new Vector3(0.05, totalH * 0.5 - 0.04, 0);
 
     // Side studio lighting: key from the left, soft cool fill from the right, subtle warm rim from behind.
     const key = new DirectionalLight(0xfff1dc, 2.5);
@@ -147,7 +184,7 @@ export async function mountHeroScene(
     key.shadow.mapSize.set(shadowSize, shadowSize);
     key.shadow.camera.left = -3.2;
     key.shadow.camera.right = 3.2;
-    key.shadow.camera.top = 3.6;
+    key.shadow.camera.top = 4.6;
     key.shadow.camera.bottom = -5.6;
     key.shadow.camera.near = 1;
     key.shadow.camera.far = 22;
@@ -169,36 +206,55 @@ export async function mountHeroScene(
     stage.add(pivot);
     scene.add(stage);
 
-    const coneGeo = buildConeGeometry(lowPower ? { radial: 128, rows: 84 } : { radial: 224, rows: 150 });
-    const coneMat = createConeMaterial();
+    const model = new Group(); // vafă + manșon + cupe, ridicate cu baseY
+    model.position.y = baseY;
+    spinner.add(model);
+
+    const coneGeo = buildConeGeometry(D, lowPower ? { radial: 64, rows: 28 } : { radial: 112, rows: 44 });
+    const coneMat = createConeMaterial(D, cfg.cone_color);
     const cone = new Mesh(coneGeo, coneMat);
     cone.castShadow = true;
     cone.receiveShadow = true;
-    spinner.add(cone);
+    model.add(cone);
+
+    let sleeveGeo = null, sleeveMat = null;
+    if (D.sleeve) {
+        sleeveGeo = buildSleeveGeometry(D, lowPower ? { radial: 48, rows: 24 } : { radial: 80, rows: 40 });
+        sleeveMat = createSleeveMaterial(cfg.sleeve_color, cfg.sleeve_band_color);
+        const sleeve = new Mesh(sleeveGeo, sleeveMat);
+        sleeve.castShadow = true;
+        sleeve.receiveShadow = true;
+        model.add(sleeve);
+    }
 
     const flavorBySlug = new Map(flavors.map((f) => [f.slug, f]));
     const firstFlavor = flavorBySlug.get(initial) || flavors[0] || { slug: '', color: '#f3e7cf', accent: '#e7d6b4', texture: 'neted', topping: null };
 
-    const scoopGeo = buildScoopGeometry({ segments: lowPower ? 30 : 60 });
+    // Cupele: aceeași geometrie, suprapuse; cele de sus sunt puțin mai mici și rotite, ca să nu pară copii.
+    const scoopGeo = buildScoopGeometry(D, { segments: lowPower ? 30 : 60 });
     const scoopMat = createScoopMaterial(flavorParams(firstFlavor));
     const U = scoopMat.userData.uniforms;
-    const scoopGroup = new Group();
-    scoopGroup.position.y = SCOOP.centerY;
-    const scoop = new Mesh(scoopGeo, scoopMat);
-    scoop.castShadow = true;
-    scoop.receiveShadow = true;
-    scoopGroup.add(scoop);
+    const scoopGroup = new Group(); // toate cupele: animația de intrare se aplică aici
+    scoopGroup.position.y = scoopY0;
     spinner.add(scoopGroup);
-
-    const plugGeo = buildPlugGeometry();
-    const plug = new Mesh(plugGeo, scoopMat);
-    plug.position.y = SCOOP.centerY;
-    plug.receiveShadow = true;
-    spinner.add(plug);
+    let topScoop = null;
+    for (let i = 0; i < D.scoops; i++) {
+        const g = new Group();
+        const k = i === 0 ? 1 : 0.9 - 0.04 * (i - 1);
+        g.position.set(i ? 0.05 * D.domeR * (i % 2 ? 1 : -1) : 0, i * D.scoopStep, i ? 0.03 * D.domeR : 0);
+        g.rotation.y = i * 2.3;
+        g.scale.setScalar(k);
+        const mesh = new Mesh(scoopGeo, scoopMat);
+        mesh.castShadow = true;
+        mesh.receiveShadow = true;
+        g.add(mesh);
+        scoopGroup.add(g);
+        topScoop = g;
+    }
 
     // Toppings: one small instanced mesh, re-laid out per flavour.
     const maxToppings = lowPower ? 18 : 30;
-    const anchors = buildToppingAnchors(maxToppings, 11);
+    const anchors = buildToppingAnchors(D, maxToppings, 11);
     const toppingGeo = buildToppingGeometry();
     const toppingMat = createToppingMaterial();
     const toppings = new InstancedMesh(toppingGeo, toppingMat, Math.max(1, anchors.length));
@@ -206,7 +262,7 @@ export async function mountHeroScene(
     toppings.receiveShadow = true;
     toppings.frustumCulled = false;
     toppings.visible = false;
-    scoopGroup.add(toppings);
+    topScoop.add(toppings);
 
     const groundGeo = new PlaneGeometry(7, 7);
     const groundMat = createGroundMaterial();
@@ -222,6 +278,7 @@ export async function mountHeroScene(
     const _p = new Vector3(), _s = new Vector3(), _n = new Vector3(), _up = new Vector3(0, 1, 0);
     const _e = new Euler(), _c = new Color();
     let toppingKind = null;
+    const toppingSize = 0.62 * (D.domeR / 0.61);
 
     function layoutToppings(kind, scale) {
         const def = TOPPINGS[kind];
@@ -236,8 +293,8 @@ export async function mountHeroScene(
             _q.setFromUnitVectors(_up, _n);
             _q2.setFromEuler(_e.set(a.tilt, a.spin, a.tilt * 0.6));
             _q.multiply(_q2);
-            _s.set(def.scale[0], def.scale[1], def.scale[2]).multiplyScalar(a.size * scale);
-            _p.set(a.px, a.py, a.pz).addScaledVector(_n, def.scale[1] * a.size * 0.35);
+            _s.set(def.scale[0], def.scale[1], def.scale[2]).multiplyScalar(a.size * scale * toppingSize);
+            _p.set(a.px, a.py, a.pz).addScaledVector(_n, def.scale[1] * a.size * toppingSize * 0.35);
             toppings.setMatrixAt(i, _m.compose(_p, _q, _s));
             toppings.setColorAt(i, _c.set(def.colors[Math.floor(a.pick * def.colors.length) % def.colors.length]));
         }
@@ -290,7 +347,7 @@ export async function mountHeroScene(
         const sy = 1 - 0.075 * squash;
         const sxz = 1 + 0.04 * squash;
         scoopGroup.scale.set(sxz, sy, sxz);
-        scoopGroup.position.y = SCOOP.centerY + lift - (SCOOP.centerY - CONE.height) * (1 - sy);
+        scoopGroup.position.y = scoopY0 + lift - (D.scoopY - D.height) * (1 - sy);
         pivot.position.y = PIVOT_Y - 0.035 * squash;
 
         // keep the contact shadow under the cone tip
@@ -396,7 +453,7 @@ export async function mountHeroScene(
         const aspect = w / h;
         camera.aspect = aspect;
         const tanHalf = Math.tan((camera.fov * Math.PI) / 360);
-        const dist = Math.max(2.06 / tanHalf, 1.34 / (tanHalf * aspect));
+        const dist = Math.max((totalH * 0.5 + 0.22) / tanHalf, halfW / (tanHalf * aspect));
         const elev = 0.2; // radians above the horizon – shows the top of the scoop and the ground shadow
         camera.position.set(lookAt.x + 0.0, lookAt.y + Math.sin(elev) * dist, Math.cos(elev) * dist);
         camera.lookAt(lookAt);
@@ -532,8 +589,8 @@ export async function mountHeroScene(
             fill.dispose();
             rim.dispose();
             toppings.dispose();
-            [coneGeo, scoopGeo, plugGeo, toppingGeo, groundGeo].forEach((g) => g.dispose());
-            [coneMat, scoopMat, toppingMat, groundMat].forEach((m) => m.dispose());
+            [coneGeo, sleeveGeo, scoopGeo, toppingGeo, groundGeo].forEach((g) => g && g.dispose());
+            [coneMat, sleeveMat, scoopMat, toppingMat, groundMat].forEach((m) => m && m.dispose());
             renderer.renderLists.dispose();
             renderer.dispose();
         },

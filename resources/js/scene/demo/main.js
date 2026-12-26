@@ -9,6 +9,9 @@ const flavors = [
 ];
 
 const qs = new URLSearchParams(location.search);
+// ?cfg={...} – configurarea scenei, ca JSON (pentru verificări)
+let config = null;
+try { config = JSON.parse(qs.get('cfg') || 'null'); } catch (e) { config = null; }
 const canvas = document.getElementById('scene');
 const status = document.getElementById('status');
 const bar = document.getElementById('flavors');
@@ -28,6 +31,7 @@ try {
         initial: qs.get('flavor') || 'fistic',
         reducedMotion: qs.has('rm') || (!qs.has('motion') && matchMedia('(prefers-reduced-motion: reduce)').matches),
         lowPower: qs.has('lp'),
+        config,
         onContextLost: () => { log.contextLost++; status.textContent = 'context WebGL pierdut'; },
     });
     window.__demo.scene = scene;

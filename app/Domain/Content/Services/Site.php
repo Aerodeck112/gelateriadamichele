@@ -19,9 +19,14 @@ class Site
         'hero' => ['title' => 'Gelateria da Michele', 'text' => 'Înghețată artizanală în Târgu Mureș', 'media_id' => null],
         // Pagina principală: fotografiile secțiunilor „Povestea noastră” și „Evenimente” (câte două, suprapuse / alăturate).
         'acasa' => ['story_eyebrow' => 'Gelateria da Michele', 'story_media' => [], 'events_eyebrow' => 'Gelateria da Michele, parte a evenimentului tău',
-            'events_text' => 'Spuneți-ne data, localitatea și numărul de invitați, iar noi revenim cu o ofertă.', 'events_media' => []],
+            'events_text' => 'Spuneți-ne data, localitatea și numărul de invitați, iar noi revenim cu o ofertă.', 'events_media' => [],
+            'statement_eyebrow' => 'Producător de înghețată naturală', 'statement' => 'Gelato italian artizanal, făcut în Târgu Mureș.', 'since' => null],
         // Scena 3D: parametri reglabili pentru a apropia cornetul și cupa de produsul real.
-        'scena' => ['enabled' => true, 'cone_color' => '#c98a4b', 'cone_height' => 1.0, 'cone_width' => 1.0, 'waffle_density' => 1.0, 'scoop_size' => 1.0, 'scoops' => 1],
+        // Cornetul 3D, modelat după produsul real. Pe lângă cheile editabile din admin, scena mai citește:
+        // waffle_pattern (patrat|romb), sleeve (manșonul de hârtie), sleeve_height (cât din cornet acoperă),
+        // sleeve_color și sleeve_band_color (hârtia și banda închisă).
+        'scena' => ['enabled' => true, 'cone_color' => '#d9a866', 'cone_height' => 1.0, 'cone_width' => 1.0, 'waffle_density' => 1.0, 'scoop_size' => 1.0, 'scoops' => 1,
+            'waffle_pattern' => 'patrat', 'sleeve' => true, 'sleeve_height' => 0.55, 'sleeve_color' => '#f8f6f1', 'sleeve_band_color' => '#1f1b1a'],
         'analytics' => ['ga4_id' => null, 'gsc_verification' => null, 'bing_verification' => null],
         'crm' => ['retention_months' => 36],
     ];
