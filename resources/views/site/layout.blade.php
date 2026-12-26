@@ -25,7 +25,7 @@
 @if ($analytics['bing_verification'])<meta name="msvalidate.01" content="{{ $analytics['bing_verification'] }}">@endif
 <meta name="theme-color" content="#0b2545">
 <link rel="icon" href="{{ asset('favicon.svg') }}" type="image/svg+xml">
-<script>document.documentElement.classList.add('js')</script>
+<script>document.documentElement.classList.add('js');addEventListener('pagereveal',function(e){e.viewTransition&&e.viewTransition.finished.catch(function(){})});addEventListener('pageswap',function(e){e.viewTransition&&e.viewTransition.finished.catch(function(){})})</script>
 @stack('preload')
 @php
   // În producție, foaia de stiluri (≈7 KB comprimat) se include direct în pagină: fără cerere care blochează afișarea.

@@ -40,21 +40,22 @@ const stage = $('.hero-stage');
 if (stage) {
   const hero = stage.closest('[data-flavor-scope]') || stage;
   const radios = $$('input[name="aroma"]', stage);
-  const nameEl = $('[data-flavor-name]', stage);
+  const nameEl = $('[data-flavor-name]', hero);
   const photo = $('.flavor-photo', stage);
   let scene = null;
   const flavors = radios.map((r) => JSON.parse(r.dataset.flavor));
   const apply = (f, user) => {
     hero.style.setProperty('--flavor', f.color);
     hero.style.setProperty('--flavor-accent', f.accent);
-    if (nameEl) nameEl.textContent = f.name;
+    if (nameEl && nameEl.textContent !== f.name) { nameEl.textContent = f.name; nameEl.style.animation = 'none'; void nameEl.offsetWidth; nameEl.style.animation = ''; }
+    const ix = $('[data-flavor-index]', hero); if (ix) ix.textContent = String(flavors.indexOf(f) + 1).padStart(2, '0');
     const ghost = $('[data-flavor-ghost]', hero); if (ghost) ghost.textContent = f.name;
     if (photo && f.photo) { photo.src = f.photo; photo.alt = f.alt || f.name; photo.removeAttribute('srcset'); $$('source', photo.parentNode).forEach((s) => s.remove()); photo.hidden = false; }
     else if (photo) photo.hidden = !f.photo;
     if (scene) scene.setFlavor(f.slug);
     if (user) track('schimbare_aroma', f.slug);
   };
-  radios.forEach((r, i) => r.addEventListener('change', () => { if (r.checked) { apply(flavors[i], true); r.parentNode.scrollIntoView({ inline: 'center', block: 'nearest', behavior: reduced ? 'auto' : 'smooth' }); } }));
+  radios.forEach((r, i) => r.addEventListener('change', () => { if (r.checked) { apply(flavors[i], true); const tr = r.closest('.flavor-track'), lb = r.parentNode; if (tr) tr.scrollTo({ left: lb.offsetLeft - (tr.clientWidth - lb.offsetWidth) / 2, behavior: reduced ? 'auto' : 'smooth' }); } }));
   // Swipe orizontal pe scenă: aroma următoare / anterioară. Gesturile verticale rămân pentru derulare.
   let sx = 0, sy = 0;
   const area = $('.stage-static', stage).parentNode;
@@ -84,7 +85,7 @@ if (stage) {
       scene = await mountHeroScene(canvas, { flavors, initial: (flavors[radios.findIndex((r) => r.checked)] || flavors[0]).slug, reducedMotion: false, lowPower, config: cfg.config, onContextLost: fallback });
       stage.classList.add('scene-on');
       let raf = 0;
-      addEventListener('scroll', () => { if (!raf) raf = requestAnimationFrame(() => { raf = 0; if (scene) { const r = hero.getBoundingClientRect(); scene.setScroll(Math.max(0, Math.min(1, (innerHeight - r.top) / (innerHeight + r.height)))); } }); }, { passive: true });
+      addEventListener('scroll', () => { if (!raf) raf = requestAnimationFrame(() => { raf = 0; if (scene) { const r = hero.getBoundingClientRect(); if (hero.classList.contains('journey-on')) { scene.setScroll(parseFloat(hero.style.getPropertyValue('--p')) || 0); return; } scene.setScroll(Math.max(0, Math.min(1, (innerHeight - r.top) / (innerHeight + r.height)))); } }); }, { passive: true });
       if (matchMedia('(pointer: fine)').matches) hero.addEventListener('pointermove', (e) => { const r = hero.getBoundingClientRect(); if (scene) scene.setPointer(((e.clientX - r.left) / r.width) * 2 - 1, ((e.clientY - r.top) / r.height) * 2 - 1); }, { passive: true });
     } catch (err) { canvas.hidden = true; stage.classList.remove('scene-on'); }
   };
@@ -151,11 +152,71 @@ if (lb && lb.showModal) {
   lb.addEventListener('click', (e) => { if (e.target === lb) lb.close(); });
 }
 
-/* ---- Carusel (derulare nativă cu fixare; săgețile doar o comandă) ---- */
+/* ---- Călătoria aromelor: secțiunea rămâne fixată, iar derularea schimbă aroma ---- */
+const journey = $('[data-journey]');
+if (journey && !reduced) {
+  const jr = $$('input[name="aroma"]', journey), n = jr.length;
+  if (n > 1) {
+    journey.classList.add('journey-on');
+    let cur = 0, raf = 0, driving = false;
+    const span = () => Math.max(1, journey.offsetHeight - innerHeight);
+    const tick = () => {
+      raf = 0; const r = journey.getBoundingClientRect(); const p = Math.max(0, Math.min(0.9999, -r.top / span()));
+      journey.style.setProperty('--p', p.toFixed(4));
+      const i = Math.floor(p * n);
+      if (i !== cur && r.top <= 0 && r.bottom >= innerHeight * 0.6) { cur = i; driving = true; jr[i].checked = true; jr[i].dispatchEvent(new Event('change')); driving = false; }
+    };
+    addEventListener('scroll', () => { if (!raf) raf = requestAnimationFrame(tick); }, { passive: true });
+    jr.forEach((r, i) => r.addEventListener('change', () => { if (driving || !r.checked) return; cur = i; scrollTo({ top: scrollY + journey.getBoundingClientRect().top + ((i + 0.5) / n) * span(), behavior: 'smooth' }); }));
+  }
+}
+
+/* ---- Locații: pe ecrane late defilează orizontal cât timp pagina se derulează; pe telefon rămâne glisarea nativă ---- */
 $$('[data-carousel]').forEach((c) => {
-  const track = $('.slides', c);
-  $$('[data-dir]', c).forEach((b) => { b.hidden = false; b.addEventListener('click', () => track.scrollBy({ left: Number(b.dataset.dir) * track.clientWidth, behavior: reduced ? 'auto' : 'smooth' })); });
+  const track = $('.slides', c), slides = $$('.slide', c), n = slides.length;
+  const pinned = !reduced && n > 1 && matchMedia('(min-width: 900px)').matches;
+  if (pinned) {
+    c.classList.add('pin-on'); c.style.height = `calc(100vh + ${(n - 1) * 65}vh)`;
+    let raf = 0;
+    const span = () => Math.max(1, c.offsetHeight - innerHeight);
+    const tick = () => {
+      raf = 0; const p = Math.max(0, Math.min(1, -c.getBoundingClientRect().top / span()));
+      track.style.transform = `translate3d(${(-p * (n - 1) * slides[0].offsetWidth).toFixed(1)}px,0,0)`;
+      const k = Math.round(p * (n - 1)); slides.forEach((sl, i) => sl.classList.toggle('current', i === k));
+    };
+    tick(); addEventListener('scroll', () => { if (!raf) raf = requestAnimationFrame(tick); }, { passive: true }); addEventListener('resize', tick);
+    $$('[data-dir]', c).forEach((b) => { b.hidden = false; b.addEventListener('click', () => scrollBy({ top: Number(b.dataset.dir) * span() / (n - 1), behavior: 'smooth' })); });
+  } else {
+    $$('[data-dir]', c).forEach((b) => { b.hidden = false; b.addEventListener('click', () => track.scrollBy({ left: Number(b.dataset.dir) * track.clientWidth, behavior: reduced ? 'auto' : 'smooth' })); });
+  }
 });
+
+/* ---- Titluri care urcă, cifre care numără ---- */
+if (!reduced && 'IntersectionObserver' in window) {
+  const io2 = new IntersectionObserver((es) => es.forEach((e) => {
+    if (!e.isIntersecting) return; io2.unobserve(e.target);
+    if (e.target.matches('.facts strong')) {
+      const end = parseInt(e.target.textContent, 10); if (!end) return; const t0 = performance.now(), from = end > 1000 ? end - 40 : 0;
+      const step = (t) => { const k = Math.min(1, (t - t0) / 1400), ease = 1 - Math.pow(1 - k, 3); e.target.textContent = Math.round(from + (end - from) * ease); if (k < 1) requestAnimationFrame(step); };
+      requestAnimationFrame(step);
+    } else e.target.classList.add('in');
+  }), { rootMargin: '0px 0px -10% 0px' });
+  $$('main h2:not(.sr-only)').forEach((h) => { if (!h.closest('[data-reveal]')) { h.classList.add('rise'); io2.observe(h); } });
+  $$('.facts strong').forEach((el) => io2.observe(el));
+}
+
+/* ---- Cursor propriu, doar cu mouse ---- */
+if (!reduced && matchMedia('(hover: hover) and (pointer: fine)').matches) {
+  const cur = document.createElement('div'); cur.className = 'cursor'; cur.setAttribute('aria-hidden', 'true'); document.body.append(cur);
+  let x = 0, y = 0, tx = 0, ty = 0, raf = 0;
+  const loop = () => { x += (tx - x) * 0.22; y += (ty - y) * 0.22; cur.style.transform = `translate3d(${x.toFixed(1)}px,${y.toFixed(1)}px,0)`; raf = Math.abs(tx - x) + Math.abs(ty - y) > 0.3 ? requestAnimationFrame(loop) : 0; };
+  addEventListener('pointermove', (e) => {
+    tx = e.clientX; ty = e.clientY; if (!cur.classList.contains('on')) { x = tx; y = ty; cur.classList.add('on'); }
+    cur.classList.toggle('big', !!e.target.closest('a,button,label,summary,.gallery img')); if (!raf) raf = requestAnimationFrame(loop);
+  }, { passive: true });
+  document.addEventListener('pointerleave', () => cur.classList.remove('on'));
+}
+
 /* ---- Antet: fundal solid după ce pagina a fost derulată ---- */
 const head = $('.site-header.over');
 if (head) { const f = () => head.classList.toggle('stuck', scrollY > 40); f(); addEventListener('scroll', f, { passive: true }); }

@@ -24,6 +24,7 @@
 
 @if ($flavors->isNotEmpty())
 <div class="marquee flavor-marquee" aria-hidden="true"><div class="marquee-track">@for ($k = 0; $k < 2; $k++)<p>@foreach ($flavors as $f)<span style="--chip: {{ $f->color }}">{{ $f->name }}</span>@endforeach</p>@endfor</div></div>
+<svg class="drip drip-navy" viewBox="0 0 1440 100" preserveAspectRatio="none" aria-hidden="true" data-reveal><path d="M0 0H1440V18C1410 18 1404 62 1380 62S1352 18 1322 18S1296 40 1270 40S1240 18 1205 18S1182 84 1154 84S1128 18 1096 18S1060 30 1030 30S1004 18 968 18S944 70 918 70S892 18 860 18S820 26 790 26S762 18 726 18S700 92 672 92S646 18 612 18S580 36 548 36S520 18 484 18S460 58 434 58S408 18 372 18S340 28 306 28S280 18 244 18S220 76 194 76S168 18 130 18S96 34 64 34S30 18 0 18Z"/></svg>
 @endif
 
 @if ($story)
@@ -39,31 +40,37 @@
 @endif
 
 @if ($flavors->isNotEmpty())
-<section class="band split flavors-band" aria-labelledby="h-arome" data-flavor-scope style="--flavor: {{ $first->color }}; --flavor-accent: {{ $first->accent }}">
-  <div class="split-copy" data-reveal>
-    <p class="eyebrow">Arome</p>
-    <h2 id="h-arome">Alege aroma</h2>
-    <p>Atinge o aromă și vezi-o în cornet. Lista completă, cu descrieri, este în catalogul nostru.</p>
-    <p><a class="btn btn-primary" href="/arome">Vezi toate aromele</a></p>
+<section class="journey flavors-band" aria-labelledby="h-arome" data-journey data-flavor-scope style="--flavor: {{ $first->color }}; --flavor-accent: {{ $first->accent }}; --n: {{ $flavors->count() }}">
+  <div class="journey-pin">
+    <svg class="drip drip-in drip-bg" viewBox="0 0 1440 100" preserveAspectRatio="none" aria-hidden="true" data-reveal><path d="M0 0H1440V18C1410 18 1404 62 1380 62S1352 18 1322 18S1296 40 1270 40S1240 18 1205 18S1182 84 1154 84S1128 18 1096 18S1060 30 1030 30S1004 18 968 18S944 70 918 70S892 18 860 18S820 26 790 26S762 18 726 18S700 92 672 92S646 18 612 18S580 36 548 36S520 18 484 18S460 58 434 58S408 18 372 18S340 28 306 28S280 18 244 18S220 76 194 76S168 18 130 18S96 34 64 34S30 18 0 18Z"/></svg>
+    <p class="flavor-ghost" aria-hidden="true" data-flavor-ghost>{{ $first->name }}</p>
+    <div class="split-copy journey-copy">
+      <p class="eyebrow">Arome</p>
+      <h2 id="h-arome">Alege aroma</h2>
+      <p class="journey-count" aria-hidden="true"><span data-flavor-index>01</span> / {{ str_pad($flavors->count(), 2, '0', STR_PAD_LEFT) }}</p>
+      <p class="flavor-name" aria-live="polite"><span data-flavor-name>{{ $first->name }}</span></p>
+      <p class="journey-hint">Derulează sau atinge o aromă și vezi-o în cornet.</p>
+      <p><a class="btn btn-primary" href="/arome">Vezi toate aromele</a></p>
+    </div>
+    <div class="hero-stage" data-scene="{{ json_encode(['enabled' => (bool) $scene['enabled'], 'config' => $scene]) }}">
+      <div class="stage-static">@include('site.partials.cone')</div>
+      <canvas class="stage-canvas" aria-hidden="true" hidden></canvas>
+      <fieldset class="flavor-picker">
+        <legend class="sr-only">Alege aroma</legend>
+        <div class="flavor-track">
+        @foreach ($flavors as $f)
+          <label class="flavor-chip" style="--chip: {{ $f->color }}">
+            <input type="radio" name="aroma" value="{{ $f->slug }}" @checked($loop->first)
+              data-flavor="{{ json_encode(['slug' => $f->slug, 'name' => $f->name, 'color' => $f->color, 'accent' => $f->accent, 'texture' => $f->texture, 'topping' => $f->topping], JSON_UNESCAPED_UNICODE) }}">
+            <span>{{ $f->name }}</span>
+          </label>
+        @endforeach
+        </div>
+      </fieldset>
+    </div>
+    <span class="journey-rail" aria-hidden="true"></span>
   </div>
-  <p class="flavor-ghost" aria-hidden="true" data-flavor-ghost>{{ $first->name }}</p>
-  <div class="hero-stage" data-scene="{{ json_encode(['enabled' => (bool) $scene['enabled'], 'config' => $scene]) }}">
-    <div class="stage-static">@include('site.partials.cone')</div>
-    <canvas class="stage-canvas" aria-hidden="true" hidden></canvas>
-    <p class="flavor-name" aria-live="polite"><span data-flavor-name>{{ $first->name }}</span></p>
-    <fieldset class="flavor-picker">
-      <legend class="sr-only">Alege aroma</legend>
-      <div class="flavor-track">
-      @foreach ($flavors as $f)
-        <label class="flavor-chip" style="--chip: {{ $f->color }}">
-          <input type="radio" name="aroma" value="{{ $f->slug }}" @checked($loop->first)
-            data-flavor="{{ json_encode(['slug' => $f->slug, 'name' => $f->name, 'color' => $f->color, 'accent' => $f->accent, 'texture' => $f->texture, 'topping' => $f->topping], JSON_UNESCAPED_UNICODE) }}">
-          <span>{{ $f->name }}</span>
-        </label>
-      @endforeach
-      </div>
-    </fieldset>
-  </div>
+  <svg class="drip drip-out" viewBox="0 0 1440 100" preserveAspectRatio="none" aria-hidden="true"><path d="M0 0H1440V18C1410 18 1404 62 1380 62S1352 18 1322 18S1296 40 1270 40S1240 18 1205 18S1182 84 1154 84S1128 18 1096 18S1060 30 1030 30S1004 18 968 18S944 70 918 70S892 18 860 18S820 26 790 26S762 18 726 18S700 92 672 92S646 18 612 18S580 36 548 36S520 18 484 18S460 58 434 58S408 18 372 18S340 28 306 28S280 18 244 18S220 76 194 76S168 18 130 18S96 34 64 34S30 18 0 18Z"/></svg>
 </section>
 @endif
 
@@ -82,6 +89,7 @@
 @if ($locations->isNotEmpty())
 <section class="band locations-band" id="locatii" aria-labelledby="h-locatii" data-carousel>
   <h2 id="h-locatii" class="sr-only">Gelateriile noastre din {{ $org['city'] }}</h2>
+  <div class="loc-pin">
   <div class="slides" tabindex="0" aria-label="Locații — derulați orizontal">
     @foreach ($locations as $l)
     <article class="slide loc" data-location="{{ $l->id }}" @if ($l->coordinates_verified && $l->latitude) data-lat="{{ $l->latitude }}" data-lng="{{ $l->longitude }}" @endif>
@@ -102,6 +110,7 @@
   </div>
   <p class="carousel-nav"><button type="button" class="arrow" data-dir="-1" hidden aria-label="Locația anterioară">←</button><button type="button" class="arrow" data-dir="1" hidden aria-label="Locația următoare">→</button>
     <button type="button" class="btn" data-nearest hidden>Cea mai apropiată gelaterie</button> <a class="btn" href="/locatii" data-track="vezi_locatii">Toate locațiile</a></p>
+  </div>
 </section>
 @endif
 

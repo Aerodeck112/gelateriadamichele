@@ -18,3 +18,12 @@ Măsurat pe 2026-12-26, pe build-ul real servit local în mod producție (`php a
 | cum-producem | desktop | 100 | 100 | 100 | 100 | 100, 100, 100 |
 | contact | mobil | 100 | 100 | 100 | 100 | 100, 100, 100 |
 | contact | desktop | 100 | 100 | 100 | 100 | 100, 100, 100 |
+
+## Pagina principală după adăugarea experienței de derulare (2026-12-26)
+
+Remăsurată doar pagina principală, în aceleași condiții, 3 rulări pe profil. Celelalte pagini nu au fost remăsurate după această modificare.
+
+| Profil | Performanță | Accesibilitate | Bune practici | SEO | Rulări (performanță) |
+|---|---|---|---|---|---|
+| mobil | 98 | 100 | 100 | 100 | 99, 98, 98 |
+| desktop | 100 | 100 | 100 | 100 | 100, 100, 100 |

@@ -30,7 +30,7 @@ p{margin:0 0 1.1em}a{color:inherit;text-decoration-thickness:1px;text-underline-
 
 /* Antet: meniu la stânga, logo la mijloc, buton la dreapta. Pe pagina principală stă peste fotografie. */
 .site-header{display:grid;grid-template-columns:1fr auto 1fr;align-items:center;gap:20px;padding:18px var(--pad);position:relative;z-index:30;background:var(--bg);color:var(--ink)}
-.site-header.over{position:fixed;inset:0 0 auto 0;background:transparent;color:#fff;transition:background .25s,padding .25s}
+.site-header.over{position:fixed;inset:0 0 auto 0;background:linear-gradient(#0b2545cc,#0b254500);color:#fff;transition:background .25s,padding .25s}
 .site-header.over.stuck{background:#0b2545f2;padding-block:8px}
 .main-nav>ul{display:flex;align-items:center;gap:clamp(14px,1.8vw,28px);list-style:none;margin:0;padding:0}
 .main-nav a,.menu a{font:600 .8rem/1 var(--sans);letter-spacing:.1em;text-transform:uppercase;text-decoration:none;color:inherit;padding:14px 0;display:block;white-space:nowrap}
@@ -205,3 +205,53 @@ p{margin:0 0 1.1em}a{color:inherit;text-decoration-thickness:1px;text-underline-
 .faq-band{align-items:start}.faq-band .faq summary{font:400 clamp(1.25rem,1.9vw,1.6rem)/1.3 var(--serif);padding:10px 44px 10px 0;list-style:none;position:relative}.faq-band .faq summary::-webkit-details-marker{display:none}
 .faq-band .faq summary::after{content:"+";position:absolute;right:4px;top:6px;font:400 1.8rem/1 var(--sans);color:var(--red);transition:transform .3s}.faq-band .faq details[open] summary::after{transform:rotate(45deg)}
 .faq-band .faq details{padding:14px 0}.faq-band .faq p{margin:8px 0 6px;max-width:62ch}.faq-band .faq a{color:var(--ink);font-weight:600}
+
+/* === Experiența de derulare === */
+@media (min-width:900px) and (hover:hover){@view-transition{navigation:auto}}
+.drip{display:block;width:100%;height:clamp(44px,6vw,96px);position:relative;z-index:3;margin-bottom:calc(-1 * clamp(44px,6vw,96px));fill:currentColor;pointer-events:none}
+.drip-navy{color:var(--navy)}.drip-bg{color:var(--bg)}.drip-in{position:absolute;top:-1px;left:0;margin:0}.journey{position:relative}.drip-out{position:absolute;top:100%;left:0;margin:-1px 0 0;color:color-mix(in srgb,var(--flavor) 16%,var(--paper));transition:color .6s}
+@media (min-width:900px){.pin-on .slide .duo{flex:0 0 46%}}
+/* Călătoria aromelor */
+.journey.flavors-band{padding:0;max-width:none;overflow:visible}
+.journey-pin{position:relative;display:grid;grid-template-columns:minmax(0,.85fr) minmax(0,1.15fr);gap:clamp(24px,5vw,90px);align-items:center;overflow:hidden;
+  padding:clamp(96px,10vw,150px) max(var(--pad),calc((100vw - 1760px)/2 + var(--pad))) clamp(56px,7vw,110px)}
+.journey-count{font:400 1rem/1 var(--serif);letter-spacing:.2em;color:var(--ink);margin:30px 0 4px}.journey-count span{font-size:2.8rem;letter-spacing:0}
+.journey .flavor-name{font-size:clamp(2.8rem,6.4vw,6rem);line-height:1;margin:0 0 22px;min-height:1.05em;overflow:hidden;padding-bottom:.12em}
+.journey .flavor-name span{display:inline-block}.journey-hint{max-width:34ch}
+.journey-rail{display:none}
+.journey .hero-stage{min-height:0}
+@media (prefers-reduced-motion:no-preference){
+  .journey-on{height:calc(100vh + var(--n,6) * 42vh)}
+  .journey-on .journey-pin{position:sticky;top:0;height:100vh;height:100svh;padding-block:clamp(96px,12vh,140px) clamp(20px,4vh,48px)}
+  .journey-on .stage-static,.journey-on .stage-canvas{height:min(62svh,680px)}
+  .journey-on .flavor-ghost{left:42%;translate:calc(var(--p,0) * -10vw) -58%;transition:translate .5s cubic-bezier(.2,.7,.2,1)}
+  .journey-on .journey-rail{display:block;position:absolute;right:clamp(10px,1.6vw,30px);top:24%;bottom:24%;width:2px;background:#0b254522}
+  .journey-on .journey-rail::after{content:"";position:absolute;inset:0 0 auto 0;height:calc(var(--p,0) * 100%);background:var(--navy)}
+  .journey .flavor-name span{animation:swap .7s cubic-bezier(.2,.7,.2,1) both}
+  .journey-on .hero-stage::before{scale:calc(1 + var(--p,0) * .12)}
+  /* Locații fixate, cu defilare orizontală */
+  .pin-on{padding-block:0}.pin-on .loc-pin{position:sticky;top:0;height:100vh;display:flex;flex-direction:column;justify-content:center;overflow:hidden}
+  .pin-on .slides{overflow:visible;scroll-snap-type:none;will-change:transform}
+  .pin-on .slide{flex-basis:76%;opacity:.22;transition:opacity .6s}.pin-on .slide.current{opacity:1}
+  .pin-on .slide .duo img{aspect-ratio:3/4;max-height:68vh}
+  /* Titluri, fotografii, picături */
+  .js h2.rise{clip-path:inset(0 0 100% 0);translate:0 .4em;transition:clip-path 1.1s cubic-bezier(.2,.7,.2,1),translate 1.1s cubic-bezier(.2,.7,.2,1)}.js h2.rise.in{clip-path:inset(-10% 0 -25% 0);translate:0}
+  .js .duo[data-reveal]{opacity:1;transform:none}
+  .js .duo[data-reveal] picture{overflow:hidden;clip-path:inset(0 0 100% 0);transition:clip-path 1.3s cubic-bezier(.7,0,.2,1),transform 1.3s .15s cubic-bezier(.2,.7,.2,1)}
+  .js .duo[data-reveal] picture+picture{transition-delay:.18s,.15s}.js .duo[data-reveal].in picture{clip-path:inset(-24px)}
+  .js .duo[data-reveal] img{scale:1.22;transition:scale 1.9s cubic-bezier(.2,.7,.2,1),transform 1.1s cubic-bezier(.2,.7,.2,1)}.js .duo[data-reveal].in img{scale:1}
+  .js .drip[data-reveal]{opacity:1;transform:scaleY(.12);transform-origin:top;transition:transform 2s cubic-bezier(.3,.6,.2,1)}.js .drip[data-reveal].in{transform:none}
+  .cursor{position:fixed;left:0;top:0;width:14px;height:14px;margin:-7px;border-radius:50%;background:#fff;mix-blend-mode:difference;pointer-events:none;z-index:100;opacity:0;transition:width .25s,height .25s,margin .25s,opacity .3s}
+  .cursor.on{opacity:1}.cursor.big{width:58px;height:58px;margin:-29px}
+  ::view-transition-old(root){animation:.35s ease both fade reverse}::view-transition-new(root){animation:.45s ease both fade}
+}
+@keyframes swap{from{transform:translateY(105%)}to{transform:none}}
+@media (prefers-reduced-motion:reduce){@view-transition{navigation:none}}
+@media (max-width:860px){
+  .journey-pin{grid-template-columns:1fr;gap:8px;align-content:start}
+  .journey-on .journey-pin{padding-block:96px 12px;grid-template-rows:auto minmax(0,1fr)}
+  .journey-copy .btn,.journey-hint,.journey-copy h2{display:none}.journey-copy .eyebrow::before{margin-bottom:14px}.journey-count{margin-top:6px}
+  .journey .flavor-name{font-size:clamp(2.4rem,11vw,3.6rem);margin-bottom:0}
+  .journey-on .stage-static,.journey-on .stage-canvas{height:min(46svh,420px)}
+  .journey-on .hero-stage{align-content:center}
+}
