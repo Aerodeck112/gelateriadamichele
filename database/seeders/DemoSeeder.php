@@ -44,15 +44,14 @@ class DemoSeeder extends Seeder
             return $m;
         };
 
-        // Fotografii de referință decupate din capturile de ecran ale site-ului existent (storage/app/referinta, în afara Git).
-        // Rezoluție mică: folosesc doar la verificarea machetei și se înlocuiesc cu originalele la import.
+        // Fotografii de referință decupate din capturile de ecran — înlocuite cu fotografiile originale primite de la operator (storage/app/referinta, în afara Git).
         $ref = function (string $name, string $hex, int $w = 1600, int $h = 1200) use ($media, $img) {
             $file = storage_path('app/referinta/'.$name.'.jpg');
             if (! is_file($file)) {
                 return $img($name, $hex, $w, $h);
             }
 
-            return $media->store($file, 'referinta-'.$name.'.jpg', ['alt' => '', 'caption' => 'REFERINȚĂ din captură de ecran — se înlocuiește cu fotografia originală']);
+            return $media->store($file, 'referinta-'.$name.'.jpg', ['alt' => '', 'caption' => null, 'credit' => 'de confirmat (fotografii primite de la operator)']);
         };
 
         $admin = User::firstOrCreate(['email' => 'admin@example.test'], ['name' => 'Admin Probă', 'password' => 'Parola-de-proba-1', 'active' => true]);
@@ -70,17 +69,18 @@ class DemoSeeder extends Seeder
                 }
             }
             if (! $l->media()->exists()) {
-                $l->media()->attach($ref('locatie-1', '#7d8f5a')->id, ['sort' => 0]);
-                $l->media()->attach($ref('locatie-2', '#6f86a0')->id, ['sort' => 1]);
+                // Atribuirea fotografie → locație este provizorie și trebuie confirmată de operator.
+                $l->media()->attach($ref('loc-'.($i + 1).'-a', '#7d8f5a')->id, ['sort' => 0]);
+                $l->media()->attach($ref('loc-'.($i + 1).'-b', '#6f86a0')->id, ['sort' => 1]);
             }
         }
         foreach (Flavor::all() as $f) {
-            $f->update(['status' => 'publicat', 'description' => '[PROBĂ] Descriere de completat din materialele reale.', 'media_id' => $f->media_id ?? $img('aroma-'.$f->slug, $f->color, 1200, 1200)->id]);
+            $f->update(['status' => 'publicat', 'description' => '[PROBĂ] Descriere de completat din materialele reale.', ]); // fără fotografie: nu se atribuie imagini unei arome fără confirmare
         }
         app(AvailabilityService::class)->publish(Location::where('slug', 'piata-teatrului')->first(), Flavor::limit(6)->pluck('id')->all(), $admin->id);
 
         $pages = app(PageService::class);
-        $lab = $img('laborator', '#b08a5e');
+        $lab = $ref('laborator', '#b08a5e');
         $mk = function (string $path, string $title, array $sections) use ($pages, $admin) {
             $page = Page::firstOrCreate(['path' => $path], ['title' => $title]);
             if (! $page->published_version_id) {
@@ -92,16 +92,19 @@ class DemoSeeder extends Seeder
         $mk('/cum-producem', 'Cum producem?', [
             ['type' => 'image', 'media_id' => $lab->id, 'alt' => 'Imagine de probă: laborator'],
             ['type' => 'steps', 'items' => [
-                ['title' => '[PROBĂ] Etapa 1', 'text' => 'Etapele reale de producție se preiau din materialele existente; nu se inventează metode.', 'media_id' => $img('etapa-1', '#c9a57a')->id],
-                ['title' => '[PROBĂ] Etapa 2', 'text' => 'Text de completat.', 'media_id' => $img('etapa-2', '#a9b46a')->id],
-                ['title' => '[PROBĂ] Etapa 3', 'text' => 'Text de completat.', 'media_id' => $img('etapa-3', '#e58a98')->id],
+                ['title' => '[PROBĂ] Etapa 1', 'text' => 'Etapele reale de producție se preiau din materialele existente; nu se inventează metode.', 'media_id' => $ref('etapa-1', '#c9a57a')->id],
+                ['title' => '[PROBĂ] Etapa 2', 'text' => 'Text de completat.', 'media_id' => $ref('etapa-2', '#a9b46a')->id],
+                ['title' => '[PROBĂ] Etapa 3', 'text' => 'Text de completat.', 'media_id' => $ref('etapa-3', '#e58a98')->id],
             ]],
         ]);
         $mk('/politica-de-confidentialitate', 'Politica de confidențialitate', [$t('Textul politicii se preia din site-ul existent și se revizuiește juridic.')]);
         $mk('/politica-cookie', 'Politica de cookie-uri', [$t('Textul politicii se preia din site-ul existent.')]);
         $g = Gallery::firstOrCreate(['slug' => 'galerie'], ['title' => 'Galerie']);
         if (! $g->items()->exists()) {
-            foreach (['#b9805a', '#7d8f5a', '#e58a98', '#6b422b', '#f0a437', '#7a5a9a'] as $i => $c) {
+            foreach (array_merge(...array_fill(0, 4, ['#b9805a', '#7d8f5a', '#e58a98', '#6b422b', '#f0a437', '#7a5a9a'])) as $i => $c) {
+                if ($i >= 6 && ! is_file(storage_path('app/referinta/galerie-'.($i + 1).'.jpg'))) {
+                    break;
+                }
                 $g->items()->create(['media_id' => $ref('galerie-'.($i + 1), $c, 1600, 1100)->id, 'sort' => $i]);
             }
         }
