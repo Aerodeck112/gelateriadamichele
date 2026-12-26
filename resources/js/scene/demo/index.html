@@ -1,0 +1,35 @@
+<!doctype html>
+<html lang="ro">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Scena 3D – demo cornet</title>
+<style>
+  :root { color-scheme: light; }
+  * { box-sizing: border-box; }
+  html, body { margin: 0; background: #f6efe2; color: #3b2a1c; font: 15px/1.4 system-ui, sans-serif; }
+  .hero { position: relative; height: 100vh; min-height: 480px; display: grid; place-items: center; overflow: hidden; }
+  #scene { width: min(100vw, 760px); height: min(86vh, 860px); display: block; touch-action: pan-y; }
+  .ui { position: fixed; left: 0; right: 0; bottom: 0; padding: 10px 12px; display: flex; flex-wrap: wrap; gap: 8px; align-items: center; justify-content: center; background: rgba(246, 239, 226, .82); }
+  body.clean .ui { display: none; }
+  button { font: inherit; padding: 7px 12px; border-radius: 999px; border: 1px solid #c9b79a; background: #fffaf0; color: inherit; cursor: pointer; }
+  button[aria-pressed="true"] { background: #3b2a1c; color: #fffaf0; border-color: #3b2a1c; }
+  label { display: flex; gap: 8px; align-items: center; }
+  #status { position: fixed; top: 8px; left: 10px; font-size: 12px; opacity: .7; }
+  body.clean #status { display: none; }
+  .fallback { display: none; padding: 24px; text-align: center; }
+</style>
+</head>
+<body>
+<div class="hero">
+  <canvas id="scene" aria-hidden="true"></canvas>
+  <p class="fallback" id="fallback">WebGL indisponibil – aici ar apărea imaginea statică.</p>
+</div>
+<div id="status">se încarcă…</div>
+<div class="ui">
+  <span id="flavors"></span>
+  <label>Scroll <input id="scroll" type="range" min="0" max="1" step="0.01" value="0"></label>
+</div>
+<script type="module" src="./main.js"></script>
+</body>
+</html>

@@ -1,0 +1,23 @@
+<!doctype html>
+<html lang="ro"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Contact — Gelateria Da Michele</title><meta name="description" content="Scrie-ne sau sună-ne.">
+<link rel="stylesheet" href="/wp-content/themes/demo/style.css">
+</head><body>
+<header><nav><a href="/">Acasă</a><a href="/contact/">Contact</a></nav></header>
+<main><h1>Contact</h1>
+<p>Ne poți suna la 0256 123 987, în fiecare zi.</p>
+<p>Scrie-ne la <a href="mailto:info@website.com">info@website.com</a>.</p>
+<p>Your content goes here. Click here to edit this text.</p>
+<img src="/wp-content/uploads/demo-placeholder.jpg" alt="Placeholder" width="150">
+<form method="post" action="/trimite" id="formular-contact">
+  <label for="nume">Nume</label><input id="nume" name="nume" type="text" required>
+  <label for="email">E-mail</label><input id="email" name="email" type="email" placeholder="adresa@exemplu.ro" required>
+  <label for="subiect">Subiect</label><select id="subiect" name="subiect"><option>Comandă tort</option><option>Evenimente</option></select>
+  <label for="mesaj">Mesaj</label><textarea id="mesaj" name="mesaj"></textarea>
+  <input type="hidden" name="_nonce" value="secret-care-nu-trebuie-salvat">
+  <button type="submit" class="open-lightbox">Trimite mesajul</button>
+</form>
+<button type="button" role="tab" id="arata">Arată programul</button><p id="program" hidden>Program birou: 9–17.</p>
+</main><footer><p>© Gelateria Da Michele</p></footer>
+<script>document.getElementById('arata').addEventListener('click', () => { document.getElementById('program').hidden = false; });</script>
+</body></html>

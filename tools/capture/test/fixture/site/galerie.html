@@ -1,0 +1,32 @@
+<!doctype html>
+<html lang="ro"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Galerie — Gelateria Da Michele</title><meta name="description" content="Fotografii din gelaterie.">
+<link rel="stylesheet" href="/wp-content/themes/demo/style.css">
+<style>.banner{background-image:url("/wp-content/uploads/galerie-bg.webp");background-size:cover}.spacer{height:1800px}</style>
+</head><body>
+<header><nav><a href="/">Acasă</a><a href="/galerie/">Galerie</a></nav></header>
+<main><h1>Galerie foto</h1>
+<div class="banner" aria-label="Banner galerie"></div>
+<img src="/wp-content/uploads/2024/05/gelato-300x200.jpg" srcset="/wp-content/uploads/2024/05/gelato-300x200.jpg 300w, /wp-content/uploads/2024/05/gelato-768x512.jpg 768w" sizes="(max-width: 600px) 300px, 768px" alt="Gelato în vitrină">
+<picture><source srcset="/wp-content/uploads/cornet.webp" type="image/webp"><img src="/wp-content/uploads/cornet.jpg" alt="Cornet cu două cupe"></picture>
+<figure><a class="lightbox" href="/wp-content/uploads/lightbox-full.jpg"><img src="/wp-content/uploads/lightbox-thumb.jpg" alt="Cupa casei"></a><figcaption>Cupa casei, servită cu frișcă. Foto: Ana Popescu</figcaption></figure>
+<div class="slider"><img id="slide" src="/wp-content/uploads/slide-1.jpg" alt="Diapozitiv"><button type="button" class="slider-next" aria-label="Următorul">›</button></div>
+<img src="/wp-content/uploads/corupt.png" alt="Imagine stricată">
+<img src="/wp-content/uploads/lipsa.jpg" alt="Imagine lipsă">
+<img src="http://cdn.example.invalid/foto.jpg" alt="Imagine de la un terț">
+<div class="spacer"></div>
+<img class="lazy" src="/pixel.gif" data-src="/wp-content/uploads/2024/05/vitrina-300x225.jpg" alt="Vitrina, încărcată leneș" width="300" height="225">
+</main><footer><p>© Gelateria Da Michele</p></footer>
+<script>
+new IntersectionObserver((es, o) => es.forEach((e) => { if (e.isIntersecting) { e.target.src = e.target.dataset.src; o.unobserve(e.target); } })).observe(document.querySelector('.lazy'));
+document.querySelector('a.lightbox').addEventListener('click', (ev) => {
+  ev.preventDefault();
+  const box = Object.assign(document.createElement('div'), { id: 'lb' });
+  box.appendChild(Object.assign(new Image(), { src: ev.currentTarget.href }));
+  document.body.appendChild(box);
+});
+addEventListener('keydown', (ev) => { if (ev.key === 'Escape') document.getElementById('lb')?.remove(); });
+let n = 1;
+document.querySelector('.slider-next').addEventListener('click', () => { n = n === 1 ? 2 : 1; document.getElementById('slide').src = ['', '/wp-content/uploads/slide-'].join('') + n + '.jpg'; });
+</script>
+</body></html>
