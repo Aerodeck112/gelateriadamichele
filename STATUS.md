@@ -24,8 +24,14 @@ Ultima actualizare: 2026-12-26 (sesiunea 1)
 
 Scenariul §7 măsurat: 6 kg materie rămasă; cost 80,00 lei; 21,052632 lei/kg; după transfer și vânzare 1,8 kg laborator / 1,5 kg locație; reimport fără dubluri.
 
+| Acces: autentificare, limitare încercări, resetare parolă, 2FA TOTP, roluri pe resursă-acțiune-locație, audit | făcut | `tests/Feature/AdminAccessTest.php` |
+| Panou /admin: panou de bord, nomenclatoare, documente de stoc, stoc, fișă de magazie, rapoarte CSV/PDF, rețetar, producție, rapoarte Z, import vânzări, cereri CRM + ofertă PDF, utilizatori, roluri, istoric, program locații, „Ce găsești azi” | făcut (interfață neverificată vizual în browser) | idem — toate ecranele răspund 200 pentru manager |
+
+## Cerințe noi primite în timpul lucrului (26.12.2026)
+Tablete Android în locații, activate prin QR în mod chioșc, cu bon fiscal pe imprimantă Datecs prin Bluetooth. **Neînceput.** Vezi `PLAN.md`, etapa 9, inclusiv informațiile necesare de la operator (model Datecs, model tablete).
+
 ## În lucru / urmează
-Vezi `PLAN.md`, etapele 3–9. Interfața /admin, CRM, CMS, site public cu scenă 3D, instalator cPanel, Lighthouse: **neîncepute**.
+Vezi `PLAN.md`. Formulare publice CRM, CMS (pagini, media, import), site public cu scenă 3D, instalator cPanel, Lighthouse, aplicația Android: **neîncepute sau în lucru**.
 
 ## Comenzi
 ```bash

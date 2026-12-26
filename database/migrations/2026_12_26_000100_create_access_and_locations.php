@@ -13,6 +13,7 @@ return new class extends Migration
             $t->text('two_factor_secret')->nullable();
             $t->timestamp('two_factor_confirmed_at')->nullable();
             $t->text('two_factor_recovery_codes')->nullable();
+            $t->unsignedBigInteger('two_factor_last_step')->nullable();
         });
 
         Schema::create('locations', function (Blueprint $t) {
@@ -106,6 +107,6 @@ return new class extends Migration
         foreach (['audit_logs', 'role_user', 'role_permissions', 'roles', 'location_exceptions', 'location_hours', 'locations'] as $table) {
             Schema::dropIfExists($table);
         }
-        Schema::table('users', fn (Blueprint $t) => $t->dropColumn(['active', 'two_factor_secret', 'two_factor_confirmed_at', 'two_factor_recovery_codes']));
+        Schema::table('users', fn (Blueprint $t) => $t->dropColumn(['active', 'two_factor_secret', 'two_factor_confirmed_at', 'two_factor_recovery_codes', 'two_factor_last_step']));
     }
 };

@@ -23,4 +23,9 @@ class Location extends Model
     {
         return $this->hasMany(\App\Domain\Inventory\Models\Warehouse::class);
     }
+
+    public function media()
+    {
+        return $this->belongsToMany(\App\Domain\Content\Models\Media::class, 'location_media')->withPivot('sort')->orderBy('location_media.sort');
+    }
 }

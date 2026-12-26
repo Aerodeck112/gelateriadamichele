@@ -1,0 +1,14 @@
+<?php
+
+namespace App\Domain\Content\Models;
+
+use Illuminate\Database\Eloquent\Model;
+
+class Setting extends Model
+{
+    protected $guarded = [];
+    protected $primaryKey = 'key';
+    public $incrementing = false;
+    protected $keyType = 'string';
+    protected $casts = ['value' => 'array'];
+}

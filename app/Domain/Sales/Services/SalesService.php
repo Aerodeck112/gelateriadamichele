@@ -176,4 +176,46 @@ class SalesService
             'diferenta_detaliat' => $hasDetail ? Dec::money(Dec::of($z->total)->minus(Dec::of($detail))) : null,
         ];
     }
+
+    public const Z_FIELDS = ['fiscal_date', 'z_number', 'total', 'cash', 'card', 'other'];
+
+    /** Import CSV de rapoarte Z: rândurile deja existente (casă + număr Z) sunt sărite. */
+    public function importZ(CashRegister $register, string $csv, array $map, ?int $userId, bool $dryRun, string $delimiter = ','): array
+    {
+        $lines = array_values(array_filter(preg_split('/\r\n|\n|\r/', trim($csv)), fn ($l) => $l !== ''));
+        $header = array_map('trim', str_getcsv(array_shift($lines) ?? '', $delimiter, '"', ''));
+        $idx = array_flip($header);
+        $errors = [];
+        foreach (['fiscal_date', 'z_number', 'total'] as $f) {
+            if (! isset($map[$f], $idx[$map[$f]])) {
+                $errors[] = "Coloana pentru „{$f}” lipsește din fișier.";
+            }
+        }
+        $rows = [];
+        $new = $dup = 0;
+        foreach ($errors ? [] : $lines as $n => $line) {
+            $cells = str_getcsv($line, $delimiter, '"', '');
+            $r = [];
+            foreach (self::Z_FIELDS as $f) {
+                $r[$f] = isset($map[$f], $idx[$map[$f]]) ? str_replace(',', '.', trim($cells[$idx[$map[$f]]] ?? '')) : '0';
+            }
+            $date = \DateTime::createFromFormat('!Y-m-d', $r['fiscal_date']) ?: \DateTime::createFromFormat('!d.m.Y', $r['fiscal_date']);
+            if (! $date || ! ctype_digit($r['z_number']) || ! is_numeric($r['total'])) {
+                $errors[] = 'Rândul '.($n + 2).': valori invalide.';
+                continue;
+            }
+            $r['fiscal_date'] = $date->format('Y-m-d');
+            foreach (['cash', 'card', 'other'] as $f) {
+                $r[$f] = is_numeric($r[$f]) ? $r[$f] : '0';
+            }
+            $exists = ZReport::where('cash_register_id', $register->id)->where('z_number', $r['z_number'])->exists();
+            if (! $dryRun && ! $exists) {
+                $exists = ! $this->recordZ($register, $r, $userId, 'import')['created'];
+            }
+            $exists ? $dup++ : $new++;
+            $rows[] = $r + ['duplicate' => $exists];
+        }
+
+        return ['rows' => $rows, 'errors' => $errors, 'new' => $new, 'duplicate' => $dup];
+    }
 }
