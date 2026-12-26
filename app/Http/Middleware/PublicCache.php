@@ -33,7 +33,7 @@ class PublicCache
         $build = @filemtime(public_path('build/manifest.json')) ?: 0;
         $key = 'page:'.PageService::cacheVersion().':'.$build.':'.sha1($request->getHost().$request->getPathInfo());
         if ($hit = Cache::get($key)) {
-            return response($hit['body'], 200, $hit['headers'] + ['X-Cache' => 'HIT']);
+            return $this->compress($request, response($hit['body'], 200, $hit['headers'] + ['X-Cache' => 'HIT']));
         }
         $response = $next($request);
         if ($response->getStatusCode() === 200 && ! $response->headers->has('Set-Cookie')) {
@@ -43,6 +43,29 @@ class PublicCache
             $response->headers->set('Cache-Control', 'public, max-age=120');
             $response->headers->set('X-Cache', 'MISS');
         }
+
+        return $this->compress($request, $response);
+    }
+
+    /**
+     * Comprimă răspunsurile text atunci când serverul nu o face deja (găzduiri fără mod_deflate).
+     * Un răspuns cu Content-Encoding este lăsat neatins de Apache, deci nu apare dublă comprimare.
+     */
+    private function compress(Request $request, $response)
+    {
+        $type = (string) $response->headers->get('Content-Type');
+        if (! function_exists('gzencode') || ini_get('zlib.output_compression') || $response->headers->has('Content-Encoding')
+            || ! str_contains((string) $request->headers->get('Accept-Encoding'), 'gzip') || ! preg_match('#^text/|xml#', $type)) {
+            return $response;
+        }
+        $body = $response->getContent();
+        if (! is_string($body) || strlen($body) < 1024) {
+            return $response;
+        }
+        $response->setContent(gzencode($body, 6));
+        $response->headers->set('Content-Encoding', 'gzip');
+        $response->headers->set('Vary', 'Accept-Encoding');
+        $response->headers->remove('Content-Length');
 
         return $response;
     }

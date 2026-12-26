@@ -1,7 +1,7 @@
 <article class="loc" data-location="{{ $l->id }}" @if ($l->coordinates_verified && $l->latitude) data-lat="{{ $l->latitude }}" data-lng="{{ $l->longitude }}" @endif>
-  @if ($l->media->first())<a href="/locatii/{{ $l->slug }}" tabindex="-1" aria-hidden="true"><x-picture :media="$l->media->first()" sizes="(min-width: 900px) 380px, 100vw" /></a>@endif
+  @if ($l->media->first())<a href="/locatii/{{ $l->slug }}" tabindex="-1" aria-hidden="true"><x-picture :media="$l->media->first()" :priority="$loop->first ?? false" sizes="(min-width: 900px) 380px, 100vw" /></a>@endif
   <div class="loc-body">
-    <h3><a href="/locatii/{{ $l->slug }}">{{ $l->name }}</a></h3>
+    <h2 class="loc-name"><a href="/locatii/{{ $l->slug }}">{{ $l->name }}</a></h2>
     @if ($l->address)<p class="loc-address">{{ $l->address }}, {{ $l->city }}</p>@endif
     <p class="open open-{{ $l->open['state'] }}">{{ $l->open['label'] }}</p>
     <p class="loc-distance" hidden></p>

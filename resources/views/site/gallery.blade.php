@@ -7,7 +7,7 @@
     @if ($galleries->count() > 1)<h2>{{ $g->title }}</h2>@endif
     <ul class="gallery" data-lightbox>
       @foreach ($g->items->sortBy('sort') as $it)
-      <li><a href="{{ \App\Domain\Content\Services\MediaService::url($it->media->path) }}" data-caption="{{ $it->caption ?? $it->media->caption }}"><x-picture :media="$it->media" :priority="$loop->parent->first && $loop->index < 2" sizes="(min-width: 900px) 33vw, 50vw" /></a></li>
+      <li><a href="{{ \App\Domain\Content\Services\MediaService::url($it->media->path) }}" data-caption="{{ $it->caption ?? $it->media->caption }}" aria-label="Mărește fotografia {{ $loop->iteration }}{{ ($it->media->alt ?? '') !== '' ? ': '.$it->media->alt : '' }}"><x-picture :media="$it->media" :priority="$loop->parent->first && $loop->index < 2" sizes="(min-width: 900px) 33vw, 50vw" /></a></li>
       @endforeach
     </ul>
   @empty<p>Galeria este în curs de actualizare.</p>@endforelse

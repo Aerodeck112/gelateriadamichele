@@ -1,0 +1,282 @@
+[
+ {
+  "label": "webgl",
+  "scena3D": true,
+  "aroma": "Căpșuni → Fistic",
+  "tenta": "#a9b46a",
+  "program": "Deschis acum · până la 22:00",
+  "traseu": "https://www.google.com/maps/dir/?api=1&destination=Gelateria%20da%20Michele%20Pia%C8%9Ba%20Teatrului%20T%C3%A2rgu%20Mure%C8%99",
+  "paginaLocatie": "Gelateria da Michele — Piața Teatrului",
+  "traseuPagina": true,
+  "depasireOrizontala": 0,
+  "erori": []
+ },
+ {
+  "label": "fara-webgl",
+  "scena3D": false,
+  "aroma": "Căpșuni → Fistic",
+  "tenta": "#a9b46a",
+  "program": "Deschis acum · până la 22:00",
+  "traseu": "https://www.google.com/maps/dir/?api=1&destination=Gelateria%20da%20Michele%20Pia%C8%9Ba%20Teatrului%20T%C3%A2rgu%20Mure%C8%99",
+  "paginaLocatie": "Gelateria da Michele — Piața Teatrului",
+  "traseuPagina": true,
+  "depasireOrizontala": 0,
+  "erori": [
+   "THREE.WebGLRenderer: A WebGL context could not be created. Reason:  disabled by enterprise policy or commandline switch",
+   "THREE.WebGLRenderer: A WebGL context could not be created. Reason:  disabled by enterprise policy or commandline switch",
+   "THREE.WebGLRenderer: THREE.WebGLRenderer: Error creating WebGL context."
+  ]
+ },
+ {
+  "label": "miscare-redusa",
+  "scena3D": false,
+  "aroma": "Căpșuni → Fistic",
+  "tenta": "#a9b46a",
+  "program": "Deschis acum · până la 22:00",
+  "traseu": "https://www.google.com/maps/dir/?api=1&destination=Gelateria%20da%20Michele%20Pia%C8%9Ba%20Teatrului%20T%C3%A2rgu%20Mure%C8%99",
+  "paginaLocatie": "Gelateria da Michele — Piața Teatrului",
+  "traseuPagina": true,
+  "depasireOrizontala": 0,
+  "erori": []
+ },
+ {
+  "latime": 360,
+  "pagina": "/",
+  "depasireOrizontala": 0,
+  "h1": 1
+ },
+ {
+  "latime": 360,
+  "pagina": "/locatii",
+  "depasireOrizontala": 0,
+  "h1": 1
+ },
+ {
+  "latime": 360,
+  "pagina": "/arome",
+  "depasireOrizontala": 0,
+  "h1": 1
+ },
+ {
+  "latime": 360,
+  "pagina": "/galerie",
+  "depasireOrizontala": 0,
+  "h1": 1
+ },
+ {
+  "latime": 360,
+  "pagina": "/contact",
+  "depasireOrizontala": 0,
+  "h1": 1
+ },
+ {
+  "latime": 360,
+  "pagina": "/evenimente",
+  "depasireOrizontala": 0,
+  "h1": 1
+ },
+ {
+  "latime": 360,
+  "pagina": "/cum-producem",
+  "depasireOrizontala": 0,
+  "h1": 1
+ },
+ {
+  "latime": 360,
+  "pagina": "/locatii/piata-teatrului",
+  "depasireOrizontala": 0,
+  "h1": 1
+ },
+ {
+  "latime": 390,
+  "pagina": "/",
+  "depasireOrizontala": 0,
+  "h1": 1
+ },
+ {
+  "latime": 390,
+  "pagina": "/locatii",
+  "depasireOrizontala": 0,
+  "h1": 1
+ },
+ {
+  "latime": 390,
+  "pagina": "/arome",
+  "depasireOrizontala": 0,
+  "h1": 1
+ },
+ {
+  "latime": 390,
+  "pagina": "/galerie",
+  "depasireOrizontala": 0,
+  "h1": 1
+ },
+ {
+  "latime": 390,
+  "pagina": "/contact",
+  "depasireOrizontala": 0,
+  "h1": 1
+ },
+ {
+  "latime": 390,
+  "pagina": "/evenimente",
+  "depasireOrizontala": 0,
+  "h1": 1
+ },
+ {
+  "latime": 390,
+  "pagina": "/cum-producem",
+  "depasireOrizontala": 0,
+  "h1": 1
+ },
+ {
+  "latime": 390,
+  "pagina": "/locatii/piata-teatrului",
+  "depasireOrizontala": 0,
+  "h1": 1
+ },
+ {
+  "latime": 768,
+  "pagina": "/",
+  "depasireOrizontala": 0,
+  "h1": 1
+ },
+ {
+  "latime": 768,
+  "pagina": "/locatii",
+  "depasireOrizontala": 0,
+  "h1": 1
+ },
+ {
+  "latime": 768,
+  "pagina": "/arome",
+  "depasireOrizontala": 0,
+  "h1": 1
+ },
+ {
+  "latime": 768,
+  "pagina": "/galerie",
+  "depasireOrizontala": 0,
+  "h1": 1
+ },
+ {
+  "latime": 768,
+  "pagina": "/contact",
+  "depasireOrizontala": 0,
+  "h1": 1
+ },
+ {
+  "latime": 768,
+  "pagina": "/evenimente",
+  "depasireOrizontala": 0,
+  "h1": 1
+ },
+ {
+  "latime": 768,
+  "pagina": "/cum-producem",
+  "depasireOrizontala": 0,
+  "h1": 1
+ },
+ {
+  "latime": 768,
+  "pagina": "/locatii/piata-teatrului",
+  "depasireOrizontala": 0,
+  "h1": 1
+ },
+ {
+  "latime": 1440,
+  "pagina": "/",
+  "depasireOrizontala": 0,
+  "h1": 1
+ },
+ {
+  "latime": 1440,
+  "pagina": "/locatii",
+  "depasireOrizontala": 0,
+  "h1": 1
+ },
+ {
+  "latime": 1440,
+  "pagina": "/arome",
+  "depasireOrizontala": 0,
+  "h1": 1
+ },
+ {
+  "latime": 1440,
+  "pagina": "/galerie",
+  "depasireOrizontala": 0,
+  "h1": 1
+ },
+ {
+  "latime": 1440,
+  "pagina": "/contact",
+  "depasireOrizontala": 0,
+  "h1": 1
+ },
+ {
+  "latime": 1440,
+  "pagina": "/evenimente",
+  "depasireOrizontala": 0,
+  "h1": 1
+ },
+ {
+  "latime": 1440,
+  "pagina": "/cum-producem",
+  "depasireOrizontala": 0,
+  "h1": 1
+ },
+ {
+  "latime": 1440,
+  "pagina": "/locatii/piata-teatrului",
+  "depasireOrizontala": 0,
+  "h1": 1
+ },
+ {
+  "latime": 1920,
+  "pagina": "/",
+  "depasireOrizontala": 0,
+  "h1": 1
+ },
+ {
+  "latime": 1920,
+  "pagina": "/locatii",
+  "depasireOrizontala": 0,
+  "h1": 1
+ },
+ {
+  "latime": 1920,
+  "pagina": "/arome",
+  "depasireOrizontala": 0,
+  "h1": 1
+ },
+ {
+  "latime": 1920,
+  "pagina": "/galerie",
+  "depasireOrizontala": 0,
+  "h1": 1
+ },
+ {
+  "latime": 1920,
+  "pagina": "/contact",
+  "depasireOrizontala": 0,
+  "h1": 1
+ },
+ {
+  "latime": 1920,
+  "pagina": "/evenimente",
+  "depasireOrizontala": 0,
+  "h1": 1
+ },
+ {
+  "latime": 1920,
+  "pagina": "/cum-producem",
+  "depasireOrizontala": 0,
+  "h1": 1
+ },
+ {
+  "latime": 1920,
+  "pagina": "/locatii/piata-teatrului",
+  "depasireOrizontala": 0,
+  "h1": 1
+ }
+]

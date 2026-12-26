@@ -96,7 +96,7 @@ p{margin:0 0 1.1em}a{color:inherit;text-decoration-thickness:1px;text-underline-
 .production .wrap{position:relative}
 .steps{list-style:none;counter-reset:step;margin:40px 0;padding:0;display:grid;gap:48px}
 .steps li{counter-increment:step;display:grid;grid-template-columns:minmax(0,1fr) minmax(0,460px);gap:clamp(24px,5vw,72px);align-items:center}
-.steps li:nth-child(even) picture{order:-1}.steps h3{font-size:1.9rem}.steps h3::before{content:counter(step,decimal-leading-zero);display:block;font-size:1rem;letter-spacing:.2em;color:var(--red);margin-bottom:10px}
+.steps li:nth-child(even) picture{order:-1}.step-title{font-size:1.9rem}.step-title::before{content:counter(step,decimal-leading-zero);display:block;font-size:1rem;letter-spacing:.2em;color:var(--red);margin-bottom:10px}
 .steps img,.figure img,.figure video{width:100%}.figure{margin:32px 0}.figure figcaption{font-size:.9rem;margin-top:8px}.credit{font-style:italic}
 .tabs{display:flex;gap:8px;overflow-x:auto;margin:22px 0;padding:4px}.tabs button{flex:none;min-height:48px;padding:8px 20px;border:1.5px solid var(--line);background:transparent;font:600 .8rem var(--sans);letter-spacing:.08em;text-transform:uppercase;color:var(--ink);cursor:pointer}
 .tabs button[aria-selected=true]{background:var(--navy);color:#fff;border-color:var(--navy)}
@@ -104,7 +104,7 @@ p{margin:0 0 1.1em}a{color:inherit;text-decoration-thickness:1px;text-underline-
 .flavor-list li{display:flex;align-items:center;gap:10px;padding:9px 18px 9px 12px;background:var(--bg-2);color:var(--ink)}.flavor-list li::before{content:"";width:20px;height:20px;border-radius:50%;background:var(--chip);border:1px solid #0b254533}
 /* Lista de locații (pagina „Locații”). */
 .loc-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,360px),1fr));gap:clamp(28px,4vw,56px) clamp(20px,3vw,40px);margin-top:36px}
-.loc-grid .loc{display:flex;flex-direction:column;gap:16px}.loc img{aspect-ratio:4/3;object-fit:cover;width:100%}.slide.loc img{aspect-ratio:3/4}.loc h3 a{text-decoration:none}.loc-address{margin:0}
+.loc-grid .loc{display:flex;flex-direction:column;gap:16px}.loc img{aspect-ratio:4/3;object-fit:cover;width:100%}.slide.loc img{aspect-ratio:3/4}.loc h3 a,.loc-name a{text-decoration:none}.loc-name{font-size:1.5rem;margin:0}.loc-address{margin:0}
 .loc-actions{display:flex;flex-wrap:wrap;gap:10px;margin:14px 0 0}.loc.nearest{outline:2px solid var(--gold);outline-offset:12px}
 .open{font-weight:600;margin:6px 0}.open::before{content:"";display:inline-block;width:.6em;height:.6em;border-radius:50%;margin-right:.5em;background:currentColor}
 .open-deschis{color:#256a2a}.open-inchis{color:#8e2c1b}.open-verifica{color:#77500a}

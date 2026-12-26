@@ -74,6 +74,8 @@ if (stage) {
   const canvas = $('.stage-canvas', stage);
   const start = async () => {
     if (!cfg.enabled || reduced || slow || !flavors.length || !canvas) return; // rămâne compoziția statică
+    // Fără WebGL nu se mai descarcă scena deloc (și nu apar erori în consolă).
+    const probe = document.createElement('canvas'); if (!(probe.getContext('webgl2') || probe.getContext('webgl'))) return;
     try {
       const { mountHeroScene } = await import('./scene/hero-scene.js');
       canvas.hidden = false;

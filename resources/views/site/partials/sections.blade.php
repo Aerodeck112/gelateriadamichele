@@ -7,7 +7,7 @@
     @case('image')@if ($s['media'])<figure class="figure"><x-picture :media="$s['media']" :alt="$s['alt'] ?? null" sizes="(min-width: 900px) 820px, 100vw" />
       @if (!empty($s['caption']) || !empty($s['credit']))<figcaption>{{ $s['caption'] ?? '' }}@if (!empty($s['credit'])) <span class="credit">Foto: {{ $s['credit'] }}</span>@endif</figcaption>@endif</figure>@endif @break
     @case('faq')<section class="faq">@foreach ($s['items'] ?? [] as $q)<details><summary>{{ $q['q'] ?? '' }}</summary><p>{{ $q['a'] ?? '' }}</p></details>@endforeach</section>@break
-    @case('steps')<ol class="steps">@foreach ($s['items'] ?? [] as $st)<li><div><h3>{{ $st['title'] ?? '' }}</h3><p>{{ $st['text'] ?? '' }}</p></div>@if (!empty($st['media']))<x-picture :media="$st['media']" sizes="(min-width: 900px) 420px, 100vw" />@endif</li>@endforeach</ol>@break
+    @case('steps')<ol class="steps">@foreach ($s['items'] ?? [] as $st)<li><div><h{{ $stepLevel ?? 3 }} class="step-title">{{ $st['title'] ?? '' }}</h{{ $stepLevel ?? 3 }}><p>{{ $st['text'] ?? '' }}</p></div>@if (!empty($st['media']))<x-picture :media="$st['media']" sizes="(min-width: 900px) 420px, 100vw" />@endif</li>@endforeach</ol>@break
     @case('video')@if ($s['media'])<figure class="figure"><video controls preload="none" playsinline @if (!empty($s['poster'])) poster="{{ $s['poster'] }}" @endif src="{{ \App\Domain\Content\Services\MediaService::url($s['media']->path) }}"></video>@if (!empty($s['caption']))<figcaption>{{ $s['caption'] }}</figcaption>@endif</figure>@endif @break
   @endswitch
 @endforeach
