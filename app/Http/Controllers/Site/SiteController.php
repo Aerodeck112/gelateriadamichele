@@ -54,7 +54,7 @@ class SiteController extends Controller
     {
         $theme = $this->site->theme($request->attributes->get('preview_theme'));
 
-        return response()->view($view, $data + ['site' => $this->site, 'theme' => $theme, 'org' => $this->site->get('organizatie')]);
+        return response()->view($view, $data + ['site' => $this->site, 'theme' => $theme, 'org' => $this->site->get('organizatie'), 'footerLocations' => $this->published()]);
     }
 
     public function home(Request $request)

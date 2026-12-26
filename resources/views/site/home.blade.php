@@ -1,26 +1,47 @@
 @extends('site.layout')
 @php
   $hero = $site->get('hero'); $scene = $site->get('scena');
-  $first = $flavors->first();
+  $first = $flavors->first(); $acasa = $site->get('acasa'); $overHero = true;
+  $heroMedia = $site->media($hero['media_id'] ?? null);
+  $storyMedia = collect($acasa['story_media'])->map(fn ($id) => $site->media($id))->filter()->values();
+  $eventsMedia = collect($acasa['events_media'])->map(fn ($id) => $site->media($id))->filter()->values();
   $jsonLd = $locations->map(fn ($l) => \App\Domain\Content\Services\StructuredData::shop($l))->filter()->values()->all();
   $steps = collect($production['sections'] ?? [])->firstWhere('type', 'steps');
   $prodImage = collect($production['sections'] ?? [])->firstWhere('type', 'image');
   $storyText = collect($story['sections'] ?? [])->where('type', 'text')->take(2);
 @endphp
 @section('content')
-<section class="hero" @if ($first) style="--flavor: {{ $first->color }}; --flavor-accent: {{ $first->accent }}" @endif>
+<section class="hero @if (!$heroMedia) hero-plain @endif">
+  @if ($heroMedia)<x-picture :media="$heroMedia" class="hero-photo" priority sizes="100vw" alt="" />@endif
   <div class="hero-copy">
     <h1>{{ $hero['title'] }}</h1>
     @if ($hero['text'])<p class="lead">{{ $hero['text'] }}</p>@endif
-    <p class="hero-actions"><a class="btn btn-primary" href="/arome">Descoperă aromele</a> <a class="btn" href="/locatii" data-track="vezi_locatii">Vezi locațiile</a></p>
+  </div>
+</section>
+
+@if ($story)
+<section class="band split story" aria-labelledby="h-poveste">
+  @if ($storyMedia->isNotEmpty())<div class="duo @if ($storyMedia->count() > 1) duo-overlap @endif">@foreach ($storyMedia->take(2) as $m)<x-picture :media="$m" sizes="(min-width: 900px) 30vw, 70vw" />@endforeach</div>@endif
+  <div class="split-copy">
+    <p class="eyebrow">{{ $acasa['story_eyebrow'] }}</p>
+    <h2 id="h-poveste">{{ $story['title'] }}</h2>
+    @include('site.partials.sections', ['sections' => $storyText->take(1)->all()])
+    <p><a class="btn btn-primary" href="/despre-noi">Citește mai mult</a></p>
+  </div>
+</section>
+@endif
+
+@if ($flavors->isNotEmpty())
+<section class="band split flavors-band" aria-labelledby="h-arome" data-flavor-scope style="--flavor: {{ $first->color }}; --flavor-accent: {{ $first->accent }}">
+  <div class="split-copy">
+    <p class="eyebrow">Arome</p>
+    <h2 id="h-arome">Alege aroma</h2>
+    <p>Atinge o aromă și vezi-o în cornet. Lista completă, cu descrieri, este în catalogul nostru.</p>
+    <p><a class="btn btn-primary" href="/arome">Vezi toate aromele</a></p>
   </div>
   <div class="hero-stage" data-scene="{{ json_encode(['enabled' => (bool) $scene['enabled'], 'config' => $scene]) }}">
-    <div class="stage-static">
-      @if ($first?->media)<x-picture :media="$first->media" class="flavor-photo" priority sizes="(min-width: 900px) 220px, 34vw" />@endif
-      @include('site.partials.cone')
-    </div>
+    <div class="stage-static">@include('site.partials.cone')</div>
     <canvas class="stage-canvas" aria-hidden="true" hidden></canvas>
-    @if ($flavors->isNotEmpty())
     <p class="flavor-name" aria-live="polite"><span data-flavor-name>{{ $first->name }}</span></p>
     <fieldset class="flavor-picker">
       <legend class="sr-only">Alege aroma</legend>
@@ -28,32 +49,46 @@
       @foreach ($flavors as $f)
         <label class="flavor-chip" style="--chip: {{ $f->color }}">
           <input type="radio" name="aroma" value="{{ $f->slug }}" @checked($loop->first)
-            data-flavor="{{ json_encode(['slug' => $f->slug, 'name' => $f->name, 'color' => $f->color, 'accent' => $f->accent, 'texture' => $f->texture, 'topping' => $f->topping,
-              'photo' => $f->media ? \App\Domain\Content\Services\MediaService::url(collect($f->media->variants)->where('format', 'webp')->sortBy('w')->first()['path'] ?? $f->media->path) : null, 'alt' => $f->media?->alt], JSON_UNESCAPED_UNICODE) }}">
+            data-flavor="{{ json_encode(['slug' => $f->slug, 'name' => $f->name, 'color' => $f->color, 'accent' => $f->accent, 'texture' => $f->texture, 'topping' => $f->topping], JSON_UNESCAPED_UNICODE) }}">
           <span>{{ $f->name }}</span>
         </label>
       @endforeach
       </div>
     </fieldset>
-    @endif
   </div>
 </section>
+@endif
 
-@if ($steps || $prodImage)
-<section class="band production" id="productie" aria-labelledby="h-productie">
-  <svg class="spatula-line" viewBox="0 0 1200 600" preserveAspectRatio="none" aria-hidden="true"><path d="M-20 80 C 260 -40, 420 260, 640 220 S 980 40, 1220 300 S 900 620, 560 560" pathLength="1"/></svg>
-  <div class="wrap">
-    <h2 id="h-productie">De la laborator la cornet</h2>
-    @if ($prodImage && $prodImage['media'])<figure class="figure lab-photo"><x-picture :media="$prodImage['media']" sizes="(min-width: 900px) 560px, 100vw" /></figure>@endif
-    @if ($steps)@include('site.partials.sections', ['sections' => [$steps]])@endif
-    <p><a class="btn" href="/cum-producem">Cum producem</a></p>
+@if ($locations->isNotEmpty())
+<section class="band locations-band" id="locatii" aria-labelledby="h-locatii" data-carousel>
+  <h2 id="h-locatii" class="sr-only">Gelateriile noastre din {{ $org['city'] }}</h2>
+  <div class="slides" tabindex="0" aria-label="Locații — derulați orizontal">
+    @foreach ($locations as $l)
+    <article class="slide loc" data-location="{{ $l->id }}" @if ($l->coordinates_verified && $l->latitude) data-lat="{{ $l->latitude }}" data-lng="{{ $l->longitude }}" @endif>
+      <div class="duo">@foreach ($l->media->take(2) as $m)<x-picture :media="$m" sizes="(min-width: 900px) 22vw, 48vw" />@endforeach</div>
+      <div class="split-copy">
+        <p class="eyebrow eyebrow-gold">Locații · {{ $loop->iteration }} / {{ $loop->count }}</p>
+        <h3><a href="/locatii/{{ $l->slug }}">{{ $l->name }}</a></h3>
+        @if ($l->address)<p class="loc-address">{{ $l->address }}, {{ $l->city }}</p>@endif
+        <p class="open open-{{ $l->open['state'] }}">{{ $l->open['label'] }}</p>
+        <p class="loc-distance" hidden></p>
+        <p class="loc-actions">
+          @if ($l->maps_url)<a class="btn btn-primary" href="{{ $l->maps_url }}" rel="noopener" data-track="traseu" data-track-label="{{ $l->slug }}">Deschide traseul</a>@endif
+          <a class="btn" href="/locatii/{{ $l->slug }}" data-track="alege_locatie" data-track-label="{{ $l->slug }}">Detalii</a>
+        </p>
+      </div>
+    </article>
+    @endforeach
   </div>
+  <p class="carousel-nav"><button type="button" class="arrow" data-dir="-1" hidden aria-label="Locația anterioară">←</button><button type="button" class="arrow" data-dir="1" hidden aria-label="Locația următoare">→</button>
+    <button type="button" class="btn" data-nearest hidden>Cea mai apropiată gelaterie</button> <a class="btn" href="/locatii" data-track="vezi_locatii">Toate locațiile</a></p>
 </section>
 @endif
 
 @if ($locations->isNotEmpty() && $flavors->isNotEmpty())
 <section class="band today" id="azi" aria-labelledby="h-azi">
   <div class="wrap">
+    <p class="eyebrow">Disponibilitate</p>
     <h2 id="h-azi">Ce găsești azi?</h2>
     <div class="tabs" role="tablist" aria-label="Alege gelateria">
       @foreach ($locations as $l)<button type="button" role="tab" id="tab-{{ $l->id }}" aria-controls="azi-{{ $l->id }}" aria-selected="{{ $loop->first ? 'true' : 'false' }}" @if (!$loop->first) tabindex="-1" @endif data-track="alege_locatie" data-track-label="{{ $l->slug }}">{{ $l->name }}</button>@endforeach
@@ -72,37 +107,34 @@
 </section>
 @endif
 
-@if ($locations->isNotEmpty())
-<section class="band" id="locatii" aria-labelledby="h-locatii">
+@if ($steps || $prodImage)
+<section class="band production" id="productie" aria-labelledby="h-productie">
+  <svg class="spatula-line" viewBox="0 0 1200 600" preserveAspectRatio="none" aria-hidden="true"><path d="M-20 80 C 260 -40, 420 260, 640 220 S 980 40, 1220 300 S 900 620, 560 560" pathLength="1"/></svg>
   <div class="wrap">
-    <h2 id="h-locatii">Gelateriile noastre din {{ $org['city'] }}</h2>
-    <p><button type="button" class="btn" data-nearest hidden>Arată cea mai apropiată gelaterie</button></p>
-    <div class="loc-grid">@foreach ($locations as $l)@include('site.partials.location-card')@endforeach</div>
+    <p class="eyebrow">Cum producem?</p>
+    <h2 id="h-productie">De la laborator la cornet</h2>
+    @if ($steps)@include('site.partials.sections', ['sections' => [$steps]])@endif
+    <p><a class="btn btn-primary" href="/cum-producem">Cum producem</a></p>
   </div>
 </section>
 @endif
 
-@if ($story)
-<section class="band story" aria-labelledby="h-poveste"><div class="wrap narrow">
-  <h2 id="h-poveste">{{ $story['title'] }}</h2>
-  @include('site.partials.sections', ['sections' => $storyText->all()])
-  <p><a class="btn" href="/despre-noi">Povestea noastră</a></p>
-</div></section>
-@endif
-
-<section class="band events" aria-labelledby="h-evenimente"><div class="wrap narrow">
-  <h2 id="h-evenimente">Gelato pentru evenimente</h2>
-  <p>Spuneți-ne data, localitatea și numărul de invitați, iar noi revenim cu o ofertă.</p>
-  <p><a class="btn btn-primary" href="/evenimente">Cere o ofertă</a></p>
-</div></section>
-
-@if ($gallery && $gallery->items->isNotEmpty())
-<section class="band" aria-labelledby="h-galerie"><div class="wrap">
-  <h2 id="h-galerie">Galerie</h2>
-  <div class="gallery-strip">@foreach ($gallery->items->sortBy('sort')->take(6) as $it)<x-picture :media="$it->media" sizes="(min-width: 900px) 300px, 50vw" />@endforeach</div>
-  <p><a class="btn" href="/galerie">Vezi toată galeria</a></p>
-</div></section>
-@endif
+<section class="band split events" aria-labelledby="h-evenimente">
+  <div class="split-copy">
+    <p class="eyebrow eyebrow-gold">{{ $acasa['events_eyebrow'] }}</p>
+    <h2 id="h-evenimente">Evenimente</h2>
+    <p>{{ $acasa['events_text'] }}</p>
+    <p><a class="btn btn-primary" href="/evenimente">Cere o ofertă</a></p>
+  </div>
+  @if ($eventsMedia->isNotEmpty())<div class="duo">@foreach ($eventsMedia->take(2) as $m)<x-picture :media="$m" sizes="(min-width: 900px) 30vw, 48vw" />@endforeach</div>@endif
+</section>
 
 @if ($page)<section class="band"><div class="wrap narrow prose">@include('site.partials.sections', ['sections' => $page['sections']])</div></section>@endif
+
+@if ($gallery && $gallery->items->isNotEmpty())
+<section class="gallery-band" aria-labelledby="h-galerie">
+  <h2 id="h-galerie" class="sr-only">Galerie</h2>
+  <a class="gallery-strip" href="/galerie" aria-label="Vezi toată galeria">@foreach ($gallery->items->sortBy('sort')->take(5) as $it)<x-picture :media="$it->media" sizes="(min-width: 900px) 20vw, 50vw" />@endforeach</a>
+</section>
+@endif
 @endsection

@@ -14,9 +14,12 @@ class Site
 
     public const DEFAULTS = [
         'organizatie' => ['name' => 'Gelateria da Michele', 'legal_name' => 'Gelateria da Michele SRL', 'email' => null, 'phone' => null, 'city' => 'Târgu Mureș',
-            'facebook' => null, 'instagram' => null, 'tiktok' => null, 'review_url' => null, 'logo_media_id' => null, 'social_media_id' => null, 'credit' => null, 'credit_url' => null],
-        'meniu' => [['Arome', '/arome'], ['Locații', '/locatii'], ['Cum producem', '/cum-producem'], ['Despre noi', '/despre-noi'], ['Galerie', '/galerie'], ['Evenimente', '/evenimente'], ['Contact', '/contact']],
-        'hero' => ['title' => 'Înghețată artizanală în Târgu Mureș', 'text' => null],
+            'facebook' => null, 'instagram' => null, 'tiktok' => null, 'review_url' => null, 'logo_media_id' => null, 'social_media_id' => null, 'credit' => null, 'credit_url' => null, 'hours_text' => null],
+        'meniu' => [['Acasă', '/'], ['Locații', '/locatii'], ['Galerie', '/galerie'], ['Despre noi', '/despre-noi'], ['Cum producem?', '/cum-producem'], ['Arome', '/arome'], ['Evenimente', '/evenimente'], ['Contact', '/contact']],
+        'hero' => ['title' => 'Gelateria da Michele', 'text' => 'Înghețată artizanală în Târgu Mureș', 'media_id' => null],
+        // Pagina principală: fotografiile secțiunilor „Povestea noastră” și „Evenimente” (câte două, suprapuse / alăturate).
+        'acasa' => ['story_eyebrow' => 'Gelateria da Michele', 'story_media' => [], 'events_eyebrow' => 'Gelateria da Michele, parte a evenimentului tău',
+            'events_text' => 'Spuneți-ne data, localitatea și numărul de invitați, iar noi revenim cu o ofertă.', 'events_media' => []],
         // Scena 3D: parametri reglabili pentru a apropia cornetul și cupa de produsul real.
         'scena' => ['enabled' => true, 'cone_color' => '#c98a4b', 'cone_height' => 1.0, 'cone_width' => 1.0, 'waffle_density' => 1.0, 'scoop_size' => 1.0, 'scoops' => 1],
         'analytics' => ['ga4_id' => null, 'gsc_verification' => null, 'bing_verification' => null],

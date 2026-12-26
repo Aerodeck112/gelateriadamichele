@@ -44,6 +44,17 @@ class DemoSeeder extends Seeder
             return $m;
         };
 
+        // Fotografii de referință decupate din capturile de ecran ale site-ului existent (storage/app/referinta, în afara Git).
+        // Rezoluție mică: folosesc doar la verificarea machetei și se înlocuiesc cu originalele la import.
+        $ref = function (string $name, string $hex, int $w = 1600, int $h = 1200) use ($media, $img) {
+            $file = storage_path('app/referinta/'.$name.'.jpg');
+            if (! is_file($file)) {
+                return $img($name, $hex, $w, $h);
+            }
+
+            return $media->store($file, 'referinta-'.$name.'.jpg', ['alt' => '', 'caption' => 'REFERINȚĂ din captură de ecran — se înlocuiește cu fotografia originală']);
+        };
+
         $admin = User::firstOrCreate(['email' => 'admin@example.test'], ['name' => 'Admin Probă', 'password' => 'Parola-de-proba-1', 'active' => true]);
         $manager = User::firstOrCreate(['email' => 'manager@example.test'], ['name' => 'Manager Probă', 'password' => 'Parola-de-proba-1', 'active' => true]);
         $admin->roles()->syncWithoutDetaching([Role::where('code', 'administrator')->value('id')]);
@@ -59,7 +70,8 @@ class DemoSeeder extends Seeder
                 }
             }
             if (! $l->media()->exists()) {
-                $l->media()->attach($img('locatie-'.$l->slug, ['#7d8f5a', '#b9805a', '#6f86a0', '#a06f86', '#8a7a5a'][$i])->id, ['sort' => 0]);
+                $l->media()->attach($ref('locatie-1', '#7d8f5a')->id, ['sort' => 0]);
+                $l->media()->attach($ref('locatie-2', '#6f86a0')->id, ['sort' => 1]);
             }
         }
         foreach (Flavor::all() as $f) {
@@ -90,8 +102,14 @@ class DemoSeeder extends Seeder
         $g = Gallery::firstOrCreate(['slug' => 'galerie'], ['title' => 'Galerie']);
         if (! $g->items()->exists()) {
             foreach (['#b9805a', '#7d8f5a', '#e58a98', '#6b422b', '#f0a437', '#7a5a9a'] as $i => $c) {
-                $g->items()->create(['media_id' => $img('galerie-'.($i + 1), $c, 1600, $i % 2 ? 1600 : 1100)->id, 'sort' => $i]);
+                $g->items()->create(['media_id' => $ref('galerie-'.($i + 1), $c, 1600, 1100)->id, 'sort' => $i]);
             }
+        }
+        $set = fn (string $key, array $value) => \App\Domain\Content\Models\Setting::updateOrCreate(['key' => $key], ['value' => $value]);
+        if (! \App\Domain\Content\Models\Setting::find('hero')) {
+            $set('hero', ['media_id' => $ref('hero', '#31506b', 2000, 1100)->id]);
+            $set('acasa', ['story_media' => [$ref('poveste-1', '#b9805a')->id, $ref('poveste-2', '#e58a98', 1100, 1200)->id], 'events_media' => [$ref('eveniment-1', '#7a5a9a', 1200, 1400)->id, $ref('eveniment-2', '#8a9a7a', 1200, 1200)->id]]);
+            $set('organizatie', ['hours_text' => '[PROBĂ] Luni – Duminică: 9:00 – 22:00', 'email' => 'contact@example.test', 'facebook' => 'https://example.test/facebook', 'instagram' => 'https://example.test/instagram', 'tiktok' => 'https://example.test/tiktok', 'credit' => 'VITIM']);
         }
         PageService::flushPublicCache();
     }

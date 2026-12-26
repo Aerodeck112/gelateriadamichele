@@ -23,7 +23,7 @@
 @if ($social)<meta property="og:image" content="{{ \App\Domain\Content\Services\MediaService::url($social->path) }}"><meta name="twitter:card" content="summary_large_image">@endif
 @if ($analytics['gsc_verification'])<meta name="google-site-verification" content="{{ $analytics['gsc_verification'] }}">@endif
 @if ($analytics['bing_verification'])<meta name="msvalidate.01" content="{{ $analytics['bing_verification'] }}">@endif
-<meta name="theme-color" content="#f6efe2">
+<meta name="theme-color" content="#0b2545">
 <link rel="icon" href="{{ asset('favicon.svg') }}" type="image/svg+xml">
 @stack('preload')
 @vite(['resources/css/site.css', 'resources/js/site.js'])
@@ -34,15 +34,23 @@
 <a class="skip" href="#continut">Sari la conținut</a>
 @if (!empty($preview))<p class="preview-bar" role="status">Previzualizare — această versiune nu este publicată.</p>@endif
 @if ($theme && !empty($theme->settings['message']))<p class="season-bar">{{ $theme->settings['message'] }}</p>@endif
-<header class="site-header">
-  <a class="logo" href="/" aria-label="{{ $org['name'] }} — acasă">
-    @if ($logo)<img src="{{ \App\Domain\Content\Services\MediaService::url($logo->path) }}" alt="{{ $org['name'] }}" width="{{ $logo->width ?? 160 }}" height="{{ $logo->height ?? 48 }}">
-    @else<span class="logo-text">Gelateria <em>da Michele</em></span>@endif
-  </a>
+@php $menu = $site->get('meniu'); $over = !empty($overHero); $path = $meta['path'] ?? ''; @endphp
+<header class="site-header @if ($over) over @endif">
   <nav class="main-nav" aria-label="Navigație principală">
-    <ul>@foreach ($site->get('meniu') as [$label, $href])<li><a href="{{ $href }}" @if (($meta['path'] ?? '') === $href) aria-current="page" @endif>{{ $label }}</a></li>@endforeach</ul>
+    <ul>@foreach (array_slice($menu, 0, 5) as [$label, $href])<li><a href="{{ $href }}" @if ($path === $href) aria-current="page" @endif>{{ $label }}</a></li>@endforeach
+      @if (count($menu) > 5)<li><details class="more"><summary aria-label="Mai multe pagini"><span aria-hidden="true">⋮</span></summary><ul>@foreach (array_slice($menu, 5) as [$label, $href])<li><a href="{{ $href }}" @if ($path === $href) aria-current="page" @endif>{{ $label }}</a></li>@endforeach</ul></details></li>@endif
+    </ul>
   </nav>
-  <a class="btn btn-primary header-cta" href="/locatii" data-track="traseu_header">Găsește o gelaterie</a>
+  <a class="logo" href="/" aria-label="{{ $org['name'] }} — acasă">
+    @if ($logo)<img src="{{ \App\Domain\Content\Services\MediaService::url($logo->path) }}" alt="{{ $org['name'] }}" width="{{ $logo->width ?? 250 }}" height="{{ $logo->height ?? 170 }}">
+    @else<span class="logo-badge"><small>Înghețată naturală</small><span>Gelateria</span><span>da Michele</span><small>Gelaterie artizanală</small></span>@endif
+  </a>
+  <div class="header-end">
+    <a class="btn btn-primary header-cta" href="/locatii" data-track="traseu_header">Descoperă locațiile</a>
+    <details class="menu"><summary><span class="sr-only">Meniu</span><span class="bars" aria-hidden="true"></span></summary>
+      <nav aria-label="Meniu"><ul>@foreach ($menu as [$label, $href])<li><a href="{{ $href }}" @if ($path === $href) aria-current="page" @endif>{{ $label }}</a></li>@endforeach</ul></nav>
+    </details>
+  </div>
 </header>
 <main id="continut">
 @if (!empty($meta['crumbs']))
@@ -52,17 +60,23 @@
 </main>
 <footer class="site-footer">
   <div class="footer-grid">
-    <div><p class="logo-text">Gelateria <em>da Michele</em></p><p>{{ $org['legal_name'] }}<br>{{ $org['city'] }}</p>
+    <div><h2>Ore de funcționare</h2>
+      @if ($org['hours_text'])<p>{{ $org['hours_text'] }}</p>@else<p>Programul diferă de la un punct la altul. <a href="/locatii">Vezi programul fiecărei gelaterii</a>.</p>@endif</div>
+    <div><h2>Date de contact</h2>
+      <p>{{ $org['legal_name'] }}<br>{{ $org['city'] }}</p>
       @if ($org['email'])<p><a href="mailto:{{ $org['email'] }}">{{ $org['email'] }}</a></p>@endif
-      @if ($org['phone'])<p><a href="tel:{{ preg_replace('/[^+\d]/', '', $org['phone']) }}" data-track="apel">{{ $org['phone'] }}</a></p>@endif</div>
-    <nav aria-label="Subsol"><ul>@foreach ($site->get('meniu') as [$label, $href])<li><a href="{{ $href }}">{{ $label }}</a></li>@endforeach</ul></nav>
-    <div><ul>
-      @foreach (['facebook' => 'Facebook', 'instagram' => 'Instagram', 'tiktok' => 'TikTok', 'review_url' => 'Lasă o recenzie'] as $k => $label)@if ($org[$k])<li><a href="{{ $org[$k] }}" rel="noopener me">{{ $label }}</a></li>@endif @endforeach
+      @if ($org['phone'])<p><a href="tel:{{ preg_replace('/[^+\d]/', '', $org['phone']) }}" data-track="apel">{{ $org['phone'] }}</a></p>@endif
+      @if ($org['review_url'])<p><a href="{{ $org['review_url'] }}" rel="noopener">Lasă-ne o recenzie</a></p>@endif</div>
+    <nav aria-label="Locații"><h2>Locații</h2>
+      <ul>@foreach ($footerLocations ?? [] as $fl)<li><a href="/locatii/{{ $fl->slug }}">{{ $fl->name }}</a></li>@endforeach
+      <li><a href="/locatii">Toate locațiile</a></li></ul></nav>
+    <div><h2>Urmărește-ne</h2><ul>
+      @foreach (['facebook' => 'Facebook', 'instagram' => 'Instagram', 'tiktok' => 'TikTok'] as $k => $label)@if ($org[$k])<li><a href="{{ $org[$k] }}" rel="noopener me">{{ $label }}</a></li>@endif @endforeach
       <li><a href="/politica-de-confidentialitate">Politica de confidențialitate</a></li><li><a href="/politica-cookie">Politica de cookie-uri</a></li>
       @if ($analytics['ga4_id'])<li><button type="button" class="linklike" data-consent-open>Preferințe cookie</button></li>@endif
     </ul></div>
   </div>
-  <p class="copyright">© {{ date('Y') }} {{ $org['legal_name'] }}@if ($org['credit']) · @if ($org['credit_url'])<a href="{{ $org['credit_url'] }}" rel="noopener">{{ $org['credit'] }}</a>@else{{ $org['credit'] }}@endif @endif</p>
+  <p class="copyright">{{ $org['name'] }} {{ date('Y') }}@if ($org['credit']) · Realizat de @if ($org['credit_url'])<a href="{{ $org['credit_url'] }}" rel="noopener">{{ $org['credit'] }}</a>@else{{ $org['credit'] }}@endif @endif</p>
 </footer>
 <a class="route-fab" href="/locatii" data-track="traseu_mobil">Traseu spre gelaterie</a>
 @if ($analytics['ga4_id'])

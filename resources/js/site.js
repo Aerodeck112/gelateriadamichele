@@ -38,7 +38,7 @@ if (now) { track(now.dataset.trackNow, now.dataset.trackLabel); now.focus(); }
 /* ---- Selector de arome + scena 3D ---- */
 const stage = $('.hero-stage');
 if (stage) {
-  const hero = stage.closest('.hero');
+  const hero = stage.closest('[data-flavor-scope]') || stage;
   const radios = $$('input[name="aroma"]', stage);
   const nameEl = $('[data-flavor-name]', stage);
   const photo = $('.flavor-photo', stage);
@@ -81,13 +81,19 @@ if (stage) {
       scene = await mountHeroScene(canvas, { flavors, initial: (flavors[radios.findIndex((r) => r.checked)] || flavors[0]).slug, reducedMotion: false, lowPower, config: cfg.config, onContextLost: fallback });
       stage.classList.add('scene-on');
       let raf = 0;
-      addEventListener('scroll', () => { if (!raf) raf = requestAnimationFrame(() => { raf = 0; if (scene) scene.setScroll(Math.min(1, scrollY / (hero.offsetHeight || 1))); }); }, { passive: true });
+      addEventListener('scroll', () => { if (!raf) raf = requestAnimationFrame(() => { raf = 0; if (scene) { const r = hero.getBoundingClientRect(); scene.setScroll(Math.max(0, Math.min(1, (innerHeight - r.top) / (innerHeight + r.height)))); } }); }, { passive: true });
       if (matchMedia('(pointer: fine)').matches) hero.addEventListener('pointermove', (e) => { const r = hero.getBoundingClientRect(); if (scene) scene.setPointer(((e.clientX - r.left) / r.width) * 2 - 1, ((e.clientY - r.top) / r.height) * 2 - 1); }, { passive: true });
     } catch (err) { canvas.hidden = true; stage.classList.remove('scene-on'); }
   };
   // Scena se încarcă după primul cadru și după ce browserul e liber.
+  // și numai când secțiunea se apropie de ecran.
   const idle = window.requestIdleCallback || ((f) => setTimeout(f, 600));
-  if (document.readyState === 'complete') idle(start); else addEventListener('load', () => idle(start), { once: true });
+  const whenNear = () => {
+    if (!('IntersectionObserver' in window)) return idle(start);
+    const io = new IntersectionObserver((es) => { if (es.some((e) => e.isIntersecting)) { io.disconnect(); idle(start); } }, { rootMargin: '300px' });
+    io.observe(stage);
+  };
+  if (document.readyState === 'complete') whenNear(); else addEventListener('load', whenNear, { once: true });
 }
 
 /* ---- Linia de spatulă: se desenează la derulare ---- */
@@ -141,3 +147,12 @@ if (lb && lb.showModal) {
   lb.addEventListener('keydown', (e) => { if (e.key === 'ArrowLeft') show(i - 1); if (e.key === 'ArrowRight') show(i + 1); });
   lb.addEventListener('click', (e) => { if (e.target === lb) lb.close(); });
 }
+
+/* ---- Carusel (derulare nativă cu fixare; săgețile doar o comandă) ---- */
+$$('[data-carousel]').forEach((c) => {
+  const track = $('.slides', c);
+  $$('[data-dir]', c).forEach((b) => { b.hidden = false; b.addEventListener('click', () => track.scrollBy({ left: Number(b.dataset.dir) * track.clientWidth, behavior: reduced ? 'auto' : 'smooth' })); });
+});
+/* ---- Antet: fundal solid după ce pagina a fost derulată ---- */
+const head = $('.site-header.over');
+if (head) { const f = () => head.classList.toggle('stuck', scrollY > 40); f(); addEventListener('scroll', f, { passive: true }); }
