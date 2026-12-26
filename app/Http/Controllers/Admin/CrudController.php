@@ -97,6 +97,9 @@ class CrudController extends Controller
         } elseif (isset($def['scope_field']) && ! $row->exists) {
             abort_if($request->user()->locationScope($def['permission'].'.editeaza') !== null, 403);
         }
+        if (isset($def['check']) && ($error = $def['check']($data, $row))) {
+            return back()->withInput()->withErrors(['_' => $error]);
+        }
         $row->fill($data);
         $changes = $row->getDirty();
         try {

@@ -13,6 +13,7 @@ final class Menu
             '' => [['Panou', 'admin.dashboard', [], 'panou.vede']],
             'Site' => [
                 ['Pagini', 'admin.pages.index', [], 'continut.vede'], ['Media', 'admin.media.index', [], 'media.vede'],
+                ['Galerii', 'admin.galleries.index', [], 'continut.vede'],
                 $c('Locații', 'locatii', 'locatii.vede'), $c('Arome', 'arome', 'arome.vede'),
                 ['Ce găsești azi', 'admin.availability.index', [], 'disponibilitate.vede'],
                 $c('Teme sezoniere', 'teme', 'continut.vede'), $c('Redirecționări', 'redirectionari', 'continut.vede'),

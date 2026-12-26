@@ -24,6 +24,47 @@ final class Resources
         return self::all()[$key] ?? null;
     }
 
+    /** Calea unei redirecționări, adusă la forma comparabilă (fără domeniu propriu, fără „/” final). */
+    public static function redirectPath(string $path): string
+    {
+        $path = trim($path);
+        $own = rtrim((string) config('app.url'), '/');
+        if ($own !== '' && str_starts_with($path, $own)) {
+            $path = substr($path, strlen($own)) ?: '/';
+        }
+        if (! str_starts_with($path, '/')) {
+            return $path; // adresă externă: nu poate forma o buclă internă
+        }
+        $path = strtok($path, '?#') ?: '/';
+
+        return $path === '/' ? '/' : rtrim($path, '/');
+    }
+
+    /** Refuză redirecționările către ele însele și buclele (A → B → … → A). Întoarce mesajul de eroare sau null. */
+    public static function checkRedirect(array $data, $row): ?string
+    {
+        $from = self::redirectPath((string) ($data['from_path'] ?? ''));
+        $to = self::redirectPath((string) ($data['to_path'] ?? ''));
+        if (! str_starts_with($to, '/') && ! preg_match('#^https?://#i', $to)) {
+            return 'Destinația trebuie să fie o cale care începe cu „/” sau o adresă completă (https://…).';
+        }
+        if ($from === $to) {
+            return 'Sursa și destinația sunt identice: redirecționarea ar duce la ea însăși.';
+        }
+        $others = Redirect::when($row?->exists, fn ($q) => $q->where('id', '<>', $row->getKey()))->get()
+            ->mapWithKeys(fn ($r) => [self::redirectPath($r->from_path) => self::redirectPath($r->to_path)]);
+        $seen = [$from => true];
+        for ($at = $to, $i = 0; $i < 50 && isset($others[$at]); $i++) {
+            $at = $others[$at];
+            if (isset($seen[$at])) {
+                return 'Redirecționarea ar crea o buclă: destinația duce înapoi la „'.$at.'”.';
+            }
+            $seen[$at] = true;
+        }
+
+        return null;
+    }
+
     public static function all(): array
     {
         $units = fn () => Unit::orderBy('code')->pluck('name', 'id')->all();
@@ -61,7 +102,7 @@ final class Resources
                     'sort' => ['Ordine', 'number', 'integer|min:0'],
                 ],
                 'search' => ['name', 'address'],
-                'links' => [['admin.locations.hours', 'Program și excepții']],
+                'links' => [['admin.locations.hours', 'Program și excepții'], ['admin.locations.photos', 'Fotografii']],
             ],
             'arome' => [
                 'model' => Flavor::class, 'title' => 'Arome', 'singular' => 'aromă', 'permission' => 'arome', 'order' => 'sort', 'public' => true,
@@ -162,9 +203,11 @@ final class Resources
                     'code' => ['Cod', 'select', 'required|in:301,302', 'options' => [301 => '301 permanent', 302 => '302 temporar']],
                 ],
                 'search' => ['from_path', 'to_path'],
+                'check' => [self::class, 'checkRedirect'],
             ],
             'teme' => [
                 'model' => SeasonalTheme::class, 'title' => 'Teme sezoniere', 'singular' => 'temă', 'permission' => 'continut', 'order' => 'starts_on', 'public' => true,
+                'links' => [['admin.themes.preview', 'Previzualizare']],
                 'columns' => ['name' => 'Nume', 'starts_on' => 'De la', 'ends_on' => 'Până la', 'approved' => 'Validată'],
                 'fields' => [
                     'code' => ['Cod', 'text', 'required|alpha_dash|max:40'], 'name' => ['Nume', 'text', 'required|max:255'],

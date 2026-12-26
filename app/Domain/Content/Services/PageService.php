@@ -32,6 +32,16 @@ class PageService
         self::flushPublicCache();
     }
 
+    /** Retrage pagina de pe site: versiunea publicată se arhivează, istoricul rămâne intact. */
+    public function unpublish(Page $page): void
+    {
+        DB::transaction(function () use ($page) {
+            PageVersion::where('page_id', $page->id)->where('status', 'publicat')->update(['status' => 'arhivat']);
+            $page->update(['published_version_id' => null]);
+        });
+        self::flushPublicCache();
+    }
+
     public function schedule(PageVersion $version, \DateTimeInterface $at): void
     {
         $version->update(['status' => 'programat', 'publish_at' => $at]);

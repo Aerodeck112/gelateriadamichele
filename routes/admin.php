@@ -4,11 +4,16 @@ use App\Http\Controllers\Admin\AuthController;
 use App\Http\Controllers\Admin\CrudController;
 use App\Http\Controllers\Admin\DashboardController;
 use App\Http\Controllers\Admin\DocumentController;
+use App\Http\Controllers\Admin\GalleryController;
+use App\Http\Controllers\Admin\ImportController;
 use App\Http\Controllers\Admin\InquiryController;
 use App\Http\Controllers\Admin\LocationOpsController;
+use App\Http\Controllers\Admin\MediaController;
+use App\Http\Controllers\Admin\PageController;
 use App\Http\Controllers\Admin\ProductionController;
 use App\Http\Controllers\Admin\RecipeController;
 use App\Http\Controllers\Admin\SalesController;
+use App\Http\Controllers\Admin\SettingsController;
 use App\Http\Controllers\Admin\StockController;
 use App\Http\Controllers\Admin\UserController;
 use Illuminate\Support\Facades\Route;
@@ -101,6 +106,57 @@ Route::middleware(['auth', '2fa'])->group(function () {
         Route::post('cereri/{inquiry}/notificare', 'retryNotification')->middleware($p('cereri.editeaza'))->name('inquiries.notify');
         Route::post('cereri/{inquiry}/anonimizare', 'anonymize')->middleware($p('cereri.anonimizeaza'))->name('inquiries.anonymize');
         Route::get('oferte/{offer}/pdf', 'offerPdf')->middleware($p('cereri.vede'))->name('offers.pdf');
+    });
+
+    // ——— CMS: pagini, media, galerii, setări, import ———
+    Route::controller(PageController::class)->prefix('pagini')->name('pages.')->group(function () use ($p) {
+        Route::get('/', 'index')->middleware($p('continut.vede'))->name('index');
+        Route::get('noua', 'create')->middleware($p('continut.editeaza'))->name('create');
+        Route::post('/', 'store')->middleware($p('continut.editeaza'))->name('store');
+        Route::get('{page}', 'edit')->middleware($p('continut.vede'))->name('edit')->whereNumber('page');
+        Route::post('{page}', 'save')->middleware($p('continut.editeaza'))->name('save')->whereNumber('page');
+        Route::get('{page}/versiuni/{version}/previzualizare', 'preview')->middleware($p('continut.vede'))->name('preview');
+        Route::post('{page}/versiuni/{version}/restaureaza', 'restore')->middleware($p('continut.editeaza'))->name('restore');
+        Route::post('{page}/versiuni/{version}/publica', 'publish')->middleware($p('continut.publica'))->name('publish');
+        Route::post('{page}/versiuni/{version}/programeaza', 'schedule')->middleware($p('continut.publica'))->name('schedule');
+        Route::post('{page}/versiuni/{version}/anuleaza-programarea', 'unschedule')->middleware($p('continut.publica'))->name('unschedule');
+        Route::post('{page}/retrage', 'unpublish')->middleware($p('continut.publica'))->name('unpublish');
+    });
+    Route::controller(MediaController::class)->prefix('media')->name('media.')->group(function () use ($p) {
+        Route::get('/', 'index')->middleware($p('media.vede'))->name('index');
+        Route::get('selector', 'picker')->middleware($p('media.vede'))->name('picker');
+        Route::post('/', 'store')->middleware($p('media.editeaza'))->name('store');
+        Route::get('{media}', 'edit')->middleware($p('media.vede'))->name('edit')->whereNumber('media');
+        Route::put('{media}', 'update')->middleware($p('media.editeaza'))->name('update')->whereNumber('media');
+        Route::delete('{media}', 'destroy')->middleware($p('media.editeaza'))->name('destroy')->whereNumber('media');
+    });
+    Route::controller(GalleryController::class)->group(function () use ($p) {
+        Route::get('galerii', 'index')->middleware($p('continut.vede'))->name('galleries.index');
+        Route::get('galerii/{gallery}', 'show')->middleware($p('continut.vede'))->name('galleries.show');
+        Route::middleware($p('continut.editeaza'))->group(function () {
+            Route::post('galerii', 'store')->name('galleries.store');
+            Route::put('galerii/{gallery}', 'update')->name('galleries.update');
+            Route::delete('galerii/{gallery}', 'destroy')->name('galleries.destroy');
+            Route::post('galerii/{gallery}/fotografii', 'addItems')->name('galleries.items.add');
+            Route::put('galerii/{gallery}/fotografii/{item}', 'updateItem')->name('galleries.items.update');
+            Route::delete('galerii/{gallery}/fotografii/{item}', 'removeItem')->name('galleries.items.remove');
+        });
+        // Fotografiile locațiilor: permisiunea se verifică în controller, pe locație.
+        Route::get('locatii/{location}/fotografii', 'locationPhotos')->name('locations.photos');
+        Route::post('locatii/{location}/fotografii', 'addLocationPhotos')->name('locations.photos.add');
+        Route::post('locatii/{location}/fotografii/{row}', 'updateLocationPhoto')->name('locations.photos.update')->whereNumber('row');
+    });
+    Route::controller(SettingsController::class)->group(function () use ($p) {
+        Route::get('setari', 'index')->middleware($p('setari.vede'))->name('settings.index');
+        Route::post('setari/{group}', 'save')->middleware($p('setari.editeaza'))->name('settings.save');
+        Route::get('teme/{theme}/previzualizare', 'previewTheme')->middleware($p('continut.vede'))->name('themes.preview');
+    });
+    Route::controller(ImportController::class)->prefix('import-continut')->name('import.')->middleware($p('continut.publica'))->group(function () {
+        Route::get('/', 'index')->name('index');
+        Route::post('incarca', 'upload')->name('upload');
+        Route::post('{package}/simulare', 'simulate')->name('simulate');
+        Route::post('{package}/ruleaza', 'run')->name('run');
+        Route::post('{package}/reseteaza', 'reset')->name('reset');
     });
 
     Route::controller(UserController::class)->group(function () use ($p) {
