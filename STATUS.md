@@ -1,0 +1,35 @@
+# STATUS — Gelateria da Michele 2027
+
+Ultima actualizare: 2026-12-26 (sesiunea 1)
+
+## ⛔ Blocaje de lansare
+1. **Backup complet neverificat — resetare blocată.** Există doar acces public. Sunt necesare, prin canal securizat: arhiva fișierelor site-ului (inclusiv fișiere ascunse) și exportul SQL complet, sau acces autorizat cPanel.
+2. **Arhiva publică neexecutată.** Din mediul de dezvoltare (IP de centru de date), `https://gelateriadamichele.ro/` răspunde la orice URL (inclusiv `robots.txt`, `/wp-json/`) cu pagina de verificare anti-bot a hostingului („One moment, please...”, HTTP 200, ~12 KB). Un browser real (Playwright/Chromium) rămâne și el pe verificare. Protecția nu a fost ocolită. **Nicio pagină, imagine sau text de pe site-ul live nu a fost capturat.** Platforma (WordPress sau alta) este neconfirmată.
+   - Rezolvare: rularea `tools/capture` de pe un calculator al operatorului, sau trecerea IP-ului pe lista albă la hosting, sau exportul de la punctul 1.
+3. Conținutul real (texte, fotografii, logo, culori, adrese, program) lipsește până la rezolvarea 1 sau 2. Site-ul nou se dezvoltă cu date sintetice marcate ca atare.
+
+## Verificat în teren (2026-12-26)
+- `https://www.gelateriadamichele.ro/` → 301 → `https://gelateriadamichele.ro/` (confirmat).
+- Restul inventarului din §2 al specificației: **neverificat** (vezi blocajul 2).
+
+## Implementat și testat
+| Zonă | Stare | Dovadă |
+|---|---|---|
+| Schelet Laravel 13.49, PHP 8.3.6, MariaDB 10.11 | făcut | `php artisan migrate` |
+| Schemă: acces, locații, gestiune, producție, vânzări | făcut | migrații `2026_12_26_*` |
+| ERP: recepție, consum, pierdere, retur, transfer (expediere/recepție), inventar, stornare | făcut | `tests/Feature/ErpAcceptanceTest.php` |
+| ERP: fișă de producție, cost pe lot, trasabilitate, FEFO, conversii explicite | făcut | idem |
+| ERP: import CSV vânzări (PLU), rapoarte Z, reconciliere, fără dubluri | făcut | idem |
+| ERP: concurență (16 procese) | făcut | `tests/Feature/ErpConcurrencyTest.php` |
+
+Scenariul §7 măsurat: 6 kg materie rămasă; cost 80,00 lei; 21,052632 lei/kg; după transfer și vânzare 1,8 kg laborator / 1,5 kg locație; reimport fără dubluri.
+
+## În lucru / urmează
+Vezi `PLAN.md`, etapele 3–9. Interfața /admin, CRM, CMS, site public cu scenă 3D, instalator cPanel, Lighthouse: **neîncepute**.
+
+## Comenzi
+```bash
+php artisan migrate          # schema (niciodată migrate:fresh în afara dezvoltării)
+php artisan test             # toate testele (MariaDB gdm_test)
+```
+Mediu local: MariaDB pornit cu `mariadbd-safe --user=mysql &`; baze `gdm_dev`, `gdm_test`.
