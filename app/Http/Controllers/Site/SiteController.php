@@ -66,7 +66,7 @@ class SiteController extends Controller
             'page' => $this->content('/'), 'locations' => $locations, 'flavors' => $flavors,
             'today' => $locations->mapWithKeys(fn ($l) => [$l->id => $this->availability->forLocation($l)]),
             'production' => $this->content('/cum-producem'), 'story' => $this->content('/despre-noi'),
-            'gallery' => Gallery::with('items.media')->orderBy('sort')->first(),
+            'gallery' => Gallery::with('items.media')->orderBy('sort')->first(), 'faq' => $this->faq($locations, $flavors),
             'meta' => ['title' => null, 'description' => null, 'path' => '/'],
         ], $request);
     }
@@ -111,7 +111,8 @@ class SiteController extends Controller
                 'path' => $path, 'crumbs' => [[$content['title'], $path]]]], $request);
         }
         $redirect = Redirect::whereIn('from_path', array_unique([$raw, $path, $path.'/']))->first();
-        if ($redirect) {
+        // O redirecționare „/cale/” → „/cale” nu se aplică atunci când suntem deja pe „/cale” (altfel ar duce la ea însăși).
+        if ($redirect && rtrim($redirect->to_path, '/') !== rtrim($path, '/')) {
             $redirect->increment('hits');
 
             return redirect($redirect->to_path, $redirect->code);
@@ -129,6 +130,73 @@ class SiteController extends Controller
 
         return $this->view('site.page', ['page' => $content, 'preview' => true, 'meta' => ['title' => 'Previzualizare: '.$content['title'], 'path' => $version->page->path, 'noindex' => true]], $request)
             ->header('X-Robots-Tag', 'noindex');
+    }
+
+    /** Previzualizarea unei teme sezoniere pe pagina principală, doar cu legătură semnată din panou. */
+    public function previewTheme(Request $request, string $code)
+    {
+        abort_unless($request->hasValidSignature(), 403);
+        $request->attributes->set('preview_theme', $code);
+
+        return $this->home($request)->header('X-Robots-Tag', 'noindex');
+    }
+
+    /**
+     * Întrebări frecvente generate numai din date validate (locații publicate, arome publicate, program confirmat).
+     * Răspunsuri scurte, directe: utile vizitatorilor și motoarelor de căutare / asistenților AI.
+     */
+    private function faq($locations, $flavors): array
+    {
+        $org = $this->site->get('organizatie');
+        $faq = [];
+        if ($locations->isNotEmpty()) {
+            $list = $locations->map(fn ($l) => $l->name.($l->address && ! str_starts_with($l->address, '[') ? ' ('.$l->address.')' : ''))->implode(', ');
+            $faq[] = ['q' => 'Unde găsesc '.$org['name'].' în '.$org['city'].'?', 'a' => $org['name'].' are '.$locations->count().' '.($locations->count() === 1 ? 'punct' : 'puncte').' în '.$org['city'].': '.$list.'. Fiecare are pagina ei, cu adresă și traseu.', 'href' => '/locatii', 'link' => 'Vezi locațiile'];
+            $confirmed = $locations->where('schedule_confirmed', true);
+            $faq[] = ['q' => 'Care este programul gelateriilor?', 'a' => $confirmed->isEmpty()
+                ? 'Programul diferă de la un punct la altul și se poate schimba în funcție de sezon. Programul fiecărei gelaterii este afișat pe pagina ei.'
+                : 'Programul diferă de la un punct la altul și se poate schimba în funcție de sezon. Programul confirmat este afișat pe pagina fiecărei gelaterii, împreună cu starea „deschis acum”.', 'href' => '/locatii', 'link' => 'Vezi programul'];
+        }
+        if ($flavors->isNotEmpty()) {
+            $faq[] = ['q' => 'Ce arome de înghețată aveți?', 'a' => 'În catalog sunt '.$flavors->count().' arome, printre care '.$flavors->take(6)->pluck('name')->implode(', ').'. Aromele disponibile diferă de la o zi la alta și de la un punct la altul.', 'href' => '/arome', 'link' => 'Vezi aromele'];
+        }
+        $faq[] = ['q' => 'Aduceți înghețată la evenimente?', 'a' => 'Da. Trimiteți-ne data, localitatea și numărul de invitați prin formularul de evenimente și revenim cu o ofertă.', 'href' => '/evenimente', 'link' => 'Cere o ofertă'];
+
+        return $faq;
+    }
+
+    /** Rezumat pentru asistenți AI (convenția llms.txt): numai informații publicate și validate. */
+    public function llms()
+    {
+        $org = $this->site->get('organizatie');
+        $locations = $this->published();
+        $flavors = Flavor::where('status', 'publicat')->orderBy('sort')->get();
+        $out = ['# '.$org['name'], '', '> Gelaterie artizanală în '.$org['city'].', România. Site oficial: '.url('/'), ''];
+        $out[] = '## Locații';
+        foreach ($locations as $l) {
+            $line = '- ['.$l->name.']('.url('/locatii/'.$l->slug).')';
+            if ($l->address && ! str_starts_with($l->address, '[')) {
+                $line .= ': '.$l->address.', '.$l->city;
+            }
+            $out[] = $line.($l->schedule_confirmed ? '' : ' — program în curs de confirmare');
+        }
+        if ($flavors->isNotEmpty()) {
+            $out[] = '';
+            $out[] = '## Arome din catalog';
+            $out[] = $flavors->pluck('name')->implode(', ').'. Disponibilitatea diferă zilnic și pe locații.';
+        }
+        $out[] = '';
+        $out[] = '## Pagini';
+        foreach ($this->site->get('meniu') as [$label, $href]) {
+            $out[] = '- ['.$label.']('.url($href).')';
+        }
+        $out[] = '';
+        $out[] = '## Întrebări frecvente';
+        foreach ($this->faq($locations, $flavors) as $q) {
+            $out[] = '- '.$q['q'].' '.$q['a'];
+        }
+
+        return response(implode("\n", $out)."\n", 200, ['Content-Type' => 'text/plain; charset=UTF-8']);
     }
 
     public function robots()

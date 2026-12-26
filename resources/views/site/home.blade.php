@@ -6,6 +6,7 @@
   $storyMedia = collect($acasa['story_media'])->map(fn ($id) => $site->media($id))->filter()->values();
   $eventsMedia = collect($acasa['events_media'])->map(fn ($id) => $site->media($id))->filter()->values();
   $jsonLd = $locations->map(fn ($l) => \App\Domain\Content\Services\StructuredData::shop($l))->filter()->values()->all();
+  $jsonLd[] = \App\Domain\Content\Services\StructuredData::faq($faq);
   $steps = collect($production['sections'] ?? [])->firstWhere('type', 'steps');
   $prodImage = collect($production['sections'] ?? [])->firstWhere('type', 'image');
   $storyText = collect($story['sections'] ?? [])->where('type', 'text')->take(2);
@@ -14,15 +15,21 @@
 <section class="hero @if (!$heroMedia) hero-plain @endif">
   @if ($heroMedia)<x-picture :media="$heroMedia" class="hero-photo" priority sizes="100vw" alt="" />@endif
   <div class="hero-copy">
-    <h1>{{ $hero['title'] }}</h1>
+    @php $words = preg_split('/\s+/', trim($hero['title'])); $half = (int) ceil(count($words) / 2); @endphp
+    <h1 aria-label="{{ $hero['title'] }}"><span class="line" aria-hidden="true"><span>{{ implode(' ', array_slice($words, 0, count($words) > 2 ? 1 : $half)) }}</span></span> <span class="line" aria-hidden="true"><span>{{ implode(' ', array_slice($words, count($words) > 2 ? 1 : $half)) }}</span></span></h1>
     @if ($hero['text'])<p class="lead">{{ $hero['text'] }}</p>@endif
   </div>
+  <a class="scroll-cue" href="#poveste" aria-label="Derulează la poveste"><span aria-hidden="true"></span></a>
 </section>
 
+@if ($flavors->isNotEmpty())
+<div class="marquee flavor-marquee" aria-hidden="true"><div class="marquee-track">@for ($k = 0; $k < 2; $k++)<p>@foreach ($flavors as $f)<span style="--chip: {{ $f->color }}">{{ $f->name }}</span>@endforeach</p>@endfor</div></div>
+@endif
+
 @if ($story)
-<section class="band split story" aria-labelledby="h-poveste">
-  @if ($storyMedia->isNotEmpty())<div class="duo @if ($storyMedia->count() > 1) duo-overlap @endif">@foreach ($storyMedia->take(2) as $m)<x-picture :media="$m" sizes="(min-width: 900px) 30vw, 70vw" />@endforeach</div>@endif
-  <div class="split-copy">
+<section class="band split story" id="poveste" aria-labelledby="h-poveste">
+  @if ($storyMedia->isNotEmpty())<div data-reveal class="duo @if ($storyMedia->count() > 1) duo-overlap @endif">@foreach ($storyMedia->take(2) as $m)<x-picture :media="$m" sizes="(min-width: 900px) 30vw, 70vw" />@endforeach</div>@endif
+  <div class="split-copy" data-reveal>
     <p class="eyebrow">{{ $acasa['story_eyebrow'] }}</p>
     <h2 id="h-poveste">{{ $story['title'] }}</h2>
     @include('site.partials.sections', ['sections' => $storyText->take(1)->all()])
@@ -33,12 +40,13 @@
 
 @if ($flavors->isNotEmpty())
 <section class="band split flavors-band" aria-labelledby="h-arome" data-flavor-scope style="--flavor: {{ $first->color }}; --flavor-accent: {{ $first->accent }}">
-  <div class="split-copy">
+  <div class="split-copy" data-reveal>
     <p class="eyebrow">Arome</p>
     <h2 id="h-arome">Alege aroma</h2>
     <p>Atinge o aromă și vezi-o în cornet. Lista completă, cu descrieri, este în catalogul nostru.</p>
     <p><a class="btn btn-primary" href="/arome">Vezi toate aromele</a></p>
   </div>
+  <p class="flavor-ghost" aria-hidden="true" data-flavor-ghost>{{ $first->name }}</p>
   <div class="hero-stage" data-scene="{{ json_encode(['enabled' => (bool) $scene['enabled'], 'config' => $scene]) }}">
     <div class="stage-static">@include('site.partials.cone')</div>
     <canvas class="stage-canvas" aria-hidden="true" hidden></canvas>
@@ -59,6 +67,18 @@
 </section>
 @endif
 
+<section class="statement" aria-labelledby="h-declaratie">
+  <div class="wrap" data-reveal>
+    <p class="eyebrow eyebrow-gold">{{ $acasa['statement_eyebrow'] }}</p>
+    <h2 id="h-declaratie">{{ $acasa['statement'] }}</h2>
+    <ul class="facts">
+      @if ($acasa['since'])<li><strong>{{ $acasa['since'] }}</strong><span>anul în care am pornit</span></li>@endif
+      @if ($locations->isNotEmpty())<li><strong>{{ $locations->count() }}</strong><span>{{ $locations->count() === 1 ? 'gelaterie' : 'gelaterii' }} în {{ $org['city'] }}</span></li>@endif
+      @if ($flavors->isNotEmpty())<li><strong>{{ $flavors->count() }}</strong><span>arome în catalog</span></li>@endif
+    </ul>
+  </div>
+</section>
+
 @if ($locations->isNotEmpty())
 <section class="band locations-band" id="locatii" aria-labelledby="h-locatii" data-carousel>
   <h2 id="h-locatii" class="sr-only">Gelateriile noastre din {{ $org['city'] }}</h2>
@@ -66,7 +86,7 @@
     @foreach ($locations as $l)
     <article class="slide loc" data-location="{{ $l->id }}" @if ($l->coordinates_verified && $l->latitude) data-lat="{{ $l->latitude }}" data-lng="{{ $l->longitude }}" @endif>
       <div class="duo">@foreach ($l->media->take(2) as $m)<x-picture :media="$m" sizes="(min-width: 900px) 22vw, 48vw" />@endforeach</div>
-      <div class="split-copy">
+      <div class="split-copy" data-reveal>
         <p class="eyebrow eyebrow-gold">Locații · {{ $loop->iteration }} / {{ $loop->count }}</p>
         <h3><a href="/locatii/{{ $l->slug }}">{{ $l->name }}</a></h3>
         @if ($l->address)<p class="loc-address">{{ $l->address }}, {{ $l->city }}</p>@endif
@@ -120,21 +140,32 @@
 @endif
 
 <section class="band split events" aria-labelledby="h-evenimente">
-  <div class="split-copy">
+  <div class="split-copy" data-reveal>
     <p class="eyebrow eyebrow-gold">{{ $acasa['events_eyebrow'] }}</p>
     <h2 id="h-evenimente">Evenimente</h2>
     <p>{{ $acasa['events_text'] }}</p>
     <p><a class="btn btn-primary" href="/evenimente">Cere o ofertă</a></p>
   </div>
-  @if ($eventsMedia->isNotEmpty())<div class="duo">@foreach ($eventsMedia->take(2) as $m)<x-picture :media="$m" sizes="(min-width: 900px) 30vw, 48vw" />@endforeach</div>@endif
+  @if ($eventsMedia->isNotEmpty())<div class="duo" data-reveal>@foreach ($eventsMedia->take(2) as $m)<x-picture :media="$m" sizes="(min-width: 900px) 30vw, 48vw" />@endforeach</div>@endif
 </section>
 
 @if ($page)<section class="band"><div class="wrap narrow prose">@include('site.partials.sections', ['sections' => $page['sections']])</div></section>@endif
 
+@if ($faq)
+<section class="band split faq-band" aria-labelledby="h-intrebari">
+  <div class="split-copy" data-reveal><p class="eyebrow">Bine de știut</p><h2 id="h-intrebari">Întrebări frecvente</h2></div>
+  <div class="faq" data-reveal>@foreach ($faq as $q)<details @if ($loop->first) open @endif><summary>{{ $q['q'] }}</summary><p>{{ $q['a'] }} <a href="{{ $q['href'] }}">{{ $q['link'] }}</a></p></details>@endforeach</div>
+</section>
+@endif
+
 @if ($gallery && $gallery->items->isNotEmpty())
+@php $strip = $gallery->items->sortBy('sort')->take(10); @endphp
 <section class="gallery-band" aria-labelledby="h-galerie">
-  <h2 id="h-galerie" class="sr-only">Galerie</h2>
-  <a class="gallery-strip" href="/galerie" aria-label="Vezi toată galeria">@foreach ($gallery->items->sortBy('sort')->take(5) as $it)<x-picture :media="$it->media" sizes="(min-width: 900px) 20vw, 50vw" />@endforeach</a>
+  <div class="gallery-head wrap"><div><p class="eyebrow">Galerie</p><h2 id="h-galerie">Din vitrină, direct în cornet</h2></div><a class="btn" href="/galerie">Vezi toată galeria</a></div>
+  <div class="marquee photo-marquee"><div class="marquee-track">
+    <div class="gallery-strip">@foreach ($strip as $it)<x-picture :media="$it->media" sizes="(min-width: 900px) 26vw, 62vw" />@endforeach</div>
+    <div class="gallery-strip" aria-hidden="true">@foreach ($strip as $it)<x-picture :media="$it->media" alt="" sizes="(min-width: 900px) 26vw, 62vw" />@endforeach</div>
+  </div></div>
 </section>
 @endif
 @endsection

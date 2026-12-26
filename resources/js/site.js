@@ -48,6 +48,7 @@ if (stage) {
     hero.style.setProperty('--flavor', f.color);
     hero.style.setProperty('--flavor-accent', f.accent);
     if (nameEl) nameEl.textContent = f.name;
+    const ghost = $('[data-flavor-ghost]', hero); if (ghost) ghost.textContent = f.name;
     if (photo && f.photo) { photo.src = f.photo; photo.alt = f.alt || f.name; photo.removeAttribute('srcset'); $$('source', photo.parentNode).forEach((s) => s.remove()); photo.hidden = false; }
     else if (photo) photo.hidden = !f.photo;
     if (scene) scene.setFlavor(f.slug);
@@ -156,3 +157,16 @@ $$('[data-carousel]').forEach((c) => {
 /* ---- Antet: fundal solid după ce pagina a fost derulată ---- */
 const head = $('.site-header.over');
 if (head) { const f = () => head.classList.toggle('stuck', scrollY > 40); f(); addEventListener('scroll', f, { passive: true }); }
+
+/* ---- Apariții la derulare (conținutul rămâne vizibil fără JavaScript sau cu mișcare redusă) ---- */
+const reveals = $$('[data-reveal]');
+if (reveals.length && !reduced && 'IntersectionObserver' in window) {
+  const io = new IntersectionObserver((es) => es.forEach((e) => { if (e.isIntersecting) { e.target.classList.add('in'); io.unobserve(e.target); } }), { rootMargin: '0px 0px -12% 0px' });
+  reveals.forEach((el) => io.observe(el));
+} else reveals.forEach((el) => el.classList.add('in'));
+/* ---- Primul cadru: fotografia se mișcă ușor mai lent decât pagina ---- */
+const heroPhoto = $('.hero picture');
+if (heroPhoto && !reduced) {
+  let raf = 0;
+  addEventListener('scroll', () => { if (!raf) raf = requestAnimationFrame(() => { raf = 0; if (scrollY < innerHeight * 1.2) heroPhoto.style.transform = `translate3d(0,${(scrollY * 0.18).toFixed(1)}px,0)`; }); }, { passive: true });
+}

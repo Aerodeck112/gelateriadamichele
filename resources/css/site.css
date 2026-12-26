@@ -156,3 +156,52 @@ p{margin:0 0 1.1em}a{color:inherit;text-decoration-thickness:1px;text-underline-
 @media (max-width:520px){.footer-grid{grid-template-columns:1fr}.btn{padding-inline:26px}}
 @media (prefers-reduced-motion:reduce){html{scroll-behavior:auto}*,*::before,*::after{transition:none!important;animation:none!important}.spatula-line path{stroke-dashoffset:0}}
 @media print{.site-header nav,.route-fab,.hero-stage,.consent,.menu,.carousel-nav{display:none}.site-header.over{position:static;color:var(--ink)}}
+
+/* === Mișcare și accente (toate dezactivate la „mișcare redusă”) === */
+.hero h1 .line{display:block;overflow:hidden;padding-block:.04em}.hero h1 .line>span{display:block}
+.scroll-cue{position:absolute;left:50%;bottom:34px;width:28px;height:48px;margin-left:-14px;border:1.5px solid #fffc;border-radius:16px;display:grid;justify-items:center;padding-top:9px}
+.scroll-cue span{width:3px;height:9px;border-radius:2px;background:#fff}
+.marquee{overflow:hidden}.marquee-track{display:flex;width:max-content}
+.flavor-marquee{background:var(--navy);color:#fff;padding:22px 0}
+.flavor-marquee p{display:flex;margin:0;flex:none}.flavor-marquee span{display:flex;align-items:center;font:400 clamp(1.4rem,2.6vw,2.3rem)/1 var(--serif);white-space:nowrap;padding-right:clamp(28px,4vw,60px)}
+.flavor-marquee span::before{content:"";width:.55em;height:.55em;border-radius:50%;background:var(--chip);margin-right:clamp(28px,4vw,60px);box-shadow:0 0 0 2px #ffffff26}
+/* Arome: fundalul ia tenta aromei alese, iar numele ei apare uriaș în spatele cornetului. */
+.flavors-band{background:color-mix(in srgb,var(--flavor) 16%,var(--paper));transition:background .6s;overflow:hidden;isolation:isolate}
+.flavor-ghost{position:absolute;right:-2vw;top:50%;translate:0 -58%;margin:0;z-index:-1;font:400 clamp(6rem,19vw,19rem)/.9 var(--serif);white-space:nowrap;color:transparent;-webkit-text-stroke:1.5px color-mix(in srgb,var(--flavor-accent) 30%,transparent);pointer-events:none;user-select:none}
+.flavors-band .hero-stage::before{background:radial-gradient(circle at 40% 35%,#ffffffd9,color-mix(in srgb,var(--flavor) 45%,#fff) 70%);box-shadow:0 40px 90px -40px color-mix(in srgb,var(--flavor-accent) 60%,transparent);aspect-ratio:1;inset:auto;width:min(78%,460px);top:2%}
+.flavors-band .flavor-chip span{background:#ffffffb3;backdrop-filter:blur(6px)}
+/* Declarație pe bleumarin. */
+.statement{background:var(--night);color:#c4c7d8;padding:clamp(72px,10vw,170px) 0;background-image:repeating-linear-gradient(60deg,#ffffff05 0 2px,transparent 2px 46px),repeating-linear-gradient(-60deg,#ffffff05 0 2px,transparent 2px 46px)}
+.statement .eyebrow{color:#fff}.statement h2{color:#fff;font-size:clamp(2.4rem,6.2vw,6rem);max-width:16ch;line-height:1.04}
+.facts{list-style:none;margin:clamp(40px,6vw,90px) 0 0;padding:clamp(28px,4vw,48px) 0 0;border-top:1px solid #ffffff26;display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:32px}
+.facts strong{display:block;font:400 clamp(3rem,6vw,5.4rem)/1 var(--serif);color:#fff;margin-bottom:10px}.facts span{font-size:.85rem;letter-spacing:.14em;text-transform:uppercase}
+/* Fotografii: mărire lentă la trecerea cu mouse-ul. */
+.duo picture,.loc-grid .loc>a,.gallery li,.steps picture{display:block;overflow:hidden}
+.duo img,.loc-grid .loc img,.gallery img,.steps img{transition:transform 1.1s cubic-bezier(.2,.7,.2,1)}
+.duo picture:hover img,.loc-grid .loc:hover img,.gallery li:hover img,.steps picture:hover img{transform:scale(1.05)}
+.duo-overlap picture+picture{overflow:visible}.duo-overlap picture+picture:hover img{transform:none}
+/* Galerie în mișcare, pe toată lățimea. */
+.gallery-band{padding-top:clamp(56px,8vw,120px);background:var(--bg)}.gallery-head{display:flex;flex-wrap:wrap;justify-content:space-between;align-items:end;gap:20px;margin-bottom:clamp(28px,4vw,56px)}.gallery-head h2{margin:0}
+.photo-marquee .gallery-strip{display:flex;gap:clamp(6px,.8vw,14px);padding-right:clamp(6px,.8vw,14px);flex:none}.photo-marquee picture{flex:none;width:clamp(240px,26vw,440px);display:block}
+.photo-marquee img{aspect-ratio:4/5;object-fit:cover;width:100%;height:auto}.photo-marquee picture:nth-child(even) img{aspect-ratio:4/3;margin-top:calc((5/4 - 3/4) * clamp(240px,26vw,440px) / 2)}
+.btn{position:relative;overflow:hidden;z-index:0}.btn::before{content:"";position:absolute;inset:0;background:var(--gold);transform:scaleX(0);transform-origin:left;transition:transform .35s cubic-bezier(.2,.7,.2,1);z-index:-1}
+.btn-primary:hover{background:var(--navy);border-color:var(--navy)}.btn-primary:hover::before{transform:scaleX(1)}.btn-primary:hover{color:var(--navy)}
+@media (prefers-reduced-motion:no-preference){
+  .hero-photo{animation:kenburns 22s ease-out both}
+  .hero h1 .line>span{animation:rise 1.1s cubic-bezier(.2,.7,.2,1) both}.hero h1 .line+.line>span{animation-delay:.14s}
+  .hero .lead{animation:fade 1s .7s both}.scroll-cue span{animation:cue 1.8s ease-in-out infinite}
+  .flavor-marquee .marquee-track{animation:slide 38s linear infinite}.photo-marquee .marquee-track{animation:slide 70s linear infinite}.marquee:hover .marquee-track{animation-play-state:paused}
+  .js [data-reveal]{opacity:0;transform:translateY(36px);transition:opacity .9s ease,transform 1.1s cubic-bezier(.2,.7,.2,1)}.js [data-reveal].in{opacity:1;transform:none}
+  .js .duo[data-reveal] picture+picture{transition:transform 1.3s .15s cubic-bezier(.2,.7,.2,1);transform:translateY(60px)}.js .duo[data-reveal].in picture+picture{transform:none}
+}
+@keyframes kenburns{from{transform:scale(1.14)}to{transform:scale(1)}}
+@keyframes rise{from{transform:translateY(105%)}to{transform:none}}
+@keyframes fade{from{opacity:0}to{opacity:1}}
+@keyframes cue{0%,100%{transform:none;opacity:1}60%{transform:translateY(14px);opacity:0}}
+@keyframes slide{to{transform:translateX(-50%)}}
+@media (prefers-reduced-motion:reduce){.photo-marquee{overflow-x:auto}.photo-marquee .gallery-strip[aria-hidden]{display:none}.flavor-marquee p+p{display:none}.flavor-marquee .marquee-track{flex-wrap:wrap}}
+@media (max-width:860px){.flavor-ghost{top:auto;bottom:38%;translate:none;right:-6vw;font-size:34vw}.scroll-cue{display:none}.photo-marquee picture{width:62vw}.photo-marquee picture:nth-child(even) img{margin-top:0;aspect-ratio:4/5}}
+
+.faq-band{align-items:start}.faq-band .faq summary{font:400 clamp(1.25rem,1.9vw,1.6rem)/1.3 var(--serif);padding:10px 44px 10px 0;list-style:none;position:relative}.faq-band .faq summary::-webkit-details-marker{display:none}
+.faq-band .faq summary::after{content:"+";position:absolute;right:4px;top:6px;font:400 1.8rem/1 var(--sans);color:var(--red);transition:transform .3s}.faq-band .faq details[open] summary::after{transform:rotate(45deg)}
+.faq-band .faq details{padding:14px 0}.faq-band .faq p{margin:8px 0 6px;max-width:62ch}.faq-band .faq a{color:var(--ink);font-weight:600}

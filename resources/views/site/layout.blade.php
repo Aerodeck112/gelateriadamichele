@@ -25,6 +25,7 @@
 @if ($analytics['bing_verification'])<meta name="msvalidate.01" content="{{ $analytics['bing_verification'] }}">@endif
 <meta name="theme-color" content="#0b2545">
 <link rel="icon" href="{{ asset('favicon.svg') }}" type="image/svg+xml">
+<script>document.documentElement.classList.add('js')</script>
 @stack('preload')
 @vite(['resources/css/site.css', 'resources/js/site.js'])
 @foreach ($ld as $block)<script type="application/ld+json">{!! json_encode($block, JSON_UNESCAPED_UNICODE | JSON_UNESCAPED_SLASHES | JSON_HEX_TAG) !!}</script>

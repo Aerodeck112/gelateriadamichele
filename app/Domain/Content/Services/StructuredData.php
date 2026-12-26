@@ -57,4 +57,17 @@ class StructuredData
 
         return ['@context' => 'https://schema.org', '@type' => 'BreadcrumbList', 'itemListElement' => $items];
     }
+
+    /** Întrebări frecvente: numai perechile afișate efectiv în pagină. */
+    public static function faq(array $items): ?array
+    {
+        $items = array_values(array_filter($items, fn ($q) => ! empty($q['q']) && ! empty($q['a'])));
+        if (! $items) {
+            return null;
+        }
+
+        return ['@context' => 'https://schema.org', '@type' => 'FAQPage', 'mainEntity' => array_map(fn ($q) => [
+            '@type' => 'Question', 'name' => $q['q'], 'acceptedAnswer' => ['@type' => 'Answer', 'text' => $q['a']],
+        ], $items)];
+    }
 }
