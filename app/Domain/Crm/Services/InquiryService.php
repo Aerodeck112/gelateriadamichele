@@ -57,6 +57,7 @@ class InquiryService
      */
     public function notify(Inquiry $inquiry): bool
     {
+        $inquiry->refresh(); // valorile implicite din baza de date (încercări = 0) trebuie citite înainte de revendicare
         $claimed = Inquiry::whereKey($inquiry->id)->whereIn('notification_status', ['in_asteptare', 'esuat'])
             ->where('notification_attempts', $inquiry->notification_attempts)
             ->update(['notification_status' => 'se_trimite', 'notification_attempts' => $inquiry->notification_attempts + 1]);

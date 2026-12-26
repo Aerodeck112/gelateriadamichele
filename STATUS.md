@@ -39,3 +39,10 @@ php artisan migrate          # schema (niciodată migrate:fresh în afara dezvol
 php artisan test             # toate testele (MariaDB gdm_test)
 ```
 Mediu local: MariaDB pornit cu `mariadbd-safe --user=mysql &`; baze `gdm_dev`, `gdm_test`.
+
+## Actualizare 2026-12-26 (seara)
+
+- Site public (pagini, locații, arome, galerie, formulare Contact/Evenimente, sitemap, robots, 404, redirecționări 301 pentru „/” final): implementat, 15 teste automate trec (234 de verificări).
+- **Observația operatorului: aspectul actual al site-ului nou nu este acceptat — site-ul existent arată mai bine.** Direcția vizuală se reface după materialele reale (capturi de ecran / fotografii / export), nu din presupuneri.
+- Site-ul existent rămâne inaccesibil din mediul de dezvoltare (pagină de verificare anti-bot, reverificat 2026-12-26). Nu a fost ocolită. Arhiva publică nu a fost executată.
+- Rămase: ecrane CMS în admin, instalator cPanel + ZIP, Lighthouse, manuale, etapa Android/Datecs.

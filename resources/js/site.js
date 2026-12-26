@@ -1,0 +1,143 @@
+// Site public: îmbunătățiri progresive. Tot conținutul este în HTML; nimic de aici nu condiționează accesul la el.
+const $ = (s, r = document) => r.querySelector(s);
+const $$ = (s, r = document) => [...r.querySelectorAll(s)];
+const reduced = matchMedia('(prefers-reduced-motion: reduce)').matches;
+
+/* ---- Statistici: doar cu acord, fără date personale ---- */
+const GA = document.body.dataset.ga4;
+function track(name, label) {
+  if (window.gtag && localStorage.getItem('consent') === 'da') window.gtag('event', name, label ? { eticheta: label } : {});
+}
+function loadGa() {
+  if (!GA || window.gtag) return;
+  window.dataLayer = window.dataLayer || [];
+  window.gtag = function () { window.dataLayer.push(arguments); };
+  window.gtag('js', new Date());
+  window.gtag('config', GA, { anonymize_ip: true, allow_google_signals: false });
+  const s = document.createElement('script');
+  s.async = true; s.src = 'https://www.googletagmanager.com/gtag/js?id=' + encodeURIComponent(GA);
+  document.head.append(s);
+}
+if (GA) {
+  const box = $('.consent');
+  const state = localStorage.getItem('consent');
+  if (state === 'da') loadGa(); else if (!state && box) box.hidden = false;
+  document.addEventListener('click', (e) => {
+    const b = e.target.closest('[data-consent]');
+    if (b) { localStorage.setItem('consent', b.dataset.consent); box.hidden = true; if (b.dataset.consent === 'da') loadGa(); }
+    if (e.target.closest('[data-consent-open]')) box.hidden = false;
+  });
+}
+document.addEventListener('click', (e) => {
+  const t = e.target.closest('[data-track]');
+  if (t) track(t.dataset.track, t.dataset.trackLabel);
+});
+const now = $('[data-track-now]');
+if (now) { track(now.dataset.trackNow, now.dataset.trackLabel); now.focus(); }
+
+/* ---- Selector de arome + scena 3D ---- */
+const stage = $('.hero-stage');
+if (stage) {
+  const hero = stage.closest('.hero');
+  const radios = $$('input[name="aroma"]', stage);
+  const nameEl = $('[data-flavor-name]', stage);
+  const photo = $('.flavor-photo', stage);
+  let scene = null;
+  const flavors = radios.map((r) => JSON.parse(r.dataset.flavor));
+  const apply = (f, user) => {
+    hero.style.setProperty('--flavor', f.color);
+    hero.style.setProperty('--flavor-accent', f.accent);
+    if (nameEl) nameEl.textContent = f.name;
+    if (photo && f.photo) { photo.src = f.photo; photo.alt = f.alt || f.name; photo.removeAttribute('srcset'); $$('source', photo.parentNode).forEach((s) => s.remove()); photo.hidden = false; }
+    else if (photo) photo.hidden = !f.photo;
+    if (scene) scene.setFlavor(f.slug);
+    if (user) track('schimbare_aroma', f.slug);
+  };
+  radios.forEach((r, i) => r.addEventListener('change', () => { if (r.checked) { apply(flavors[i], true); r.parentNode.scrollIntoView({ inline: 'center', block: 'nearest', behavior: reduced ? 'auto' : 'smooth' }); } }));
+  // Swipe orizontal pe scenă: aroma următoare / anterioară. Gesturile verticale rămân pentru derulare.
+  let sx = 0, sy = 0;
+  const area = $('.stage-static', stage).parentNode;
+  area.addEventListener('touchstart', (e) => { sx = e.touches[0].clientX; sy = e.touches[0].clientY; }, { passive: true });
+  area.addEventListener('touchend', (e) => {
+    if (e.target.closest('.flavor-picker') || !radios.length) return;
+    const dx = e.changedTouches[0].clientX - sx, dy = e.changedTouches[0].clientY - sy;
+    if (Math.abs(dx) < 48 || Math.abs(dx) < Math.abs(dy) * 1.5) return;
+    const i = radios.findIndex((r) => r.checked);
+    const next = radios[(i + (dx < 0 ? 1 : -1) + radios.length) % radios.length];
+    next.checked = true; next.dispatchEvent(new Event('change'));
+  }, { passive: true });
+
+  const cfg = JSON.parse(stage.dataset.scene || '{}');
+  const conn = navigator.connection || {};
+  const slow = conn.saveData || /(^|-)2g|3g/.test(conn.effectiveType || '');
+  const canvas = $('.stage-canvas', stage);
+  const start = async () => {
+    if (!cfg.enabled || reduced || slow || !flavors.length || !canvas) return; // rămâne compoziția statică
+    try {
+      const { mountHeroScene } = await import('./scene/hero-scene.js');
+      canvas.hidden = false;
+      const lowPower = innerWidth <= 480 || (navigator.hardwareConcurrency || 4) <= 4 || (navigator.deviceMemory || 4) < 4;
+      const fallback = () => { canvas.hidden = true; stage.classList.remove('scene-on'); scene = null; };
+      scene = await mountHeroScene(canvas, { flavors, initial: (flavors[radios.findIndex((r) => r.checked)] || flavors[0]).slug, reducedMotion: false, lowPower, config: cfg.config, onContextLost: fallback });
+      stage.classList.add('scene-on');
+      let raf = 0;
+      addEventListener('scroll', () => { if (!raf) raf = requestAnimationFrame(() => { raf = 0; if (scene) scene.setScroll(Math.min(1, scrollY / (hero.offsetHeight || 1))); }); }, { passive: true });
+      if (matchMedia('(pointer: fine)').matches) hero.addEventListener('pointermove', (e) => { const r = hero.getBoundingClientRect(); if (scene) scene.setPointer(((e.clientX - r.left) / r.width) * 2 - 1, ((e.clientY - r.top) / r.height) * 2 - 1); }, { passive: true });
+    } catch (err) { canvas.hidden = true; stage.classList.remove('scene-on'); }
+  };
+  // Scena se încarcă după primul cadru și după ce browserul e liber.
+  const idle = window.requestIdleCallback || ((f) => setTimeout(f, 600));
+  if (document.readyState === 'complete') idle(start); else addEventListener('load', () => idle(start), { once: true });
+}
+
+/* ---- Linia de spatulă: se desenează la derulare ---- */
+const line = $('.spatula-line');
+if (line && !reduced && 'IntersectionObserver' in window) {
+  const band = line.parentNode; let on = false, raf = 0;
+  line.style.setProperty('--draw', 0);
+  const draw = () => { raf = 0; const r = band.getBoundingClientRect(); line.style.setProperty('--draw', Math.max(0, Math.min(1, (innerHeight - r.top) / (r.height + innerHeight * 0.4))).toFixed(3)); };
+  new IntersectionObserver(([e]) => { on = e.isIntersecting; if (on) draw(); }).observe(band);
+  addEventListener('scroll', () => { if (on && !raf) raf = requestAnimationFrame(draw); }, { passive: true });
+}
+
+/* ---- Taburi „Ce găsești azi?” ---- */
+$$('[role=tablist]').forEach((list) => {
+  const tabs = $$('[role=tab]', list);
+  const select = (t) => tabs.forEach((x) => { const on = x === t; x.setAttribute('aria-selected', on); x.tabIndex = on ? 0 : -1; document.getElementById(x.getAttribute('aria-controls')).hidden = !on; });
+  list.addEventListener('click', (e) => { const t = e.target.closest('[role=tab]'); if (t) select(t); });
+  list.addEventListener('keydown', (e) => {
+    const i = tabs.indexOf(document.activeElement); if (i < 0) return;
+    const n = { ArrowRight: i + 1, ArrowLeft: i - 1, Home: 0, End: tabs.length - 1 }[e.key];
+    if (n === undefined) return; e.preventDefault(); const t = tabs[(n + tabs.length) % tabs.length]; select(t); t.focus();
+  });
+});
+
+/* ---- Cea mai apropiată gelaterie: calcul local, doar la cerere ---- */
+const nearest = $('[data-nearest]');
+const cards = $$('.loc[data-lat]');
+if (nearest && cards.length && 'geolocation' in navigator) {
+  nearest.hidden = false;
+  nearest.addEventListener('click', () => navigator.geolocation.getCurrentPosition((p) => {
+    const rad = (d) => d * Math.PI / 180;
+    let best = null;
+    cards.forEach((c) => {
+      const la = +c.dataset.lat, lo = +c.dataset.lng, dLa = rad(la - p.coords.latitude), dLo = rad(lo - p.coords.longitude);
+      const a = Math.sin(dLa / 2) ** 2 + Math.cos(rad(p.coords.latitude)) * Math.cos(rad(la)) * Math.sin(dLo / 2) ** 2;
+      const km = 6371 * 2 * Math.asin(Math.sqrt(a));
+      const out = $('.loc-distance', c); out.hidden = false; out.textContent = 'La aproximativ ' + (km < 1 ? Math.round(km * 1000) + ' m' : km.toFixed(1).replace('.', ',') + ' km') + ' în linie dreaptă';
+      c.classList.remove('nearest'); if (!best || km < best.km) best = { c, km };
+    });
+    best.c.classList.add('nearest'); best.c.scrollIntoView({ block: 'center', behavior: reduced ? 'auto' : 'smooth' });
+  }, () => { nearest.insertAdjacentHTML('afterend', ' <span role="status">Nu am putut afla poziția. Alegeți gelateria din listă.</span>'); nearest.hidden = true; }, { maximumAge: 600000, timeout: 8000 }));
+}
+
+/* ---- Galerie: vizualizare mărită ---- */
+const lb = $('.lightbox');
+if (lb && lb.showModal) {
+  const links = $$('[data-lightbox] a'); let i = 0;
+  const show = (n) => { i = (n + links.length) % links.length; const a = links[i]; $('img', lb).src = a.href; $('img', lb).alt = $('img', a).alt; $('figcaption', lb).textContent = a.dataset.caption || ''; };
+  links.forEach((a, n) => a.addEventListener('click', (e) => { e.preventDefault(); show(n); lb.showModal(); }));
+  $('.lb-close', lb).onclick = () => lb.close(); $('.lb-prev', lb).onclick = () => show(i - 1); $('.lb-next', lb).onclick = () => show(i + 1);
+  lb.addEventListener('keydown', (e) => { if (e.key === 'ArrowLeft') show(i - 1); if (e.key === 'ArrowRight') show(i + 1); });
+  lb.addEventListener('click', (e) => { if (e.target === lb) lb.close(); });
+}

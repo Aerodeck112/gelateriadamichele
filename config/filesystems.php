@@ -47,6 +47,15 @@ return [
             'report' => false,
         ],
 
+        // Media publică: fișiere statice, neexecutabile (vezi public/media/.htaccess).
+        'media' => [
+            'driver' => 'local',
+            'root' => env('MEDIA_ROOT', public_path('media')),
+            'url' => rtrim(env('APP_URL', 'http://localhost'), '/').'/media',
+            'visibility' => 'public',
+            'throw' => true,
+        ],
+
         's3' => [
             'driver' => 's3',
             'key' => env('AWS_ACCESS_KEY_ID'),
