@@ -1,51 +1,51 @@
 Pachetele de actualizare DE PROBĂ sunt obținute din pachetul real v1.0.0-actualizare.zip, la care se adaugă o migrare de test, un marcaj în admin.css și numărul de versiune nou.
 
-$ php /tmp/claude-0/s/383238380492/scratchpad/proba/home/gdmtest/app-private/instalare/actualizare.php stare
+$ php /tmp/claude-0/s/383238380492/scratchpad/proba2/home/gdmtest/app-private/instalare/actualizare.php stare
 Versiunea instalată: 1.0.0
 Mod mentenanță: oprit
 Pachete în așteptare: niciunul
 Copii de cod disponibile pentru revenire:
-Amprenta datelor (.env + media) înainte: eab62717a799e5fc
+Amprenta datelor (.env + media) înainte: ee700ebb7321c1cc
 utilizatori=1 media=16
 
 --- (a) Arhivă modificată după calcularea sumei de control → refuzată, nimic schimbat
 
-$ php /tmp/claude-0/s/383238380492/scratchpad/proba/home/gdmtest/app-private/instalare/actualizare.php aplica
-[2026-12-26 18:19:35 UTC] EROARE: Suma de control SHA-256 nu corespunde: arhiva este incompletă sau modificată. Încărcați-o din nou.
+$ php /tmp/claude-0/s/383238380492/scratchpad/proba2/home/gdmtest/app-private/instalare/actualizare.php aplica
+[2026-12-26 18:21:47 UTC] EROARE: Suma de control SHA-256 nu corespunde: arhiva este incompletă sau modificată. Încărcați-o din nou.
 cod de ieșire: 1; versiune instalată: 1.0.0
 
 --- (b) Pachetul de INSTALARE pus din greșeală în locul celui de actualizare → refuzat
 
-$ php /tmp/claude-0/s/383238380492/scratchpad/proba/home/gdmtest/app-private/instalare/actualizare.php aplica
-[2026-12-26 18:19:35 UTC] EROARE: Arhiva nu este un pachet de actualizare (lipsește actualizare.json). Pachetul de instalare nu se folosește pentru actualizări.
+$ php /tmp/claude-0/s/383238380492/scratchpad/proba2/home/gdmtest/app-private/instalare/actualizare.php aplica
+[2026-12-26 18:21:47 UTC] EROARE: Arhiva nu este un pachet de actualizare (lipsește actualizare.json). Pachetul de instalare nu se folosește pentru actualizări.
 
 --- (c) Actualizare 1.0.0 → 1.0.1 (cu o migrare nouă)
 
-$ bash -c ls -l '/tmp/claude-0/s/383238380492/scratchpad/proba/home/gdmtest/app-private/actualizari'
+$ bash -c ls -l '/tmp/claude-0/s/383238380492/scratchpad/proba2/home/gdmtest/app-private/actualizari'
 total 13372
--rw-r--r-- 1 root root 13688561 Dec 26 18:19 gelateria-da-michele-v1.0.1-actualizare.zip
--rw-r--r-- 1 root root      110 Dec 26 18:19 gelateria-da-michele-v1.0.1-actualizare.zip.sha256
+-rw-r--r-- 1 root root 13688561 Dec 26 18:21 gelateria-da-michele-v1.0.1-actualizare.zip
+-rw-r--r-- 1 root root      110 Dec 26 18:21 gelateria-da-michele-v1.0.1-actualizare.zip.sha256
 
-$ php /tmp/claude-0/s/383238380492/scratchpad/proba/home/gdmtest/app-private/instalare/actualizare.php aplica
-[2026-12-26 18:19:37 UTC] Actualizare 1.0.0 → 1.0.1 din gelateria-da-michele-v1.0.1-actualizare.zip (sumă de control verificată).
-[2026-12-26 18:19:37 UTC] Backup SQL creat: copii-cod/1.0.0_20261226-181937/baza-inainte.sql (90468 octeți).
-[2026-12-26 18:19:37 UTC] Mod mentenanță pornit.
-[2026-12-26 18:19:38 UTC] 7080 fișiere extrase și verificate cu manifestul.
-[2026-12-26 18:19:38 UTC] Cod înlocuit (21 intrări). Codul anterior: copii-cod/1.0.0_20261226-181937/
-[2026-12-26 18:19:38 UTC]   migrate: INFO  Running migrations.
-[2026-12-26 18:19:38 UTC]   migrate: 2027_01_15_000000_proba_actualizare ............................ 7.99ms DONE
-[2026-12-26 18:19:38 UTC] Mod mentenanță oprit. Actualizarea la versiunea 1.0.1 s-a încheiat. Pentru revenire: actualizare.php revenire 1.0.0_20261226-181937
+$ php /tmp/claude-0/s/383238380492/scratchpad/proba2/home/gdmtest/app-private/instalare/actualizare.php aplica
+[2026-12-26 18:21:50 UTC] Actualizare 1.0.0 → 1.0.1 din gelateria-da-michele-v1.0.1-actualizare.zip (sumă de control verificată).
+[2026-12-26 18:21:50 UTC] Backup SQL creat: copii-cod/1.0.0_20261226-182150/baza-inainte.sql (90468 octeți).
+[2026-12-26 18:21:50 UTC] Mod mentenanță pornit.
+[2026-12-26 18:21:50 UTC] 7080 fișiere extrase și verificate cu manifestul.
+[2026-12-26 18:21:50 UTC] Cod înlocuit (21 intrări). Codul anterior: copii-cod/1.0.0_20261226-182150/
+[2026-12-26 18:21:50 UTC]   migrate: INFO  Running migrations.
+[2026-12-26 18:21:50 UTC]   migrate: 2027_01_15_000000_proba_actualizare ............................ 6.58ms DONE
+[2026-12-26 18:21:50 UTC] Mod mentenanță oprit. Actualizarea la versiunea 1.0.1 s-a încheiat. Pentru revenire: actualizare.php revenire 1.0.0_20261226-182150
 cod de ieșire: 0
 în timpul actualizării: GET / → HTTP 503 (mod mentenanță)
 
-$ bash -c cat '/tmp/claude-0/s/383238380492/scratchpad/proba/home/gdmtest/app-private/VERSION'; ls '/tmp/claude-0/s/383238380492/scratchpad/proba/home/gdmtest/app-private/copii-cod'; ls '/tmp/claude-0/s/383238380492/scratchpad/proba/home/gdmtest/app-private/copii-cod'/*/ ; ls -l '/tmp/claude-0/s/383238380492/scratchpad/proba/home/gdmtest/app-private/copii-cod'/*/baza-inainte.sql
+$ bash -c cat '/tmp/claude-0/s/383238380492/scratchpad/proba2/home/gdmtest/app-private/VERSION'; ls '/tmp/claude-0/s/383238380492/scratchpad/proba2/home/gdmtest/app-private/copii-cod'; ls '/tmp/claude-0/s/383238380492/scratchpad/proba2/home/gdmtest/app-private/copii-cod'/*/ ; ls -l '/tmp/claude-0/s/383238380492/scratchpad/proba2/home/gdmtest/app-private/copii-cod'/*/baza-inainte.sql
 1.0.1
-1.0.0_20261226-181937
+1.0.0_20261226-182150
 app-private
 baza-inainte.sql
 copie.json
 public_html
--rw------- 1 root root 90468 Dec 26 18:19 /tmp/claude-0/s/383238380492/scratchpad/proba/home/gdmtest/app-private/copii-cod/1.0.0_20261226-181937/baza-inainte.sql
+-rw------- 1 root root 90468 Dec 26 18:21 /tmp/claude-0/s/383238380492/scratchpad/proba2/home/gdmtest/app-private/copii-cod/1.0.0_20261226-182150/baza-inainte.sql
 
 $ mariadb -uroot --default-character-set=utf8mb4 -e SELECT migration, batch FROM gdm_inst_a.migrations ORDER BY id; SHOW TABLES IN gdm_inst_a LIKE 'proba%';
 migration	batch
@@ -62,39 +62,39 @@ GET / după actualizare → HTTP 200
 
 $ bash -c curl -s 'http://127.0.0.1:8137/admin.css' | tail -n 1
 /* versiunea de probă 1.0.1 */
-Amprenta datelor (.env + media) după actualizare: eab62717a799e5fc
+Amprenta datelor (.env + media) după actualizare: ee700ebb7321c1cc
 utilizatori=1 media=16
 A doua rulare a aceleiași comenzi (de exemplu cron-ul temporar rămas activ) nu mai face nimic:
 
-$ php /tmp/claude-0/s/383238380492/scratchpad/proba/home/gdmtest/app-private/instalare/actualizare.php aplica
+$ php /tmp/claude-0/s/383238380492/scratchpad/proba2/home/gdmtest/app-private/instalare/actualizare.php aplica
 Niciun pachet de actualizare în directorul „actualizari”. Nu s-a făcut nimic.
 
 --- (d) Modul mentenanță, separat: site-ul răspunde 503 fără să încarce aplicația; cron-ul este omis
 
-$ php /tmp/claude-0/s/383238380492/scratchpad/proba/home/gdmtest/app-private/instalare/actualizare.php mentenanta pornit
-[2026-12-26 18:19:38 UTC] Mod mentenanță: pornit.
+$ php /tmp/claude-0/s/383238380492/scratchpad/proba2/home/gdmtest/app-private/instalare/actualizare.php mentenanta pornit
+[2026-12-26 18:21:51 UTC] Mod mentenanță: pornit.
 
 $ curl -s -o /dev/null -w GET / → HTTP %{http_code}, Retry-After: %header{retry-after}\n http://127.0.0.1:8137/
 GET / → HTTP 503, Retry-After: 300
 
-$ php /tmp/claude-0/s/383238380492/scratchpad/proba/home/gdmtest/app-private/artisan gdm:cron
+$ php /tmp/claude-0/s/383238380492/scratchpad/proba2/home/gdmtest/app-private/artisan gdm:cron
 Actualizare în curs (mod mentenanță): rularea este omisă.
 
-$ php /tmp/claude-0/s/383238380492/scratchpad/proba/home/gdmtest/app-private/instalare/actualizare.php mentenanta oprit
-[2026-12-26 18:19:38 UTC] Mod mentenanță: oprit.
+$ php /tmp/claude-0/s/383238380492/scratchpad/proba2/home/gdmtest/app-private/instalare/actualizare.php mentenanta oprit
+[2026-12-26 18:21:51 UTC] Mod mentenanță: oprit.
 
 $ curl -s -o /dev/null -w GET / → HTTP %{http_code}\n http://127.0.0.1:8137/
 GET / → HTTP 200
 
 --- (e) REVENIRE 1.0.1 → 1.0.0 (codul); baza de date rămâne cum este
 
-$ php /tmp/claude-0/s/383238380492/scratchpad/proba/home/gdmtest/app-private/instalare/actualizare.php revenire
-[2026-12-26 18:19:38 UTC] Revenire 1.0.1 → 1.0.0 din copii-cod/1.0.0_20261226-181937/
-[2026-12-26 18:19:38 UTC] Codul versiunii 1.0.0 a fost repus; mentenanța este oprită. Fișierele media, .env și storage nu au fost atinse.
-[2026-12-26 18:19:38 UTC] ATENȚIE: baza de date NU a fost modificată de revenire. Dacă actualizarea a rulat migrări sau au fost introduse date între timp, revenirea completă a datelor se face numai prin importul backupului SQL dinaintea actualizării (copii-cod/1.0.0_20261226-181937/baza-inainte.sql) — operațiune care pierde datele introduse după acel moment.
+$ php /tmp/claude-0/s/383238380492/scratchpad/proba2/home/gdmtest/app-private/instalare/actualizare.php revenire
+[2026-12-26 18:21:51 UTC] Revenire 1.0.1 → 1.0.0 din copii-cod/1.0.0_20261226-182150/
+[2026-12-26 18:21:51 UTC] Codul versiunii 1.0.0 a fost repus; mentenanța este oprită. Fișierele media, .env și storage nu au fost atinse.
+[2026-12-26 18:21:51 UTC] ATENȚIE: baza de date NU a fost modificată de revenire. Dacă actualizarea a rulat migrări sau au fost introduse date între timp, revenirea completă a datelor se face numai prin importul backupului SQL dinaintea actualizării (copii-cod/1.0.0_20261226-182150/baza-inainte.sql) — operațiune care pierde datele introduse după acel moment.
 cod de ieșire: 0
 
-$ bash -c cat '/tmp/claude-0/s/383238380492/scratchpad/proba/home/gdmtest/app-private/VERSION'; curl -s 'http://127.0.0.1:8137/admin.css' | tail -n 1 | cut -c1-80; ls '/tmp/claude-0/s/383238380492/scratchpad/proba/home/gdmtest/app-private/database/migrations'
+$ bash -c cat '/tmp/claude-0/s/383238380492/scratchpad/proba2/home/gdmtest/app-private/VERSION'; curl -s 'http://127.0.0.1:8137/admin.css' | tail -n 1 | cut -c1-80; ls '/tmp/claude-0/s/383238380492/scratchpad/proba2/home/gdmtest/app-private/database/migrations'
 1.0.0
 .table-wrap{position:relative}
 0001_01_01_000000_create_users_table.php
@@ -110,17 +110,17 @@ migrari_inregistrate
 5
 Tables_in_gdm_inst_a (proba%)
 proba_actualizare
-Amprenta datelor (.env + media) după revenire: eab62717a799e5fc
+Amprenta datelor (.env + media) după revenire: ee700ebb7321c1cc
 utilizatori=1 media=16
 O a doua rulare imediată a comenzii de revenire (cron temporar rămas activ) nu face nimic:
 
-$ php /tmp/claude-0/s/383238380492/scratchpad/proba/home/gdmtest/app-private/instalare/actualizare.php revenire
-O revenire a fost făcută acum 1 minute. Nu s-a făcut nimic (o nouă revenire imediată cere opțiunea --forteaza).
+$ php /tmp/claude-0/s/383238380492/scratchpad/proba2/home/gdmtest/app-private/instalare/actualizare.php revenire
+O revenire a fost făcută acum 0 minute. Nu s-a făcut nimic (o nouă revenire imediată cere opțiunea --forteaza).
 
 --- (f) Revenirea bazei de date la starea dinaintea actualizării = importul backupului SQL făcut automat înainte (într-o bază golită).
     Probat aici într-o bază separată (gdm_inst_c, golită), ca să nu fie afectată instalarea de test:
 
-$ bash -c mariadb -uroot gdm_inst_c < '/tmp/claude-0/s/383238380492/scratchpad/proba/home/gdmtest/app-private'/copii-cod/*/baza-inainte.sql && mariadb -uroot -e "SELECT COUNT(*) AS migrari FROM gdm_inst_c.migrations; SHOW TABLES IN gdm_inst_c LIKE 'proba%'; SELECT COUNT(*) AS utilizatori FROM gdm_inst_c.users;"
+$ bash -c mariadb -uroot gdm_inst_c < '/tmp/claude-0/s/383238380492/scratchpad/proba2/home/gdmtest/app-private'/copii-cod/*/baza-inainte.sql && mariadb -uroot -e "SELECT COUNT(*) AS migrari FROM gdm_inst_c.migrations; SHOW TABLES IN gdm_inst_c LIKE 'proba%'; SELECT COUNT(*) AS utilizatori FROM gdm_inst_c.users;"
 migrari
 4
 utilizatori
@@ -128,63 +128,63 @@ utilizatori
 
 --- (g) Actualizare cu o migrare defectă (1.0.2): codul este repus automat, mentenanța rămâne pornită până la decizia operatorului
 
-$ php /tmp/claude-0/s/383238380492/scratchpad/proba/home/gdmtest/app-private/instalare/actualizare.php aplica
-[2026-12-26 18:19:42 UTC] Actualizare 1.0.0 → 1.0.2 din gelateria-da-michele-v1.0.2-actualizare.zip (sumă de control verificată).
-[2026-12-26 18:19:42 UTC] Backup SQL creat: copii-cod/1.0.0_20261226-181942/baza-inainte.sql (91211 octeți).
-[2026-12-26 18:19:42 UTC] Mod mentenanță pornit.
-[2026-12-26 18:19:42 UTC] 7080 fișiere extrase și verificate cu manifestul.
-[2026-12-26 18:19:42 UTC] Cod înlocuit (21 intrări). Codul anterior: copii-cod/1.0.0_20261226-181942/
-[2026-12-26 18:19:43 UTC] Migrările au eșuat: RuntimeException: Migrare defectă, introdusă intenționat pentru probă.
-[2026-12-26 18:19:43 UTC] Codul versiunii 1.0.0 a fost repus, iar pachetul a fost mutat în actualizari/esuate/. MODUL MENTENANȚĂ RĂMÂNE PORNIT, deoarece baza de date poate fi parțial modificată.
-[2026-12-26 18:19:43 UTC] EROARE: Restaurați baza din backupul dinaintea actualizării (copii-cod/1.0.0_20261226-181942/baza-inainte.sql, prin phpMyAdmin → Import, într-o bază golită), apoi rulați: actualizare.php mentenanta oprit
+$ php /tmp/claude-0/s/383238380492/scratchpad/proba2/home/gdmtest/app-private/instalare/actualizare.php aplica
+[2026-12-26 18:21:54 UTC] Actualizare 1.0.0 → 1.0.2 din gelateria-da-michele-v1.0.2-actualizare.zip (sumă de control verificată).
+[2026-12-26 18:21:54 UTC] Backup SQL creat: copii-cod/1.0.0_20261226-182154/baza-inainte.sql (91211 octeți).
+[2026-12-26 18:21:54 UTC] Mod mentenanță pornit.
+[2026-12-26 18:21:55 UTC] 7080 fișiere extrase și verificate cu manifestul.
+[2026-12-26 18:21:55 UTC] Cod înlocuit (21 intrări). Codul anterior: copii-cod/1.0.0_20261226-182154/
+[2026-12-26 18:21:55 UTC] Migrările au eșuat: RuntimeException: Migrare defectă, introdusă intenționat pentru probă.
+[2026-12-26 18:21:55 UTC] Codul versiunii 1.0.0 a fost repus, iar pachetul a fost mutat în actualizari/esuate/. MODUL MENTENANȚĂ RĂMÂNE PORNIT, deoarece baza de date poate fi parțial modificată.
+[2026-12-26 18:21:55 UTC] EROARE: Restaurați baza din backupul dinaintea actualizării (copii-cod/1.0.0_20261226-182154/baza-inainte.sql, prin phpMyAdmin → Import, într-o bază golită), apoi rulați: actualizare.php mentenanta oprit
 cod de ieșire: 1
 
-$ bash -c cat '/tmp/claude-0/s/383238380492/scratchpad/proba/home/gdmtest/app-private/VERSION'; ls '/tmp/claude-0/s/383238380492/scratchpad/proba/home/gdmtest/app-private/storage/framework/' | grep mentenanta
+$ bash -c cat '/tmp/claude-0/s/383238380492/scratchpad/proba2/home/gdmtest/app-private/VERSION'; ls '/tmp/claude-0/s/383238380492/scratchpad/proba2/home/gdmtest/app-private/storage/framework/' | grep mentenanta
 1.0.0
 gdm-mentenanta
 
 $ curl -s -o /dev/null -w GET / → HTTP %{http_code} (mentenanță rămasă pornită)\n http://127.0.0.1:8137/
 GET / → HTTP 503 (mentenanță rămasă pornită)
 
-$ php /tmp/claude-0/s/383238380492/scratchpad/proba/home/gdmtest/app-private/instalare/actualizare.php mentenanta oprit
-[2026-12-26 18:19:43 UTC] Mod mentenanță: oprit.
+$ php /tmp/claude-0/s/383238380492/scratchpad/proba2/home/gdmtest/app-private/instalare/actualizare.php mentenanta oprit
+[2026-12-26 18:21:55 UTC] Mod mentenanță: oprit.
 
 $ curl -s -o /dev/null -w GET / → HTTP %{http_code}\n http://127.0.0.1:8137/
 GET / → HTTP 200
 
-$ php /tmp/claude-0/s/383238380492/scratchpad/proba/home/gdmtest/app-private/instalare/actualizare.php stare
+$ php /tmp/claude-0/s/383238380492/scratchpad/proba2/home/gdmtest/app-private/instalare/actualizare.php stare
 Versiunea instalată: 1.0.0
 Mod mentenanță: oprit
 Pachete în așteptare: niciunul
 Copii de cod disponibile pentru revenire:
-  1.0.0_20261226-181937  (de la 1.0.0 la 1.0.1, 2026-12-26T18:19:38+00:00, REVENIT la 2026-12-26T18:19:38+00:00)
-  1.0.0_20261226-181942  (de la 1.0.0 la 1.0.2, 2026-12-26T18:19:42+00:00)
+  1.0.0_20261226-182150  (de la 1.0.0 la 1.0.1, 2026-12-26T18:21:50+00:00, REVENIT la 2026-12-26T18:21:51+00:00)
+  1.0.0_20261226-182154  (de la 1.0.0 la 1.0.2, 2026-12-26T18:21:55+00:00)
 
-$ cat /tmp/claude-0/s/383238380492/scratchpad/proba/home/gdmtest/app-private/storage/logs/actualizari.log
-[2026-12-26 18:19:35 UTC] EROARE: Suma de control SHA-256 nu corespunde: arhiva este incompletă sau modificată. Încărcați-o din nou.
-[2026-12-26 18:19:35 UTC] EROARE: Arhiva nu este un pachet de actualizare (lipsește actualizare.json). Pachetul de instalare nu se folosește pentru actualizări.
-[2026-12-26 18:19:37 UTC] Actualizare 1.0.0 → 1.0.1 din gelateria-da-michele-v1.0.1-actualizare.zip (sumă de control verificată).
-[2026-12-26 18:19:37 UTC] Backup SQL creat: copii-cod/1.0.0_20261226-181937/baza-inainte.sql (90468 octeți).
-[2026-12-26 18:19:37 UTC] Mod mentenanță pornit.
-[2026-12-26 18:19:38 UTC] 7080 fișiere extrase și verificate cu manifestul.
-[2026-12-26 18:19:38 UTC] Cod înlocuit (21 intrări). Codul anterior: copii-cod/1.0.0_20261226-181937/
-[2026-12-26 18:19:38 UTC]   migrate: INFO  Running migrations.
-[2026-12-26 18:19:38 UTC]   migrate: 2027_01_15_000000_proba_actualizare ............................ 7.99ms DONE
-[2026-12-26 18:19:38 UTC] Mod mentenanță oprit. Actualizarea la versiunea 1.0.1 s-a încheiat. Pentru revenire: actualizare.php revenire 1.0.0_20261226-181937
-[2026-12-26 18:19:38 UTC] Mod mentenanță: pornit.
-[2026-12-26 18:19:38 UTC] Mod mentenanță: oprit.
-[2026-12-26 18:19:38 UTC] Revenire 1.0.1 → 1.0.0 din copii-cod/1.0.0_20261226-181937/
-[2026-12-26 18:19:38 UTC] Codul versiunii 1.0.0 a fost repus; mentenanța este oprită. Fișierele media, .env și storage nu au fost atinse.
-[2026-12-26 18:19:38 UTC] ATENȚIE: baza de date NU a fost modificată de revenire. Dacă actualizarea a rulat migrări sau au fost introduse date între timp, revenirea completă a datelor se face numai prin importul backupului SQL dinaintea actualizării (copii-cod/1.0.0_20261226-181937/baza-inainte.sql) — operațiune care pierde datele introduse după acel moment.
-[2026-12-26 18:19:42 UTC] Actualizare 1.0.0 → 1.0.2 din gelateria-da-michele-v1.0.2-actualizare.zip (sumă de control verificată).
-[2026-12-26 18:19:42 UTC] Backup SQL creat: copii-cod/1.0.0_20261226-181942/baza-inainte.sql (91211 octeți).
-[2026-12-26 18:19:42 UTC] Mod mentenanță pornit.
-[2026-12-26 18:19:42 UTC] 7080 fișiere extrase și verificate cu manifestul.
-[2026-12-26 18:19:42 UTC] Cod înlocuit (21 intrări). Codul anterior: copii-cod/1.0.0_20261226-181942/
-[2026-12-26 18:19:43 UTC] Migrările au eșuat: RuntimeException: Migrare defectă, introdusă intenționat pentru probă.
-[2026-12-26 18:19:43 UTC] Codul versiunii 1.0.0 a fost repus, iar pachetul a fost mutat în actualizari/esuate/. MODUL MENTENANȚĂ RĂMÂNE PORNIT, deoarece baza de date poate fi parțial modificată.
-[2026-12-26 18:19:43 UTC] EROARE: Restaurați baza din backupul dinaintea actualizării (copii-cod/1.0.0_20261226-181942/baza-inainte.sql, prin phpMyAdmin → Import, într-o bază golită), apoi rulați: actualizare.php mentenanta oprit
-[2026-12-26 18:19:43 UTC] Mod mentenanță: oprit.
+$ cat /tmp/claude-0/s/383238380492/scratchpad/proba2/home/gdmtest/app-private/storage/logs/actualizari.log
+[2026-12-26 18:21:47 UTC] EROARE: Suma de control SHA-256 nu corespunde: arhiva este incompletă sau modificată. Încărcați-o din nou.
+[2026-12-26 18:21:47 UTC] EROARE: Arhiva nu este un pachet de actualizare (lipsește actualizare.json). Pachetul de instalare nu se folosește pentru actualizări.
+[2026-12-26 18:21:50 UTC] Actualizare 1.0.0 → 1.0.1 din gelateria-da-michele-v1.0.1-actualizare.zip (sumă de control verificată).
+[2026-12-26 18:21:50 UTC] Backup SQL creat: copii-cod/1.0.0_20261226-182150/baza-inainte.sql (90468 octeți).
+[2026-12-26 18:21:50 UTC] Mod mentenanță pornit.
+[2026-12-26 18:21:50 UTC] 7080 fișiere extrase și verificate cu manifestul.
+[2026-12-26 18:21:50 UTC] Cod înlocuit (21 intrări). Codul anterior: copii-cod/1.0.0_20261226-182150/
+[2026-12-26 18:21:50 UTC]   migrate: INFO  Running migrations.
+[2026-12-26 18:21:50 UTC]   migrate: 2027_01_15_000000_proba_actualizare ............................ 6.58ms DONE
+[2026-12-26 18:21:50 UTC] Mod mentenanță oprit. Actualizarea la versiunea 1.0.1 s-a încheiat. Pentru revenire: actualizare.php revenire 1.0.0_20261226-182150
+[2026-12-26 18:21:51 UTC] Mod mentenanță: pornit.
+[2026-12-26 18:21:51 UTC] Mod mentenanță: oprit.
+[2026-12-26 18:21:51 UTC] Revenire 1.0.1 → 1.0.0 din copii-cod/1.0.0_20261226-182150/
+[2026-12-26 18:21:51 UTC] Codul versiunii 1.0.0 a fost repus; mentenanța este oprită. Fișierele media, .env și storage nu au fost atinse.
+[2026-12-26 18:21:51 UTC] ATENȚIE: baza de date NU a fost modificată de revenire. Dacă actualizarea a rulat migrări sau au fost introduse date între timp, revenirea completă a datelor se face numai prin importul backupului SQL dinaintea actualizării (copii-cod/1.0.0_20261226-182150/baza-inainte.sql) — operațiune care pierde datele introduse după acel moment.
+[2026-12-26 18:21:54 UTC] Actualizare 1.0.0 → 1.0.2 din gelateria-da-michele-v1.0.2-actualizare.zip (sumă de control verificată).
+[2026-12-26 18:21:54 UTC] Backup SQL creat: copii-cod/1.0.0_20261226-182154/baza-inainte.sql (91211 octeți).
+[2026-12-26 18:21:54 UTC] Mod mentenanță pornit.
+[2026-12-26 18:21:55 UTC] 7080 fișiere extrase și verificate cu manifestul.
+[2026-12-26 18:21:55 UTC] Cod înlocuit (21 intrări). Codul anterior: copii-cod/1.0.0_20261226-182154/
+[2026-12-26 18:21:55 UTC] Migrările au eșuat: RuntimeException: Migrare defectă, introdusă intenționat pentru probă.
+[2026-12-26 18:21:55 UTC] Codul versiunii 1.0.0 a fost repus, iar pachetul a fost mutat în actualizari/esuate/. MODUL MENTENANȚĂ RĂMÂNE PORNIT, deoarece baza de date poate fi parțial modificată.
+[2026-12-26 18:21:55 UTC] EROARE: Restaurați baza din backupul dinaintea actualizării (copii-cod/1.0.0_20261226-182154/baza-inainte.sql, prin phpMyAdmin → Import, într-o bază golită), apoi rulați: actualizare.php mentenanta oprit
+[2026-12-26 18:21:55 UTC] Mod mentenanță: oprit.
 REZULTAT: REUȘIT — (a) arhivă alterată refuzată
 REZULTAT: REUȘIT — (b) pachet de instalare refuzat ca actualizare
 REZULTAT: REUȘIT — (c) actualizare aplicată: backup SQL automat, cod salvat, doar migrarea nouă rulată, .env/media/blocare neatinse

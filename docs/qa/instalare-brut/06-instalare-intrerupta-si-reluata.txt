@@ -1,6 +1,6 @@
 --- Pachet de conținut SINTETIC (produs de testele uneltei de arhivare, tools/capture/test/output/package) încărcat în zona privată:
 
-$ bash -c ls '/tmp/claude-0/s/383238380492/scratchpad/proba/home/gdmtest/app-private/storage/app/import/pachet-proba' && ls '/tmp/claude-0/s/383238380492/scratchpad/proba/home/gdmtest/app-private/storage/app/import/pachet-proba/media' | wc -l
+$ bash -c ls '/tmp/claude-0/s/383238380492/scratchpad/proba2/home/gdmtest/app-private/storage/app/import/pachet-proba' && ls '/tmp/claude-0/s/383238380492/scratchpad/proba2/home/gdmtest/app-private/storage/app/import/pachet-proba/media' | wc -l
 checksums.json
 content.json
 media
@@ -85,10 +85,10 @@ $ curl -s -o /dev/null -w GET /install.php → HTTP %{http_code} (server oprit)\
 GET /install.php → HTTP 000 (server oprit)
 Starea salvată în zona privată (instalare/stare.json; amprenta parolei ascunsă în raport):
 
-$ bash -c sed -e 's/\("hash": "\).*"/\1<amprentă bcrypt ascunsă>"/' '/tmp/claude-0/s/383238380492/scratchpad/proba/home/gdmtest/app-private/instalare/stare.json'
+$ bash -c sed -e 's/\("hash": "\).*"/\1<amprentă bcrypt ascunsă>"/' '/tmp/claude-0/s/383238380492/scratchpad/proba2/home/gdmtest/app-private/instalare/stare.json'
 {
     "versiune": "1.0.0",
-    "inceput_la": "2026-12-26T18:19:13+00:00",
+    "inceput_la": "2026-12-26T18:21:24+00:00",
     "unitati": [
         "config",
         "migrare:0001_01_01_000000_create_users_table",
@@ -200,7 +200,7 @@ Instalarea s-a încheiat. Instalatorul este acum blocat definitiv: orice nouă a
 Ce urmează
 Ștergeți fișierul install.php din rădăcina publică (File Manager). Este blocat, dar nu mai este necesar.
 Autentificați-vă în panou: http://127.0.0.1:8137/admin cu adresa admin.proba@example.test și parola aleasă. La prima intrare vi se cere activarea verificării în doi pași.
-Adăugați sarcina periodică în cPanel → Cron Jobs (la fiecare 5 minute): */5 * * * * /usr/bin/php /tmp/claude-0/s/383238380492/scratchpad/proba/home/gdmtest/app-private/artisan gdm:cron >/dev/null 2>&1
+Adăugați sarcina periodică în cPanel → Cron Jobs (la fiecare 5 minute): */5 * * * * /usr/bin/php /tmp/claude-0/s/383238380492/scratchpad/proba2/home/gdmtest/app-private/artisan gdm:cron >/dev/null 2>&1
 Verificați după 10 minute fișierul privat storage/app/private/cron-ultima-rulare.json : trebuie să conțină data ultimei rulări.
 Faceți primul backup conform documentului „Proceduri de backup, restaurare și actualizare”.
 Rezumat: 47 tabele create (InnoDB, utf8mb4), versiunea 1.0.0. Un raport fără secrete a fost salvat în zona privată: instalare/raport-instalare.json .

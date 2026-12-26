@@ -1,6 +1,6 @@
 Listarea completă a arhivei: 8127 intrări. Primul nivel:
 
-$ bash -c cut -d/ -f1,2 '/tmp/claude-0/s/383238380492/scratchpad/proba/listare.txt' | sort -u
+$ bash -c cut -d/ -f1,2 '/tmp/claude-0/s/383238380492/scratchpad/proba2/listare.txt' | sort -u
 CITESTE-MA.txt
 MANUAL-INSTALARE.md
 app-private/
@@ -50,7 +50,7 @@ Notă: bibliotecile din vendor/ conțin propriile lor fișiere interne cu „tes
   intrări care conțin „/tests/” sau „/Tests/” sub app-private/vendor/: 0
 Conținutul fișierului token.hash din arhivă (doar amprenta):
 
-$ bash -c unzip -p '/tmp/claude-0/s/383238380492/scratchpad/proba/dist/gelateria-da-michele-v1.0.0-instalare.zip' app-private/instalare/token.hash | sed 's/\(sha256:.\{12\}\).*/\1… (amprentă SHA-256, trunchiată în raport)/'
-sha256:5a4b0527abdd… (amprentă SHA-256, trunchiată în raport)
+$ bash -c unzip -p '/tmp/claude-0/s/383238380492/scratchpad/proba2/dist/gelateria-da-michele-v1.0.0-instalare.zip' app-private/instalare/token.hash | sed 's/\(sha256:.\{12\}\).*/\1… (amprentă SHA-256, trunchiată în raport)/'
+sha256:e97e2fb17960… (amprentă SHA-256, trunchiată în raport)
 Tokenul în clar nu apare în niciun fișier din arhivă (căutare în conținutul dezarhivat).
 REZULTAT: REUȘIT — arhiva nu conține .env, teste, backupuri, media, jurnale sau tokenul în clar

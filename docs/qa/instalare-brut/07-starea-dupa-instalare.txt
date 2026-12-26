@@ -1,38 +1,38 @@
 
-$ bash -c ls -la '/tmp/claude-0/s/383238380492/scratchpad/proba/home/gdmtest/app-private/instalare' '/tmp/claude-0/s/383238380492/scratchpad/proba/home/gdmtest/app-private/storage/app/private'
-/tmp/claude-0/s/383238380492/scratchpad/proba/home/gdmtest/app-private/instalare:
+$ bash -c ls -la '/tmp/claude-0/s/383238380492/scratchpad/proba2/home/gdmtest/app-private/instalare' '/tmp/claude-0/s/383238380492/scratchpad/proba2/home/gdmtest/app-private/storage/app/private'
+/tmp/claude-0/s/383238380492/scratchpad/proba2/home/gdmtest/app-private/instalare:
 total 1076
-drwxr-xr-x  2 root root   4096 Dec 26 18:19 .
-drwxr-xr-x 11 root root   4096 Dec 26 18:19 ..
--rw-r--r--  1 root root  66913 Dec 26 18:19 Instalator.php
--rw-r--r--  1 root root 979068 Dec 26 18:19 MANIFEST.sha256
--rw-r--r--  1 root root  21324 Dec 26 18:19 actualizare.php
--rw-------  1 root root    302 Dec 26 18:19 cai.php
--rw-r--r--  1 root root      0 Dec 26 18:19 executie.lock
--rw-r--r--  1 root root   1505 Dec 26 18:19 instalare.log
--rw-------  1 root root    124 Dec 26 18:19 instalat.lock
--rw-------  1 root root    868 Dec 26 18:19 raport-instalare.json
+drwxr-xr-x  2 root root   4096 Dec 26 18:21 .
+drwxr-xr-x 11 root root   4096 Dec 26 18:21 ..
+-rw-r--r--  1 root root  66913 Dec 26 18:21 Instalator.php
+-rw-r--r--  1 root root 979068 Dec 26 18:21 MANIFEST.sha256
+-rw-r--r--  1 root root  21324 Dec 26 18:21 actualizare.php
+-rw-------  1 root root    304 Dec 26 18:21 cai.php
+-rw-r--r--  1 root root      0 Dec 26 18:21 executie.lock
+-rw-r--r--  1 root root   1505 Dec 26 18:21 instalare.log
+-rw-------  1 root root    124 Dec 26 18:21 instalat.lock
+-rw-------  1 root root    871 Dec 26 18:21 raport-instalare.json
 
-/tmp/claude-0/s/383238380492/scratchpad/proba/home/gdmtest/app-private/storage/app/private:
+/tmp/claude-0/s/383238380492/scratchpad/proba2/home/gdmtest/app-private/storage/app/private:
 total 12
-drwxr-xr-x 2 root root 4096 Dec 26 18:19 .
-drwxr-xr-x 5 root root 4096 Dec 26 18:19 ..
--rw------- 1 root root  124 Dec 26 18:19 instalat.lock
+drwxr-xr-x 2 root root 4096 Dec 26 18:21 .
+drwxr-xr-x 5 root root 4096 Dec 26 18:21 ..
+-rw------- 1 root root  124 Dec 26 18:21 instalat.lock
 
-$ cat /tmp/claude-0/s/383238380492/scratchpad/proba/home/gdmtest/app-private/instalare/instalat.lock
-Instalare finalizată la 2026-12-26T20:19:18+02:00 (versiunea 1.0.0). Nu ștergeți acest fișier: blochează instalatorul.
+$ cat /tmp/claude-0/s/383238380492/scratchpad/proba2/home/gdmtest/app-private/instalare/instalat.lock
+Instalare finalizată la 2026-12-26T20:21:29+02:00 (versiunea 1.0.0). Nu ștergeți acest fișier: blochează instalatorul.
 
-$ cat /tmp/claude-0/s/383238380492/scratchpad/proba/home/gdmtest/app-private/instalare/raport-instalare.json
+$ cat /tmp/claude-0/s/383238380492/scratchpad/proba2/home/gdmtest/app-private/instalare/raport-instalare.json
 {
-    "instalat_la": "2026-12-26T20:19:18+02:00",
+    "instalat_la": "2026-12-26T20:21:29+02:00",
     "versiune": "1.0.0",
     "url": "http://127.0.0.1:8137",
     "tabele": 47,
     "motor": "InnoDB",
     "set_caractere": "utf8mb4",
-    "cale_privata": "/tmp/claude-0/s/383238380492/scratchpad/proba/home/gdmtest/app-private",
-    "cale_publica": "/tmp/claude-0/s/383238380492/scratchpad/proba/home/gdmtest/public_html",
-    "cron": "*/5 * * * * /usr/bin/php /tmp/claude-0/s/383238380492/scratchpad/proba/home/gdmtest/app-private/artisan gdm:cron >/dev/null 2>&1",
+    "cale_privata": "/tmp/claude-0/s/383238380492/scratchpad/proba2/home/gdmtest/app-private",
+    "cale_publica": "/tmp/claude-0/s/383238380492/scratchpad/proba2/home/gdmtest/public_html",
+    "cron": "*/5 * * * * /usr/bin/php /tmp/claude-0/s/383238380492/scratchpad/proba2/home/gdmtest/app-private/artisan gdm:cron >/dev/null 2>&1",
     "php_cli_verificat": true,
     "import": {
         "media": {
@@ -50,36 +50,36 @@ $ cat /tmp/claude-0/s/383238380492/scratchpad/proba/home/gdmtest/app-private/ins
     }
 }
 
-$ cat /tmp/claude-0/s/383238380492/scratchpad/proba/home/gdmtest/app-private/instalare/instalare.log
-2026-12-26T18:19:08Z 127.0.0.1 token greșit
-2026-12-26T18:19:09Z 127.0.0.1 token greșit
-2026-12-26T18:19:09Z 127.0.0.1 token greșit
-2026-12-26T18:19:10Z 127.0.0.1 token greșit
-2026-12-26T18:19:10Z 127.0.0.1 token greșit
-2026-12-26T18:19:10Z 127.0.0.1 token refuzat: instalator blocat temporar
-2026-12-26T18:19:11Z 127.0.0.1 token acceptat
-2026-12-26T18:19:12Z 127.0.0.1 test bază de date: refuzat
-2026-12-26T18:19:12Z 127.0.0.1 test bază de date: refuzat
-2026-12-26T18:19:12Z 127.0.0.1 test bază de date: reușit
-2026-12-26T18:19:13Z 127.0.0.1 configurația privată a fost scrisă; instalarea a pornit
-2026-12-26T18:19:13Z 127.0.0.1 lot finalizat: migrare:0001_01_01_000000_create_users_table
-2026-12-26T18:19:13Z 127.0.0.1 lot finalizat: migrare:2026_12_26_000100_create_access_and_locations
-2026-12-26T18:19:14Z 127.0.0.1 token acceptat
-2026-12-26T18:19:15Z 127.0.0.1 lot finalizat: migrare:2026_12_26_000200_create_inventory
-2026-12-26T18:19:16Z 127.0.0.1 lot întrerupt curățat: 2026_12_26_000300_create_content_and_crm
-2026-12-26T18:19:16Z 127.0.0.1 lot finalizat: migrare:2026_12_26_000300_create_content_and_crm
-2026-12-26T18:19:16Z 127.0.0.1 lot finalizat: date-initiale
-2026-12-26T18:19:16Z 127.0.0.1 lot finalizat: administrator
-2026-12-26T18:19:17Z 127.0.0.1 lot de import: 15 media, 0 pagini
-2026-12-26T18:19:17Z 127.0.0.1 lot de import: 15 media, 6 pagini
-2026-12-26T18:19:17Z 127.0.0.1 lot finalizat: import
-2026-12-26T18:19:18Z 127.0.0.1 instalare finalizată; instalator blocat
+$ cat /tmp/claude-0/s/383238380492/scratchpad/proba2/home/gdmtest/app-private/instalare/instalare.log
+2026-12-26T18:21:20Z 127.0.0.1 token greșit
+2026-12-26T18:21:20Z 127.0.0.1 token greșit
+2026-12-26T18:21:21Z 127.0.0.1 token greșit
+2026-12-26T18:21:21Z 127.0.0.1 token greșit
+2026-12-26T18:21:22Z 127.0.0.1 token greșit
+2026-12-26T18:21:22Z 127.0.0.1 token refuzat: instalator blocat temporar
+2026-12-26T18:21:22Z 127.0.0.1 token acceptat
+2026-12-26T18:21:23Z 127.0.0.1 test bază de date: refuzat
+2026-12-26T18:21:23Z 127.0.0.1 test bază de date: refuzat
+2026-12-26T18:21:23Z 127.0.0.1 test bază de date: reușit
+2026-12-26T18:21:24Z 127.0.0.1 configurația privată a fost scrisă; instalarea a pornit
+2026-12-26T18:21:25Z 127.0.0.1 lot finalizat: migrare:0001_01_01_000000_create_users_table
+2026-12-26T18:21:25Z 127.0.0.1 lot finalizat: migrare:2026_12_26_000100_create_access_and_locations
+2026-12-26T18:21:25Z 127.0.0.1 token acceptat
+2026-12-26T18:21:26Z 127.0.0.1 lot finalizat: migrare:2026_12_26_000200_create_inventory
+2026-12-26T18:21:27Z 127.0.0.1 lot întrerupt curățat: 2026_12_26_000300_create_content_and_crm
+2026-12-26T18:21:27Z 127.0.0.1 lot finalizat: migrare:2026_12_26_000300_create_content_and_crm
+2026-12-26T18:21:27Z 127.0.0.1 lot finalizat: date-initiale
+2026-12-26T18:21:27Z 127.0.0.1 lot finalizat: administrator
+2026-12-26T18:21:29Z 127.0.0.1 lot de import: 15 media, 0 pagini
+2026-12-26T18:21:29Z 127.0.0.1 lot de import: 15 media, 6 pagini
+2026-12-26T18:21:29Z 127.0.0.1 lot finalizat: import
+2026-12-26T18:21:29Z 127.0.0.1 instalare finalizată; instalator blocat
 
 .env privat (drepturi și conținut; valorile secrete sunt ascunse în raport):
 
-$ bash -c stat -c '%a %n' '/tmp/claude-0/s/383238380492/scratchpad/proba/home/gdmtest/app-private/.env'; sed -E 's/^(APP_KEY|DB_PASSWORD|MAIL_PASSWORD)=.*/\1=<ascuns>/' '/tmp/claude-0/s/383238380492/scratchpad/proba/home/gdmtest/app-private/.env'
-600 /tmp/claude-0/s/383238380492/scratchpad/proba/home/gdmtest/app-private/.env
-# Configurația privată a aplicației, generată de instalator la 2026-12-26 18:19:13.
+$ bash -c stat -c '%a %n' '/tmp/claude-0/s/383238380492/scratchpad/proba2/home/gdmtest/app-private/.env'; sed -E 's/^(APP_KEY|DB_PASSWORD|MAIL_PASSWORD)=.*/\1=<ascuns>/' '/tmp/claude-0/s/383238380492/scratchpad/proba2/home/gdmtest/app-private/.env'
+600 /tmp/claude-0/s/383238380492/scratchpad/proba2/home/gdmtest/app-private/.env
+# Configurația privată a aplicației, generată de instalator la 2026-12-26 18:21:24.
 # Conține secrete: nu se copiază în public_html și nu se trimite prin e-mail.
 APP_NAME='Gelateria da Michele'
 APP_ENV=production
@@ -118,7 +118,7 @@ BROADCAST_CONNECTION=log
 FILESYSTEM_DISK=local
 
 # Fișierele media publice se află în rădăcina publică a domeniului.
-MEDIA_ROOT=/tmp/claude-0/s/383238380492/scratchpad/proba/home/gdmtest/public_html/media
+MEDIA_ROOT=/tmp/claude-0/s/383238380492/scratchpad/proba2/home/gdmtest/public_html/media
 
 MAIL_MAILER=log
 MAIL_FROM_ADDRESS=no-reply@127.0.0.1
@@ -130,7 +130,7 @@ CRM_RETENTIE_LUNI=
 
 Parola cu caractere speciale a fost scrisă corect în .env (aplicația o citește înapoi identic):
 
-$ php /tmp/claude-0/s/383238380492/scratchpad/proba/app.php /tmp/claude-0/s/383238380492/scratchpad/proba/home/gdmtest/app-private echo config("database.connections.mysql.password") === $argv[3] ? "identică" : "DIFERITĂ", PHP_EOL; <PAROLA-DB-DE-TEST>
+$ php /tmp/claude-0/s/383238380492/scratchpad/proba2/app.php /tmp/claude-0/s/383238380492/scratchpad/proba2/home/gdmtest/app-private echo config("database.connections.mysql.password") === $argv[3] ? "identică" : "DIFERITĂ", PHP_EOL; <PAROLA-DB-DE-TEST>
 identică
 
 $ mariadb -uroot --default-character-set=utf8mb4 -e SELECT migration, batch FROM gdm_inst_a.migrations; SELECT COUNT(*) AS tabele, GROUP_CONCAT(DISTINCT ENGINE) AS motor, GROUP_CONCAT(DISTINCT TABLE_COLLATION) AS colatie FROM information_schema.TABLES WHERE TABLE_SCHEMA='gdm_inst_a';
@@ -153,7 +153,7 @@ roluri	unitati	locatii	arome	pagini	media	cereri	articole
 REZULTAT: REUȘIT — blocare persistentă scrisă, token invalidat, .env cu drepturi 600, tabele InnoDB/utf8mb4, un singur utilizator (administratorul), doar date de bază + conținutul importat (6 pagini ca ciorne, 15 fișiere media)
 Raportul importului (din instalare/raport-instalare.json) și paginile importate:
 
-$ php -r echo json_encode(json_decode(file_get_contents($argv[1]), true)["import"], JSON_PRETTY_PRINT | JSON_UNESCAPED_UNICODE), "\n"; /tmp/claude-0/s/383238380492/scratchpad/proba/home/gdmtest/app-private/instalare/raport-instalare.json
+$ php -r echo json_encode(json_decode(file_get_contents($argv[1]), true)["import"], JSON_PRETTY_PRINT | JSON_UNESCAPED_UNICODE), "\n"; /tmp/claude-0/s/383238380492/scratchpad/proba2/home/gdmtest/app-private/instalare/raport-instalare.json
 {
     "media": {
         "importat": 15,

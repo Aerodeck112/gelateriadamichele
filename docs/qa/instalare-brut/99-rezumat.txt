@@ -1,7 +1,7 @@
-Data rulării: 2026-12-26 18:20:08 UTC
+Data rulării: 2026-12-26 18:22:20 UTC
 Mediu: PHP 8.3.6 (cli) (built: Nov 18 2026 23:42:07) (NTS) | mariadb  Ver 15.1 Distrib 10.11.14-MariaDB, for debian-linux-gnu (x86_64) using  EditLine wrapper | Linux 6.18.44-fc-v5705
 Server web de test: php -S (serverul integrat PHP) — fără Apache/LiteSpeed, fără HTTPS.
-Pachet: gelateria-da-michele-v1.0.0-instalare.zip, SHA-256 54d3a70252cac6722e092affd67b35743accd6779efecdea8030696c7eea5d76
+Pachet: gelateria-da-michele-v1.0.0-instalare.zip, SHA-256 02090a509983f1337c4eff72cceb2bca8ab0b59fc470b9f59396e905260621a9
 
 REZULTAT: REUȘIT — pachetul de instalare, suma SHA-256 și manifestul au fost produse
 REZULTAT: REUȘIT — arhiva nu conține .env, teste, backupuri, media, jurnale sau tokenul în clar

@@ -15,7 +15,7 @@ Continuă
 
 --- Tokenul CORECT trimis în adresă (query string) nu este acceptat: instalatorul ignoră parametrii din URL.
 
-$ curl -s -o /dev/null -w GET /install.php?token=<TOKEN> → HTTP %{http_code}, redirecționare către %{redirect_url}\n -b /tmp/claude-0/s/383238380492/scratchpad/proba/cookies.txt -c /tmp/claude-0/s/383238380492/scratchpad/proba/cookies.txt http://127.0.0.1:8137/install.php?token=<TOKEN-ASCUNS>
+$ curl -s -o /dev/null -w GET /install.php?token=<TOKEN> → HTTP %{http_code}, redirecționare către %{redirect_url}\n -b /tmp/claude-0/s/383238380492/scratchpad/proba2/cookies.txt -c /tmp/claude-0/s/383238380492/scratchpad/proba2/cookies.txt http://127.0.0.1:8137/install.php?token=<TOKEN-ASCUNS>
 GET /install.php?token=<TOKEN> → HTTP 303, redirecționare către http://127.0.0.1:8137/install.php
 După cererea de mai sus pagina cere în continuare tokenul: da
 
@@ -31,42 +31,42 @@ Cu antetul X-Forwarded-Proto: https (cum trimite un proxy HTTPS al găzduirii) f
 POST token=<TOKEN corect> → HTTP 303
 Prea multe încercări greșite. Reîncercați peste 15 minute.
 
-$ cat /tmp/claude-0/s/383238380492/scratchpad/proba/home/gdmtest/app-private/instalare/incercari.json
-{"numar":0,"blocat_pana":1798310050}
+$ cat /tmp/claude-0/s/383238380492/scratchpad/proba2/home/gdmtest/app-private/instalare/incercari.json
+{"numar":0,"blocat_pana":1798310182}
 
 Jurnalul privat al instalatorului (nu conține tokenul, nici pe cele greșite):
 
-$ cat /tmp/claude-0/s/383238380492/scratchpad/proba/home/gdmtest/app-private/instalare/instalare.log
-2026-12-26T18:19:08Z 127.0.0.1 token greșit
-2026-12-26T18:19:09Z 127.0.0.1 token greșit
-2026-12-26T18:19:09Z 127.0.0.1 token greșit
-2026-12-26T18:19:10Z 127.0.0.1 token greșit
-2026-12-26T18:19:10Z 127.0.0.1 token greșit
-2026-12-26T18:19:10Z 127.0.0.1 token refuzat: instalator blocat temporar
+$ cat /tmp/claude-0/s/383238380492/scratchpad/proba2/home/gdmtest/app-private/instalare/instalare.log
+2026-12-26T18:21:20Z 127.0.0.1 token greșit
+2026-12-26T18:21:20Z 127.0.0.1 token greșit
+2026-12-26T18:21:21Z 127.0.0.1 token greșit
+2026-12-26T18:21:21Z 127.0.0.1 token greșit
+2026-12-26T18:21:22Z 127.0.0.1 token greșit
+2026-12-26T18:21:22Z 127.0.0.1 token refuzat: instalator blocat temporar
 Tokenul (corect sau greșit) apare în jurnalul instalatorului: nu
 
 Jurnalul de acces al serverului web de test pentru install.php (cererile POST nu lasă tokenul în jurnal; singura apariție este
 cererea de probă făcută intenționat mai sus cu tokenul în adresă — motivul pentru care instalatorul nu acceptă tokenul prin URL):
 
-$ bash -c grep 'install.php' '/tmp/claude-0/s/383238380492/scratchpad/proba/server-8137.log' | sed -E 's/^\[[^]]*\] //' | sort | uniq -c
-      1 127.0.0.1:60420 [200]: GET /install.php
-      1 127.0.0.1:60424 [303]: POST /install.php
-      1 127.0.0.1:60426 [200]: GET /install.php
-      1 127.0.0.1:60436 [200]: GET /install.php
-      1 127.0.0.1:60440 [303]: GET /install.php?token=<TOKEN-ASCUNS>
-      1 127.0.0.1:60450 [200]: GET /install.php
-      1 127.0.0.1:60466 [200]: GET /install.php
-      1 127.0.0.1:60470 [303]: POST /install.php
-      1 127.0.0.1:60480 [200]: GET /install.php
-      1 127.0.0.1:60488 [200]: GET /install.php
-      1 127.0.0.1:60492 [200]: GET /install.php
-      1 127.0.0.1:60504 [303]: POST /install.php
-      1 127.0.0.1:60518 [303]: POST /install.php
-      1 127.0.0.1:60530 [303]: POST /install.php
-      1 127.0.0.1:60536 [303]: POST /install.php
-      1 127.0.0.1:60538 [303]: POST /install.php
-      1 127.0.0.1:60550 [200]: GET /install.php
-      1 127.0.0.1:60564 [200]: GET /install.php
+$ bash -c grep 'install.php' '/tmp/claude-0/s/383238380492/scratchpad/proba2/server-8137.log' | sed -E 's/^\[[^]]*\] //' | sort | uniq -c
+      1 127.0.0.1:53474 [200]: GET /install.php
+      1 127.0.0.1:53490 [303]: POST /install.php
+      1 127.0.0.1:53504 [200]: GET /install.php
+      1 127.0.0.1:53506 [200]: GET /install.php
+      1 127.0.0.1:53514 [303]: GET /install.php?token=<TOKEN-ASCUNS>
+      1 127.0.0.1:53528 [200]: GET /install.php
+      1 127.0.0.1:53530 [200]: GET /install.php
+      1 127.0.0.1:53534 [303]: POST /install.php
+      1 127.0.0.1:53540 [200]: GET /install.php
+      1 127.0.0.1:53542 [200]: GET /install.php
+      1 127.0.0.1:53550 [200]: GET /install.php
+      1 127.0.0.1:53560 [303]: POST /install.php
+      1 127.0.0.1:53566 [303]: POST /install.php
+      1 127.0.0.1:59386 [303]: POST /install.php
+      1 127.0.0.1:59394 [303]: POST /install.php
+      1 127.0.0.1:59410 [303]: POST /install.php
+      1 127.0.0.1:59422 [200]: GET /install.php
+      1 127.0.0.1:59438 [200]: GET /install.php
 Linii POST din jurnalul de acces care conțin un token: 0
 REZULTAT: REUȘIT — tokenul greșit este refuzat, tokenul din URL este ignorat, după 5 greșeli instalatorul se blochează 15 minute, tokenul nu ajunge în jurnale prin POST
 Pentru continuarea probei, blocarea temporară este ridicată prin ștergerea fișierului privat instalare/incercari.json (operațiune a operatorului, din File Manager).
