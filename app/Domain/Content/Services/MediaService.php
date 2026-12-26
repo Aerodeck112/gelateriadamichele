@@ -12,7 +12,7 @@ use RuntimeException;
  */
 class MediaService
 {
-    public const WIDTHS = [480, 960, 1600];
+    public const WIDTHS = [320, 480, 960, 1600];
     private const TYPES = ['image/jpeg' => 'jpg', 'image/png' => 'png', 'image/webp' => 'webp', 'image/gif' => 'gif', 'image/avif' => 'avif',
         'image/svg+xml' => 'svg', 'application/pdf' => 'pdf', 'video/mp4' => 'mp4', 'video/webm' => 'webm'];
 
@@ -78,7 +78,7 @@ class MediaService
             imagealphablending($img, false);
             imagesavealpha($img, true);
             imagecopyresampled($img, $src, 0, 0, 0, 0, $tw, $th, $w, $h);
-            $formats = ['webp' => fn ($i, $p) => imagewebp($i, $p, 78)];
+            $formats = ['webp' => fn ($i, $p) => imagewebp($i, $p, 74)];
             if (function_exists('imageavif')) {
                 $formats['avif'] = fn ($i, $p) => imageavif($i, $p, 55);
             }

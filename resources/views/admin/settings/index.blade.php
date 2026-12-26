@@ -98,6 +98,12 @@
     {!! $text('scena', $k, $label, ['required' => true, 'type' => 'number', 'attrs' => 'min="0.5" max="2" step="0.05"', 'hint' => 'Între 0,5 și 2; 1 = proporția de bază.']) !!}
   @endforeach
   {!! $text('scena', 'scoops', 'Număr de cupe', ['required' => true, 'type' => 'number', 'attrs' => 'min="1" max="3" step="1"']) !!}
+  <div class="field"><label for="scena-waffle_pattern">Modelul vafei</label>
+    <select id="scena-waffle_pattern" name="waffle_pattern" {{ $dis }}>@foreach (['patrat' => 'Pătrate (ca la cornetul real)', 'romb' => 'Romburi'] as $k => $label)<option value="{{ $k }}" @selected($val('scena', 'waffle_pattern') === $k)>{{ $label }}</option>@endforeach</select></div>
+  <label class="check"><input type="hidden" name="sleeve" value="0"><input type="checkbox" name="sleeve" value="1" @checked($val('scena', 'sleeve')) {{ $dis }}> Cornetul are manșon de hârtie</label>
+  {!! $text('scena', 'sleeve_height', 'Înălțimea manșonului', ['required' => true, 'type' => 'number', 'attrs' => 'min="0.3" max="0.75" step="0.05"', 'hint' => 'Între 0,3 și 0,75 din înălțimea cornetului.']) !!}
+  {!! $text('scena', 'sleeve_color', 'Culoarea manșonului', ['type' => 'color', 'required' => true]) !!}
+  {!! $text('scena', 'sleeve_band_color', 'Culoarea benzii de pe manșon', ['type' => 'color', 'required' => true]) !!}
   @if ($canEdit)<div class="form-actions"><button class="btn primary">Salvează scena</button></div>@endif
 </form>
 

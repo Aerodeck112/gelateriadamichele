@@ -27,7 +27,23 @@
 <link rel="icon" href="{{ asset('favicon.svg') }}" type="image/svg+xml">
 <script>document.documentElement.classList.add('js')</script>
 @stack('preload')
+@php
+  // În producție, foaia de stiluri (≈7 KB comprimat) se include direct în pagină: fără cerere care blochează afișarea.
+  $inlineCss = null; $manifestFile = public_path('build/manifest.json');
+  if (! is_file(public_path('hot')) && is_file($manifestFile)) {
+      $manifest = json_decode(file_get_contents($manifestFile), true);
+      $cssPath = public_path('build/'.($manifest['resources/css/site.css']['file'] ?? '-'));
+      $inlineCss = is_file($cssPath) ? file_get_contents($cssPath) : null;
+  }
+@endphp
+@if ($inlineCss)
+@foreach (['dm-serif-display-latin-400-normal', 'dm-sans-latin-wght-normal'] as $font)@if (preg_match('#url\\((/build/assets/'.$font.'[^)]*\\.woff2)\\)#', $inlineCss, $fm))<link rel="preload" as="font" type="font/woff2" href="{{ $fm[1] }}" crossorigin>
+@endif @endforeach
+<style>{!! $inlineCss !!}</style>
+@vite(['resources/js/site.js'])
+@else
 @vite(['resources/css/site.css', 'resources/js/site.js'])
+@endif
 @foreach ($ld as $block)<script type="application/ld+json">{!! json_encode($block, JSON_UNESCAPED_UNICODE | JSON_UNESCAPED_SLASHES | JSON_HEX_TAG) !!}</script>
 @endforeach
 </head>
@@ -42,9 +58,9 @@
       @if (count($menu) > 5)<li><details class="more"><summary aria-label="Mai multe pagini"><span aria-hidden="true">⋮</span></summary><ul>@foreach (array_slice($menu, 5) as [$label, $href])<li><a href="{{ $href }}" @if ($path === $href) aria-current="page" @endif>{{ $label }}</a></li>@endforeach</ul></details></li>@endif
     </ul>
   </nav>
-  <a class="logo" href="/" aria-label="{{ $org['name'] }} — acasă">
+  <a class="logo" href="/" @if ($logo) aria-label="{{ $org['name'] }} — acasă" @endif>
     @if ($logo)<img src="{{ \App\Domain\Content\Services\MediaService::url($logo->path) }}" alt="{{ $org['name'] }}" width="{{ $logo->width ?? 250 }}" height="{{ $logo->height ?? 170 }}">
-    @else<span class="logo-badge"><small>Înghețată naturală</small><span>Gelateria</span><span>da Michele</span><small>Gelaterie artizanală</small></span>@endif
+    @else<span class="logo-badge"><small>Înghețată naturală</small><span>Gelateria</span><span>da Michele</span><small>Gelaterie artizanală</small><span class="sr-only"> — acasă</span></span>@endif
   </a>
   <div class="header-end">
     <a class="btn btn-primary header-cta" href="/locatii" data-track="traseu_header">Descoperă locațiile</a>

@@ -330,8 +330,10 @@ class CmsAdminTest extends TestCase
         $this->post('/admin/setari/scena', ['enabled' => 1, 'cone_color' => 'maro', 'cone_height' => 9, 'cone_width' => 1, 'waffle_density' => 1, 'scoop_size' => 1, 'scoops' => 12])
             ->assertSessionHasErrors(['cone_color', 'cone_height', 'scoops']);
         $this->assertNull(Setting::find('scena'));
-        $this->post('/admin/setari/scena', ['enabled' => 0, 'cone_color' => '#AA8855', 'cone_height' => '1,2', 'cone_width' => 1, 'waffle_density' => 1, 'scoop_size' => 0.9, 'scoops' => 2])->assertSessionHasNoErrors();
-        $this->assertEquals(['enabled' => false, 'cone_color' => '#aa8855', 'cone_height' => 1.2, 'cone_width' => 1.0, 'waffle_density' => 1.0, 'scoop_size' => 0.9, 'scoops' => 2], Setting::find('scena')->value);
+        $this->post('/admin/setari/scena', ['enabled' => 0, 'cone_color' => '#AA8855', 'cone_height' => '1,2', 'cone_width' => 1, 'waffle_density' => 1, 'scoop_size' => 0.9, 'scoops' => 2,
+            'waffle_pattern' => 'patrat', 'sleeve' => 1, 'sleeve_height' => '0,5', 'sleeve_color' => '#FFFFFF', 'sleeve_band_color' => '#101010'])->assertSessionHasNoErrors();
+        $this->assertEquals(['enabled' => false, 'cone_color' => '#aa8855', 'cone_height' => 1.2, 'cone_width' => 1.0, 'waffle_density' => 1.0, 'scoop_size' => 0.9, 'scoops' => 2,
+            'waffle_pattern' => 'patrat', 'sleeve' => true, 'sleeve_height' => 0.5, 'sleeve_color' => '#ffffff', 'sleeve_band_color' => '#101010'], Setting::find('scena')->value);
         $this->post('/admin/setari/analytics', ['ga4_id' => '<script>'])->assertSessionHasErrors('ga4_id');
         $this->post('/admin/setari/crm', ['retention_months' => 0])->assertSessionHasErrors('retention_months');
         $this->post('/admin/setari/altceva', [])->assertNotFound();

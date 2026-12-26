@@ -57,7 +57,8 @@ class SettingsController extends Controller
             'scena' => [
                 'enabled' => 'nullable|boolean', 'cone_color' => ['required', 'regex:/^#[0-9a-fA-F]{6}$/'], 'cone_height' => 'required|numeric|between:0.5,2',
                 'cone_width' => 'required|numeric|between:0.5,2', 'waffle_density' => 'required|numeric|between:0.5,2', 'scoop_size' => 'required|numeric|between:0.5,2',
-                'scoops' => 'required|integer|between:1,3',
+                'scoops' => 'required|integer|between:1,3', 'waffle_pattern' => 'required|in:patrat,romb', 'sleeve' => 'nullable|boolean',
+                'sleeve_height' => 'required|numeric|between:0.3,0.75', 'sleeve_color' => ['required', 'regex:/^#[0-9a-fA-F]{6}$/'], 'sleeve_band_color' => ['required', 'regex:/^#[0-9a-fA-F]{6}$/'],
             ],
             'analytics' => [
                 'ga4_id' => ['nullable', 'regex:/^G-[A-Z0-9]{4,20}$/'], 'gsc_verification' => ['nullable', 'regex:/^[A-Za-z0-9_\-]{10,100}$/'],
@@ -67,10 +68,10 @@ class SettingsController extends Controller
         };
         $names = ['name' => 'nume', 'legal_name' => 'denumire juridică', 'city' => 'localitate', 'phone' => 'telefon', 'review_url' => 'link recenzii', 'credit_url' => 'link realizator',
             'hours_text' => 'text program', 'title' => 'titlu', 'text' => 'text', 'cone_color' => 'culoarea cornetului', 'cone_height' => 'înălțimea cornetului', 'cone_width' => 'lățimea cornetului',
-            'waffle_density' => 'densitatea vafei', 'scoop_size' => 'mărimea cupei', 'scoops' => 'număr de cupe', 'ga4_id' => 'ID Google Analytics 4', 'gsc_verification' => 'cod Google Search Console',
+            'waffle_density' => 'densitatea vafei', 'scoop_size' => 'mărimea cupei', 'scoops' => 'număr de cupe', 'waffle_pattern' => 'modelul vafei', 'sleeve_height' => 'înălțimea manșonului', 'sleeve_color' => 'culoarea manșonului', 'sleeve_band_color' => 'culoarea benzii', 'ga4_id' => 'ID Google Analytics 4', 'gsc_verification' => 'cod Google Search Console',
             'bing_verification' => 'cod Bing', 'retention_months' => 'perioada de păstrare', 'since' => 'anul înființării', 'statement' => 'declarație', 'rows.*.href' => 'legătură', 'rows.*.label' => 'etichetă'];
         // Zecimalele pot fi scrise cu virgulă.
-        foreach (['cone_height', 'cone_width', 'waffle_density', 'scoop_size'] as $k) {
+        foreach (['cone_height', 'cone_width', 'waffle_density', 'scoop_size', 'sleeve_height'] as $k) {
             if ($group === 'scena' && is_string($request->input($k))) {
                 $request->merge([$k => str_replace(',', '.', $request->input($k))]);
             }
@@ -89,7 +90,8 @@ class SettingsController extends Controller
                 'story_eyebrow' => $d['story_eyebrow'] ?? null, 'events_eyebrow' => $d['events_eyebrow'] ?? null, 'events_text' => $d['events_text'] ?? null,
                 'story_media' => array_values(array_map('intval', array_filter($d['story_media'] ?? []))), 'events_media' => array_values(array_map('intval', array_filter($d['events_media'] ?? [])))],
             'scena' => ['enabled' => $request->boolean('enabled'), 'cone_color' => strtolower($d['cone_color']), 'cone_height' => (float) $d['cone_height'], 'cone_width' => (float) $d['cone_width'],
-                'waffle_density' => (float) $d['waffle_density'], 'scoop_size' => (float) $d['scoop_size'], 'scoops' => (int) $d['scoops']],
+                'waffle_density' => (float) $d['waffle_density'], 'scoop_size' => (float) $d['scoop_size'], 'scoops' => (int) $d['scoops'], 'waffle_pattern' => $d['waffle_pattern'],
+                'sleeve' => $request->boolean('sleeve'), 'sleeve_height' => (float) $d['sleeve_height'], 'sleeve_color' => strtolower($d['sleeve_color']), 'sleeve_band_color' => strtolower($d['sleeve_band_color'])],
             'analytics' => ['ga4_id' => $d['ga4_id'] ?? null, 'gsc_verification' => $d['gsc_verification'] ?? null, 'bing_verification' => $d['bing_verification'] ?? null],
             'crm' => ['retention_months' => (int) $d['retention_months']],
         };
