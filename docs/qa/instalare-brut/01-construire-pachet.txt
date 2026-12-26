@@ -1,0 +1,58 @@
+
+$ /home/user/gelateriadamichele/tools/pachet/construieste.sh --iesire /tmp/claude-0/s/383238380492/scratchpad/proba/dist
+
+== Copiere cod (listă albă) în zona temporară
+
+== composer install --no-dev --optimize-autoloader (în copia temporară)
+  - Installing laravel/framework (v13.49.0): Extracting archive
+  - Installing laravel/tinker (v3.2.0): Extracting archive
+Generating optimized autoload files
+56 packages you are using are looking for funding.
+Use the `composer fund` command to find out more!
+
+== Build Vite (în copia temporară)
+public/build/assets/dm-serif-display-latin-400-normal-PZaWxF7G.woff2       24.18 kB
+public/build/assets/dm-sans-latin-wght-normal-DZLx6dj7.woff2               35.51 kB
+public/build/assets/site-BYWClgzT.css                                      25.76 kB │ gzip:   7.05 kB
+public/build/assets/site-jxOY562_.js                                        8.97 kB │ gzip:   3.83 kB
+public/build/assets/hero-scene-B5Fdi1zp.js                                576.17 kB │ gzip: 146.40 kB
+
+[plugin builtin:vite-reporter] 
+(!) Some chunks are larger than 500 kB after minification. Consider:
+- Using dynamic import() to code-split the application
+- Use build.rolldownOptions.output.codeSplitting to improve chunking: https://rolldown.rs/reference/OutputOptions.codeSplitting
+- Adjust chunk size limit for this warning via build.chunkSizeWarningLimit.
+✓ built in 248ms
+
+== Asamblare public_html
+
+== Pachet de actualizare
+/tmp/claude-0/s/383238380492/scratchpad/proba/dist/gelateria-da-michele-v1.0.0-actualizare.zip  (7081 fișiere, 13M)
+
+== Pachet de instalare
+/tmp/claude-0/s/383238380492/scratchpad/proba/dist/gelateria-da-michele-v1.0.0-instalare.zip  (7086 fișiere, 14M)
+
+== Gata
+-rw------- 1 root root      210 Dec 26 18:19 gelateria-da-michele-v1.0.0-TOKEN-INSTALARE.txt
+-rw-r--r-- 1 root root   979158 Dec 26 18:19 gelateria-da-michele-v1.0.0-actualizare.manifest.txt
+-rw-r--r-- 1 root root 13629276 Dec 26 18:19 gelateria-da-michele-v1.0.0-actualizare.zip
+-rw-r--r-- 1 root root      110 Dec 26 18:19 gelateria-da-michele-v1.0.0-actualizare.zip.sha256
+-rw-r--r-- 1 root root   979534 Dec 26 18:19 gelateria-da-michele-v1.0.0-instalare.manifest.txt
+-rw-r--r-- 1 root root 13639104 Dec 26 18:19 gelateria-da-michele-v1.0.0-instalare.zip
+-rw-r--r-- 1 root root      108 Dec 26 18:19 gelateria-da-michele-v1.0.0-instalare.zip.sha256
+
+Tokenul de instalare este în fișierul local: /tmp/claude-0/s/383238380492/scratchpad/proba/dist/gelateria-da-michele-v1.0.0-TOKEN-INSTALARE.txt
+(nu face parte din arhivă; în arhivă se află doar amprenta lui, în app-private/instalare/token.hash)
+
+$ bash -c cd '/tmp/claude-0/s/383238380492/scratchpad/proba/dist' && sha256sum -c gelateria-da-michele-v1.0.0-instalare.zip.sha256 gelateria-da-michele-v1.0.0-actualizare.zip.sha256
+gelateria-da-michele-v1.0.0-instalare.zip: OK
+gelateria-da-michele-v1.0.0-actualizare.zip: OK
+
+$ bash -c cat '/tmp/claude-0/s/383238380492/scratchpad/proba/dist/gelateria-da-michele-v1.0.0-instalare.zip.sha256'; wc -l '/tmp/claude-0/s/383238380492/scratchpad/proba/dist/gelateria-da-michele-v1.0.0-instalare.manifest.txt'; head -n 4 '/tmp/claude-0/s/383238380492/scratchpad/proba/dist/gelateria-da-michele-v1.0.0-instalare.manifest.txt'
+54d3a70252cac6722e092affd67b35743accd6779efecdea8030696c7eea5d76  gelateria-da-michele-v1.0.0-instalare.zip
+7086 /tmp/claude-0/s/383238380492/scratchpad/proba/dist/gelateria-da-michele-v1.0.0-instalare.manifest.txt
+# gelateria-da-michele-v1.0.0-instalare.zip — manifest de fișiere (SHA-256, cale)
+cc410325fbec9981f47b2b4c7cd4bd74f8776aa7de453feeb44d1711bbf7d8fe  app-private/.htaccess
+59854984853104df5c353e2f681a15fc7924742f9a2e468c29af248dce45ce03  app-private/VERSION
+c8411ea7e468eca6e59bb7c84f599341f55f1ca44893eb20a75daf2373ccbcd9  app-private/app/Admin/Menu.php
+REZULTAT: REUȘIT — pachetul de instalare, suma SHA-256 și manifestul au fost produse

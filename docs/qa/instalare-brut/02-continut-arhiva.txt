@@ -1,0 +1,56 @@
+Listarea completă a arhivei: 8127 intrări. Primul nivel:
+
+$ bash -c cut -d/ -f1,2 '/tmp/claude-0/s/383238380492/scratchpad/proba/listare.txt' | sort -u
+CITESTE-MA.txt
+MANUAL-INSTALARE.md
+app-private/
+app-private/.htaccess
+app-private/VERSION
+app-private/app
+app-private/artisan
+app-private/bootstrap
+app-private/composer.json
+app-private/composer.lock
+app-private/config
+app-private/database
+app-private/instalare
+app-private/resources
+app-private/routes
+app-private/storage
+app-private/vendor
+public_html/
+public_html/.htaccess
+public_html/admin.css
+public_html/admin.js
+public_html/build
+public_html/cale-aplicatie.php
+public_html/favicon.svg
+public_html/index.php
+public_html/install.php
+public_html/media
+
+Căutări în listarea arhivei (fiecare trebuie să întoarcă 0 potriviri):
+  fișiere .env: 0 potriviri   [grep -E '(^|/)\.env(\.|$)']
+  director .git: 0 potriviri   [grep -E '(^|/)\.git(/|$)']
+  node_modules: 0 potriviri   [grep -E '(^|/)node_modules(/|$)']
+  testele proiectului (tests/): 0 potriviri   [grep -E '^app-private/tests(/|$)']
+  tools/ și docs/: 0 potriviri   [grep -E '^app-private/(tools|docs)(/|$)']
+  phpunit și biblioteci de dezvoltare: 0 potriviri   [grep -E '(^|/)phpunit\.xml|^app-private/vendor/(phpunit|mockery|fakerphp|nunomaduro/collision|laravel/pint|laravel/pail)(/|$)']
+  DemoSeeder / factories: 0 potriviri   [grep -E 'DemoSeeder|^app-private/database/factories']
+  backupuri și exporturi SQL: 0 potriviri   [grep -E '\.sql(\.gz)?$|\.tar(\.gz)?$|\.tgz$|\.bak$|backup']
+  arhive în arhivă: 0 potriviri   [grep -E '\.(zip|7z|rar)$']
+  jurnale: 0 potriviri   [grep -E '\.log$']
+  fișiere în storage/ (doar directoare goale sunt admise): 0 potriviri   [grep -E '^app-private/storage/.*[^/]$']
+  conținut media (în afară de .htaccess): 0 potriviri   [grep -E '^public_html/media/[^.]']
+  referințe de capturi (storage/app/referinta): 0 potriviri   [grep -E 'referinta']
+  tokenul în clar: 0 potriviri   [grep -E 'TOKEN']
+  surse front-end (resources/css, resources/js, package.json): 0 potriviri   [grep -E '^app-private/resources/(css|js)|package(-lock)?\.json$|vite\.config']
+
+Notă: bibliotecile din vendor/ conțin propriile lor fișiere interne cu „test” în nume (parte din pachetele publicate):
+  intrări care conțin „/tests/” sau „/Tests/” sub app-private/vendor/: 0
+Conținutul fișierului token.hash din arhivă (doar amprenta):
+
+$ bash -c unzip -p '/tmp/claude-0/s/383238380492/scratchpad/proba/dist/gelateria-da-michele-v1.0.0-instalare.zip' app-private/instalare/token.hash | sed 's/\(sha256:.\{12\}\).*/\1… (amprentă SHA-256, trunchiată în raport)/'
+sha256:5a4b0527abdd… (amprentă SHA-256, trunchiată în raport)
+Tokenul în clar nu apare în niciun fișier din arhivă (căutare în conținutul dezarhivat).
+REZULTAT: REUȘIT — arhiva nu conține .env, teste, backupuri, media, jurnale sau tokenul în clar

@@ -1,0 +1,28 @@
+Data rulării: 2026-12-26 18:20:08 UTC
+Mediu: PHP 8.3.6 (cli) (built: Nov 18 2026 23:42:07) (NTS) | mariadb  Ver 15.1 Distrib 10.11.14-MariaDB, for debian-linux-gnu (x86_64) using  EditLine wrapper | Linux 6.18.44-fc-v5705
+Server web de test: php -S (serverul integrat PHP) — fără Apache/LiteSpeed, fără HTTPS.
+Pachet: gelateria-da-michele-v1.0.0-instalare.zip, SHA-256 54d3a70252cac6722e092affd67b35743accd6779efecdea8030696c7eea5d76
+
+REZULTAT: REUȘIT — pachetul de instalare, suma SHA-256 și manifestul au fost produse
+REZULTAT: REUȘIT — arhiva nu conține .env, teste, backupuri, media, jurnale sau tokenul în clar
+REZULTAT: REUȘIT — înainte de instalare site-ul răspunde 503 „în curs de instalare”, fără erori PHP
+REZULTAT: REUȘIT — tokenul greșit este refuzat, tokenul din URL este ignorat, după 5 greșeli instalatorul se blochează 15 minute, tokenul nu ajunge în jurnale prin POST
+REZULTAT: REUȘIT — baza cu tabele existente este refuzată cu mesaj clar; tabelele, datele și configurația au rămas neschimbate
+REZULTAT: REUȘIT — instalarea a fost întreruptă (kill -9 între loturi), reluată cu token și dusă la capăt; lotul întrerupt la mijloc (simulat) a fost curățat și reexecutat
+REZULTAT: REUȘIT — blocare persistentă scrisă, token invalidat, .env cu drepturi 600, tabele InnoDB/utf8mb4, un singur utilizator (administratorul), doar date de bază + conținutul importat (6 pagini ca ciorne, 15 fișiere media)
+REZULTAT: REUȘIT — pagina principală a site-ului instalat răspunde 200
+REZULTAT: REUȘIT — după instalare, install.php răspunde 404 fără niciun indiciu, inclusiv cu tokenul corect și după reîncărcarea ZIP-ului
+REZULTAT: REUȘIT — administratorul creat se autentifică, iar orice pagină din panou îl trimite la activarea 2FA
+REZULTAT: REUȘIT — gdm:cron rulează; a doua rulare concurentă este omisă de blocare; blocarea se eliberează și după oprire forțată
+REZULTAT: REUȘIT — directorul media este inscriptibil, fișierul încărcat este servit, conținutul nepermis este refuzat de aplicație (regulile .htaccess: neverificabile sub php -S)
+REZULTAT: REUȘIT — backupul (SQL + fișiere) a fost restaurat într-o a doua bază și un al doilea director; site-ul restaurat răspunde, media este servită, autentificarea funcționează
+REZULTAT: REUȘIT — (a) arhivă alterată refuzată
+REZULTAT: REUȘIT — (b) pachet de instalare refuzat ca actualizare
+REZULTAT: REUȘIT — (c) actualizare aplicată: backup SQL automat, cod salvat, doar migrarea nouă rulată, .env/media/blocare neatinse
+REZULTAT: REUȘIT — (e,f) revenirea codului la versiunea anterioară; backupul SQL dinaintea actualizării se importă corect
+REZULTAT: REUȘIT — (g) migrare eșuată: cod repus automat, mentenanță păstrată până la intervenția operatorului
+REZULTAT: REUȘIT — instalare completă în browser real pe dispunere de domeniu adițional: proba de rescriere, SMTP, înaintarea automată a loturilor, fără erori în consolă (CSP), 404 la reîncărcare
+REZULTAT: REUȘIT — instalarea se oprește când zona privată este în interiorul rădăcinii publice
+REZULTAT: REUȘIT — instalarea se oprește când fișierele extrase nu corespund manifestului pachetului
+
+Probe eșuate: 0

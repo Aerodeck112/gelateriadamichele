@@ -1,0 +1,207 @@
+--- Pachet de conținut SINTETIC (produs de testele uneltei de arhivare, tools/capture/test/output/package) încărcat în zona privată:
+
+$ bash -c ls '/tmp/claude-0/s/383238380492/scratchpad/proba/home/gdmtest/app-private/storage/app/import/pachet-proba' && ls '/tmp/claude-0/s/383238380492/scratchpad/proba/home/gdmtest/app-private/storage/app/import/pachet-proba/media' | wc -l
+checksums.json
+content.json
+media
+15
+--- Baza goală gdm_inst_a; parola utilizatorului conține caractere speciale ( ' # $ " \ și spațiu ).
+POST actiune=baza → HTTP 303
+E-mail (SMTP) — opțional — Instalare Gelateria da Michele Gelateria da Michele · instalare Verificări
+Adresa site-ului
+Baza de date
+E-mail (SMTP)
+
+--- SMTP omis; administrator cu parolă slabă (refuzată), apoi cu parolă puternică:
+POST actiune=smtp → HTTP 303
+Administratorul inițial — Instalare Gelateria da Michele Gelateria da Michele · instalare Verificări
+Adresa site-ului
+POST actiune=admin → HTTP 303
+Parola trebuie să aibă cel puțin 12 caractere și să conțină literă mică, literă mare, cifră și simbol. Parola nu poate conține cuvinte ușor de ghicit („parola”).
+POST actiune=admin → HTTP 303
+Import de conținut — opțional — Instalare Gelateria da Michele Gelateria da Michele · instalare Verificări
+Adresa site-ului
+Opțional: importul pachetului de conținut public (produs de unealta de arhivare a vechiului site). Pachetul se încarcă din File Manager, dezarhivat, în directorul privat app-private/storage/app/import/NUME-PACHET/ (trebuie să conțină content.json și checksums.json ). Paginile importate rămân ciorne până la publicarea lor din panou. Importul poate fi făcut și ulterior.
+pachet-proba — 6 pagini, 15 fișiere media
+POST actiune=import → HTTP 303
+Rezumat — Instalare Gelateria da Michele Gelateria da Michele · instalare Verificări
+Adresa site-ului
+Baza de date
+E-mail (SMTP)
+Administrator
+Import de conținut
+Rezumat
+Instalare
+Rezumat
+Adresa site-ului http://127.0.0.1:8137
+Fus orar Europe/Bucharest
+Baza de date gdm_inst_a pe 127.0.0.1:3306 (utilizator gdm_inst)
+SMTP neconfigurat (mesajele se scriu în jurnalul privat)
+Administrator Administrator Probă <admin.proba@example.test>
+Import de conținut pachet-proba
+Versiunea aplicației 1.0.0
+La pornire se scrie configurația privată (cu o cheie nouă a aplicației), apoi se creează tabelele în loturi. Dacă instalarea este întreruptă, redeschideți această pagină: se reia de unde a rămas.
+Pornește instalarea Înapoi
+
+--- Pornirea instalării (se scrie .env), apoi 2 loturi de migrare:
+POST actiune=porneste → HTTP 303
+Instalare în curs — Instalare Gelateria da Michele Gelateria da Michele · instalare Verificări
+Adresa site-ului
+Baza de date
+E-mail (SMTP)
+Administrator
+Import de conținut
+Rezumat
+Instalare
+Instalare în curs
+Configurația privată și cheia aplicației — finalizat
+Tabele: 0001_01_01_000000_create_users_table — în așteptare
+Tabele: 2026_12_26_000100_create_access_and_locations — în așteptare
+Tabele: 2026_12_26_000200_create_inventory — în așteptare
+Tabele: 2026_12_26_000300_create_content_and_crm — în așteptare
+Date de bază (roluri, unități de măsură, locații și arome ca ciorne) — în așteptare
+Contul de administrator — în așteptare
+Importul de conținut — în așteptare
+Verificare finală și blocarea instalatorului — în așteptare
+Loturi rămase: 8. Pagina continuă automat; dacă se oprește, apăsați butonul.
+Continuă
+POST actiune=lot → HTTP 303
+Configurația privată și cheia aplicației — finalizat
+Tabele: 0001_01_01_000000_create_users_table — finalizat
+Tabele: 2026_12_26_000100_create_access_and_locations — în așteptare
+Tabele: 2026_12_26_000200_create_inventory — în așteptare
+Tabele: 2026_12_26_000300_create_content_and_crm — în așteptare
+Date de bază (roluri, unități de măsură, locații și arome ca ciorne) — în așteptare
+Contul de administrator — în așteptare
+Importul de conținut — în așteptare
+Verificare finală și blocarea instalatorului — în așteptare
+Loturi rămase: 7. Pagina continuă automat; dacă se oprește, apăsați butonul.
+POST actiune=lot → HTTP 303
+Loturi rămase: 6. Pagina continuă automat; dacă se oprește, apăsați butonul.
+
+--- ÎNTRERUPERE: serverul web este oprit forțat (kill -9) între loturi.
+
+$ curl -s -o /dev/null -w GET /install.php → HTTP %{http_code} (server oprit)\n http://127.0.0.1:8137/install.php
+GET /install.php → HTTP 000 (server oprit)
+Starea salvată în zona privată (instalare/stare.json; amprenta parolei ascunsă în raport):
+
+$ bash -c sed -e 's/\("hash": "\).*"/\1<amprentă bcrypt ascunsă>"/' '/tmp/claude-0/s/383238380492/scratchpad/proba/home/gdmtest/app-private/instalare/stare.json'
+{
+    "versiune": "1.0.0",
+    "inceput_la": "2026-12-26T18:19:13+00:00",
+    "unitati": [
+        "config",
+        "migrare:0001_01_01_000000_create_users_table",
+        "migrare:2026_12_26_000100_create_access_and_locations",
+        "migrare:2026_12_26_000200_create_inventory",
+        "migrare:2026_12_26_000300_create_content_and_crm",
+        "date-initiale",
+        "administrator",
+        "import",
+        "finalizare"
+    ],
+    "finalizate": [
+        "config",
+        "migrare:0001_01_01_000000_create_users_table",
+        "migrare:2026_12_26_000100_create_access_and_locations"
+    ],
+    "in_curs": null,
+    "tabele_inainte": [
+        "migrations",
+        "password_reset_tokens",
+        "sessions",
+        "users"
+    ],
+    "url": "http://127.0.0.1:8137",
+    "admin": {
+        "nume": "Administrator Probă",
+        "email": "admin.proba@example.test",
+        "hash": "<amprentă bcrypt ascunsă>"
+    },
+    "import": "pachet-proba",
+    "raport_import": null,
+    "eroare": null
+}Tabele existente în gdm_inst_a în momentul întreruperii: 11 — migrări înregistrate:
+
+$ mariadb -uroot --default-character-set=utf8mb4 -e SELECT id, migration, batch FROM gdm_inst_a.migrations
+id	migration	batch
+1	0001_01_01_000000_create_users_table	1
+2	2026_12_26_000100_create_access_and_locations	2
+
+--- RELUARE: server repornit, sesiune nouă de browser (fără cookie-urile vechi) → se cere din nou tokenul, apoi instalarea continuă.
+Instalare — token — Instalare Gelateria da Michele Gelateria da Michele · instalare Instalare — token
+Conexiune locală fără HTTPS (mediu de test). Pe hosting instalarea se face numai prin HTTPS.
+Introduceți tokenul de instalare primit separat (fișierul …-TOKEN-INSTALARE.txt generat odată cu pachetul). Tokenul nu se află pe server.
+POST token=<TOKEN corect> → HTTP 303
+Instalare în curs — Instalare Gelateria da Michele Gelateria da Michele · instalare Verificări
+Adresa site-ului
+Baza de date
+E-mail (SMTP)
+Administrator
+Import de conținut
+Rezumat
+Instalare
+Instalare în curs
+Configurația privată și cheia aplicației — finalizat
+Tabele: 0001_01_01_000000_create_users_table — finalizat
+Tabele: 2026_12_26_000100_create_access_and_locations — finalizat
+Tabele: 2026_12_26_000200_create_inventory — în așteptare
+Tabele: 2026_12_26_000300_create_content_and_crm — în așteptare
+Date de bază (roluri, unități de măsură, locații și arome ca ciorne) — în așteptare
+Contul de administrator — în așteptare
+Importul de conținut — în așteptare
+Verificare finală și blocarea instalatorului — în așteptare
+Loturi rămase: 6. Pagina continuă automat; dacă se oprește, apăsați butonul.
+Continuă
+POST actiune=lot → HTTP 303
+Loturi rămase: 5. Pagina continuă automat; dacă se oprește, apăsați butonul.
+
+--- ÎNTRERUPERE ÎN MIJLOCUL UNUI LOT (simulată): starea este marcată „în curs” pentru lotul 000300 și se creează manual
+    două dintre tabelele lui (media, pages), ca și cum procesul PHP ar fi fost oprit după primele CREATE TABLE.
+Tabele: 2026_12_26_000300_create_content_and_crm — întrerupt
+Lotul „2026_12_26_000300_create_content_and_crm” a fost întrerupt în timpul execuției și poate fi aplicat doar parțial. Pentru reluare se elimină numai tabelele create de acest lot (nicio altă tabelă nu este atinsă), apoi lotul se execută din nou.
+Curăță lotul întrerupt și reia
+Un „Continuă” obișnuit nu trece peste lotul întrerupt:
+POST actiune=lot → HTTP 303
+Lotul „2026_12_26_000300_create_content_and_crm” a fost întrerupt în timpul execuției și poate fi aplicat doar parțial. Pentru reluare se elimină numai tabelele create de acest lot (nicio altă tabelă nu este atinsă), apoi lotul se execută din nou.
+Tabele înainte de curățare: 34. Curățarea explicită, limitată la lotul întrerupt:
+POST actiune=curata → HTTP 303
+Configurația privată și cheia aplicației — finalizat
+Tabele: 0001_01_01_000000_create_users_table — finalizat
+Tabele: 2026_12_26_000100_create_access_and_locations — finalizat
+Tabele: 2026_12_26_000200_create_inventory — finalizat
+Tabele: 2026_12_26_000300_create_content_and_crm — finalizat
+Date de bază (roluri, unități de măsură, locații și arome ca ciorne) — în așteptare
+Contul de administrator — în așteptare
+Importul de conținut — în așteptare
+Verificare finală și blocarea instalatorului — în așteptare
+Loturi rămase: 4. Pagina continuă automat; dacă se oprește, apăsați butonul.
+Lotul 000300 este acum înregistrat complet în tabela migrations: da
+
+--- Restul loturilor, până la final:
+POST actiune=lot → HTTP 303
+Importul de conținut — în așteptare
+Loturi rămase: 3. Pagina continuă automat; dacă se oprește, apăsați butonul.
+POST actiune=lot → HTTP 303
+Importul de conținut — în așteptare
+Loturi rămase: 2. Pagina continuă automat; dacă se oprește, apăsați butonul.
+POST actiune=lot → HTTP 303
+Importul de conținut (15/15 media, 0/6 pagini) — în așteptare
+Loturi rămase: 2. Pagina continuă automat; dacă se oprește, apăsați butonul.
+POST actiune=lot → HTTP 303
+Importul de conținut (15/15 media, 6/6 pagini) — finalizat
+Loturi rămase: 1. Pagina continuă automat; dacă se oprește, apăsați butonul.
+POST actiune=lot → HTTP 200
+
+--- Pagina finală:
+POST actiune=lot → HTTP 200
+Instalare finalizată — Instalare Gelateria da Michele Gelateria da Michele · instalare Instalare finalizată
+Instalarea s-a încheiat. Instalatorul este acum blocat definitiv: orice nouă accesare a acestei adrese primește „404”.
+Ce urmează
+Ștergeți fișierul install.php din rădăcina publică (File Manager). Este blocat, dar nu mai este necesar.
+Autentificați-vă în panou: http://127.0.0.1:8137/admin cu adresa admin.proba@example.test și parola aleasă. La prima intrare vi se cere activarea verificării în doi pași.
+Adăugați sarcina periodică în cPanel → Cron Jobs (la fiecare 5 minute): */5 * * * * /usr/bin/php /tmp/claude-0/s/383238380492/scratchpad/proba/home/gdmtest/app-private/artisan gdm:cron >/dev/null 2>&1
+Verificați după 10 minute fișierul privat storage/app/private/cron-ultima-rulare.json : trebuie să conțină data ultimei rulări.
+Faceți primul backup conform documentului „Proceduri de backup, restaurare și actualizare”.
+Rezumat: 47 tabele create (InnoDB, utf8mb4), versiunea 1.0.0. Un raport fără secrete a fost salvat în zona privată: instalare/raport-instalare.json .
+REZULTAT: REUȘIT — instalarea a fost întreruptă (kill -9 între loturi), reluată cu token și dusă la capăt; lotul întrerupt la mijloc (simulat) a fost curățat și reexecutat

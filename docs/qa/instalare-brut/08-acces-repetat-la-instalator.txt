@@ -1,0 +1,35 @@
+
+$ curl -s -i http://127.0.0.1:8137/install.php
+HTTP/1.1 404 Not Found
+Host: 127.0.0.1:8137
+Date: Sat, 26 Dec 2026 18:19:18 GMT
+Connection: close
+X-Powered-By: PHP/8.3.6
+Content-Type: text/plain; charset=utf-8
+Cache-Control: no-store
+X-Robots-Tag: noindex
+
+404 — Pagina nu există.
+
+
+$ curl -s -o /dev/null -w POST token=<TOKEN corect>            → HTTP %{http_code}\n --data-urlencode token=<TOKEN-ASCUNS> http://127.0.0.1:8137/install.php
+POST token=<TOKEN corect>            → HTTP 404
+
+$ curl -s -o /dev/null -w GET cu cookie-urile sesiunii vechi   → HTTP %{http_code}\n -b /tmp/claude-0/s/383238380492/scratchpad/proba/cookies.txt http://127.0.0.1:8137/install.php
+GET cu cookie-urile sesiunii vechi   → HTTP 404
+
+--- Reîncărcarea pachetului ZIP peste instalare (readuce token.hash și install.php), fără a șterge nimic:
+token.hash a reapărut: da; instalat.lock există în continuare: da; .env păstrat: da
+
+$ curl -s -o /dev/null -w GET  /install.php după reîncărcarea ZIP → HTTP %{http_code}\n http://127.0.0.1:8137/install.php
+GET  /install.php după reîncărcarea ZIP → HTTP 404
+
+$ curl -s -w    ← corpul răspunsului la POST cu tokenul corect (HTTP %{http_code})\n --data-urlencode token=<TOKEN-ASCUNS> http://127.0.0.1:8137/install.php
+404 — Pagina nu există.
+   ← corpul răspunsului la POST cu tokenul corect (HTTP 404)
+--- Chiar dacă una dintre cele două copii ale blocării este ștearsă, cealaltă blochează în continuare:
+
+$ curl -s -o /dev/null -w GET  /install.php fără instalare/instalat.lock → HTTP %{http_code}\n http://127.0.0.1:8137/install.php
+GET  /install.php fără instalare/instalat.lock → HTTP 404
+REZULTAT: REUȘIT — după instalare, install.php răspunde 404 fără niciun indiciu, inclusiv cu tokenul corect și după reîncărcarea ZIP-ului
+install.php a fost șters din rădăcina publică, conform recomandării (și amprenta readusă de reîncărcarea ZIP-ului).

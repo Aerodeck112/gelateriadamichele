@@ -1,0 +1,9 @@
+# Zona privată a aplicației. Acest director trebuie să stea ÎN AFARA public_html.
+# Dacă ajunge totuși, din greșeală, într-un director public, regula de mai jos refuză orice acces din browser.
+<IfModule mod_authz_core.c>
+    Require all denied
+</IfModule>
+<IfModule !mod_authz_core.c>
+    Order allow,deny
+    Deny from all
+</IfModule>

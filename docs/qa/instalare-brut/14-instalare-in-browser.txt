@@ -1,0 +1,54 @@
+A doua instalare, de la zero, parcursă în Chromium (Playwright) cu JavaScript activ — bază goală gdm_inst_c.
+Dispunere de tip DOMENIU ADIȚIONAL, cu căi configurate în cale-aplicatie.php:
+  privat: /tmp/claude-0/s/383238380492/scratchpad/proba/home/gdmbrowser/aplicatii/gelateria-privat
+  public: /tmp/claude-0/s/383238380492/scratchpad/proba/home/gdmbrowser/domenii/exemplu.test
+
+$ cat /tmp/claude-0/s/383238380492/scratchpad/proba/home/gdmbrowser/domenii/exemplu.test/cale-aplicatie.php
+<?php
+
+return '/tmp/claude-0/s/383238380492/scratchpad/proba/home/gdmbrowser/aplicatii/gelateria-privat';
+CSP: default-src 'none'; style-src 'unsafe-inline'; script-src 'nonce-6f64713a1bec0636f6f30a49'; connect-src 'self'; form-action 'self'; base-uri 'none'; frame-ancestors 'none'
+Rescriere: Rescrierea adreselor (mod_rewrite / .htaccess)în regulă — adresele sunt rescrise către aplicație
+Valoarea trimisă de formular: ok
+Mesaj după pasul SMTP: Serverul SMTP nu a răspuns la proba de conectare. Datele au fost păstrate; le puteți corecta acum (Înapoi) sau ulterior, în fișierul privat .env.
+Titlu final: Instalare finalizată
+Linia cron afișată: */5 * * * * /usr/bin/php /tmp/claude-0/s/383238380492/scratchpad/proba/home/gdmbrowser/aplicatii/gelateria-privat/artisan gdm:cron >/dev/null 2>&1
+Erori în consola browserului pe parcursul instalării: niciuna
+Răspuns HTTP 404 pentru /install.php
+Reîncărcarea install.php după instalare: HTTP 404
+
+$ bash -c ls '/home/user/gelateriadamichele/docs/qa/instalare-capturi'
+01-token.png
+02-verificari.png
+03-adresa.png
+04-baza-de-date.png
+05-smtp.png
+06-administrator.png
+07-import.png
+08-rezumat.png
+09-instalare-in-curs.png
+10-finalizat.png
+11-acces-repetat.png
+
+Configurația SMTP scrisă în .env (parola ascunsă) și citită înapoi de aplicație; parola SMTP de test conține ' " $ \ # și spațiu:
+
+$ bash -c grep -E '^MAIL_' '/tmp/claude-0/s/383238380492/scratchpad/proba/home/gdmbrowser/aplicatii/gelateria-privat/.env' | sed -E 's/^(MAIL_PASSWORD)=.*/\1=<ascuns>/'
+MAIL_MAILER=smtp
+MAIL_SCHEME=smtp
+MAIL_HOST=127.0.0.1
+MAIL_PORT=9
+MAIL_USERNAME=contact@example.test
+MAIL_PASSWORD=<ascuns>
+MAIL_FROM_ADDRESS=contact@example.test
+MAIL_FROM_NAME='Gelateria da Michele'
+MAIL_NOTIFY_TO=admin.proba@example.test
+
+$ php /tmp/claude-0/s/383238380492/scratchpad/proba/app.php /tmp/claude-0/s/383238380492/scratchpad/proba/home/gdmbrowser/aplicatii/gelateria-privat echo "mailer=", config("mail.default"), " host=", config("mail.mailers.smtp.host"), " port=", config("mail.mailers.smtp.port"), " scheme=", config("mail.mailers.smtp.scheme"), " parola citită ", config("mail.mailers.smtp.password") === $argv[3] ? "identic" : "DIFERIT", " | media=", config("filesystems.disks.media.root"), PHP_EOL; <PAROLA-SMTP-DE-TEST>
+mailer=smtp host=127.0.0.1 port=9 scheme=smtp parola citită identic | media=/tmp/claude-0/s/383238380492/scratchpad/proba/home/gdmbrowser/domenii/exemplu.test/media
+
+$ curl -s -o /dev/null -w GET / (domeniu adițional) → HTTP %{http_code}\n http://127.0.0.1:8139/
+GET / (domeniu adițional) → HTTP 200
+
+$ curl -s -o /dev/null -w GET /cale-aplicatie.php → HTTP %{http_code}, %{size_download} octeți (sub php -S fișierul se execută și nu afișează nimic; pe Apache regula <Files> îl refuză — de verificat pe hosting)\n http://127.0.0.1:8139/cale-aplicatie.php
+GET /cale-aplicatie.php → HTTP 200, 0 octeți (sub php -S fișierul se execută și nu afișează nimic; pe Apache regula <Files> îl refuză — de verificat pe hosting)
+REZULTAT: REUȘIT — instalare completă în browser real pe dispunere de domeniu adițional: proba de rescriere, SMTP, înaintarea automată a loturilor, fără erori în consolă (CSP), 404 la reîncărcare

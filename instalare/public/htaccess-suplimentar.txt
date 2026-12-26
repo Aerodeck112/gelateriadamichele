@@ -1,0 +1,20 @@
+
+# --- Adăugiri pentru instalarea pe cPanel (Apache / LiteSpeed) ---
+
+# Fișierul de configurare a căii nu se servește direct.
+<Files "cale-aplicatie.php">
+    Require all denied
+</Files>
+
+# Fișierele ascunse (.env, .git etc.) nu se servesc niciodată, cu excepția .well-known (certificate SSL).
+<IfModule mod_rewrite.c>
+    RewriteRule "(^|/)\.(?!well-known/)" - [F]
+</IfModule>
+
+Options -Indexes
+
+<IfModule mod_headers.c>
+    Header always set X-Content-Type-Options "nosniff"
+    Header always set X-Frame-Options "SAMEORIGIN"
+    Header always set Referrer-Policy "strict-origin-when-cross-origin"
+</IfModule>

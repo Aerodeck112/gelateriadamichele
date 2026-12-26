@@ -1,0 +1,55 @@
+Linia de cron afișată de instalator (din instalare/raport-instalare.json):
+
+$ php -r echo json_decode(file_get_contents($argv[1]), true)["cron"], "\n"; /tmp/claude-0/s/383238380492/scratchpad/proba/home/gdmtest/app-private/instalare/raport-instalare.json
+*/5 * * * * /usr/bin/php /tmp/claude-0/s/383238380492/scratchpad/proba/home/gdmtest/app-private/artisan gdm:cron >/dev/null 2>&1
+
+--- O intrare de cache deja expirată, pentru a verifica curățarea:
+
+$ php /tmp/claude-0/s/383238380492/scratchpad/proba/home/gdmtest/app-private/artisan gdm:cron
+publicari_programate:  0
+notificari_retrimise:  0
+cereri_anonimizate:    dezactivat (CRM_RETENTIE_LUNI nesetat)
+cache_expirat_sters:   1
+cod de ieșire: 0
+intrarea expirată mai există: nu
+
+$ php /tmp/claude-0/s/383238380492/scratchpad/proba/home/gdmtest/app-private/artisan gdm:cron --stare
+{
+    "ultima_rulare": "2026-12-26T20:19:20+02:00",
+    "durata_secunde": 0.029,
+    "reusit": true,
+    "rezultate": {
+        "publicari_programate": 0,
+        "notificari_retrimise": 0,
+        "cereri_anonimizate": "dezactivat (CRM_RETENTIE_LUNI nesetat)",
+        "cache_expirat_sters": 1
+    }
+}
+
+--- Suprapunere: prima rulare ține blocarea 6 secunde (opțiunea de test --intarziere), a doua pornește după 1 secundă.
+[rularea 2, pornită în timpul rulării 1 — a durat 0.21 s]
+O altă rulare gdm:cron este în curs: rularea este omisă.
+cod de ieșire: 0
+[rularea 1]
+publicari_programate:  0
+notificari_retrimise:  0
+cereri_anonimizate:    dezactivat (CRM_RETENTIE_LUNI nesetat)
+cache_expirat_sters:   0
+cod de ieșire: 0
+
+--- După terminarea primei rulări, blocarea este eliberată:
+
+$ php /tmp/claude-0/s/383238380492/scratchpad/proba/home/gdmtest/app-private/artisan gdm:cron
+publicari_programate:  0
+notificari_retrimise:  0
+cereri_anonimizate:    dezactivat (CRM_RETENTIE_LUNI nesetat)
+cache_expirat_sters:   0
+
+--- Procesul care ține blocarea este oprit forțat (kill -9); blocarea nu rămâne agățată:
+
+$ php /tmp/claude-0/s/383238380492/scratchpad/proba/home/gdmtest/app-private/artisan gdm:cron
+publicari_programate:  0
+notificari_retrimise:  0
+cereri_anonimizate:    dezactivat (CRM_RETENTIE_LUNI nesetat)
+cache_expirat_sters:   0
+REZULTAT: REUȘIT — gdm:cron rulează; a doua rulare concurentă este omisă de blocare; blocarea se eliberează și după oprire forțată

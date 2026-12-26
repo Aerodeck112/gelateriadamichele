@@ -1,0 +1,63 @@
+--- BACKUP: export SQL + arhiva fișierelor (zona privată fără cache/sesiuni + media publică)
+
+$ bash -c mysqldump -uroot --single-transaction --routines --triggers --no-tablespaces --default-character-set=utf8mb4 gdm_inst_a > '/tmp/claude-0/s/383238380492/scratchpad/proba/backup/baza.sql' && ls -l '/tmp/claude-0/s/383238380492/scratchpad/proba/backup/baza.sql' && tail -n 1 '/tmp/claude-0/s/383238380492/scratchpad/proba/backup/baza.sql'
+-rw-r--r-- 1 root root 90468 Dec 26 18:19 /tmp/claude-0/s/383238380492/scratchpad/proba/backup/baza.sql
+-- Dump completed on 2026-12-26 18:19:29
+
+$ bash -c cd '/tmp/claude-0/s/383238380492/scratchpad/proba/home/gdmtest' && tar --exclude='app-private/storage/framework/cache/data/*' --exclude='app-private/storage/framework/sessions/*' --exclude='app-private/storage/framework/views/*' -czf '/tmp/claude-0/s/383238380492/scratchpad/proba/backup/fisiere.tar.gz' app-private public_html && ls -l '/tmp/claude-0/s/383238380492/scratchpad/proba/backup/fisiere.tar.gz'
+-rw-r--r-- 1 root root 11470780 Dec 26 18:19 /tmp/claude-0/s/383238380492/scratchpad/proba/backup/fisiere.tar.gz
+
+$ bash -c cd '/tmp/claude-0/s/383238380492/scratchpad/proba/backup' && sha256sum baza.sql fisiere.tar.gz | tee SHA256SUMS
+569a05ce5bc9ef9123952b16966e947817ae77d18c6cf8857872965e9564b099  baza.sql
+7aaa67a69d674a6b8b952bc487c5d126ded2761bbde7b66b7698ea7419b461fc  fisiere.tar.gz
+
+--- RESTAURARE într-un cont nou (/tmp/claude-0/s/383238380492/scratchpad/proba/home/gdmrest) și într-o bază nouă, goală (gdm_inst_c)
+
+$ bash -c cd '/tmp/claude-0/s/383238380492/scratchpad/proba/backup' && sha256sum -c SHA256SUMS && tar -xzf fisiere.tar.gz -C '/tmp/claude-0/s/383238380492/scratchpad/proba/home/gdmrest' && mariadb -uroot gdm_inst_c < baza.sql && echo 'fișiere și bază restaurate'
+baza.sql: OK
+fisiere.tar.gz: OK
+fișiere și bază restaurate
+Ajustări după mutarea pe alt cont/altă bază (în .env privat și instalare/cai.php): DB_DATABASE, APP_URL, MEDIA_ROOT, căile.
+
+$ bash -c grep -E '^(APP_URL|DB_DATABASE|MEDIA_ROOT)=' '/tmp/claude-0/s/383238380492/scratchpad/proba/home/gdmrest/app-private/.env'; cat '/tmp/claude-0/s/383238380492/scratchpad/proba/home/gdmrest/app-private/instalare/cai.php'
+APP_URL=http://127.0.0.1:8138
+DB_DATABASE=gdm_inst_c
+MEDIA_ROOT=/tmp/claude-0/s/383238380492/scratchpad/proba/home/gdmrest/public_html/media
+<?php
+
+// Generat la instalare: căile reale ale acestei instalări (folosite de procedura de actualizare).
+return array (
+  'privat' => '/tmp/claude-0/s/383238380492/scratchpad/proba/home/gdmrest/app-private',
+  'public' => '/tmp/claude-0/s/383238380492/scratchpad/proba/home/gdmrest/public_html',
+);
+
+Comparație de numere de rânduri, original (gdm_inst_a) față de restaurat (gdm_inst_c), înainte de orice utilizare a copiei:
+  original:  users=1 roles=7 role_permissions=52 role_user=1 locations=5 flavors=10 units=5 media=16 pages=6 page_versions=6 redirects=5 migrations=4 audit_logs=1 
+  restaurat: users=1 roles=7 role_permissions=52 role_user=1 locations=5 flavors=10 units=5 media=16 pages=6 page_versions=6 redirects=5 migrations=4 audit_logs=1 
+Fișiere media, original față de restaurat (număr și amprentă comună):
+  original:  62 fișiere, f57621d0dd28df56
+  restaurat: 62 fișiere, f57621d0dd28df56
+
+$ curl -s -o /dev/null -w GET /                 (restaurat) → HTTP %{http_code}\n http://127.0.0.1:8138/
+GET /                 (restaurat) → HTTP 200
+
+$ curl -s -o /dev/null -w GET /locatii          (restaurat) → HTTP %{http_code}\n http://127.0.0.1:8138/locatii
+GET /locatii          (restaurat) → HTTP 200
+
+$ curl -s -o /dev/null -w GET /media/<fișierul încărcat> (restaurat) → HTTP %{http_code}, %{size_download} octeți\n http://127.0.0.1:8138/media/47/47bcbfedd0be89b6cf7c3a9b028c3475c88c6bf81330d9253734aa3be7a7bef5.png
+GET /media/<fișierul încărcat> (restaurat) → HTTP 200, 2291 octeți
+
+$ bash -c curl -s 'http://127.0.0.1:8138/' | grep -o '<title>[^<]*</title>'
+<title>Gelateria da Michele — înghețată artizanală în Târgu Mureș</title>
+POST /admin/autentificare (restaurat, aceeași parolă) → HTTP 302 → http://127.0.0.1:8138/admin
+GET /admin (restaurat, autentificat) → HTTP 302 → http://127.0.0.1:8138/admin/2fa/activare
+
+$ curl -s -o /dev/null -w GET /install.php      (restaurat) → HTTP %{http_code}\n http://127.0.0.1:8138/install.php
+GET /install.php      (restaurat) → HTTP 404
+
+$ bash -c cd '/tmp/claude-0/s/383238380492/scratchpad/proba/home/gdmrest/app-private' && php artisan gdm:cron
+publicari_programate:  0
+notificari_retrimise:  0
+cereri_anonimizate:    dezactivat (CRM_RETENTIE_LUNI nesetat)
+cache_expirat_sters:   0
+REZULTAT: REUȘIT — backupul (SQL + fișiere) a fost restaurat într-o a doua bază și un al doilea director; site-ul restaurat răspunde, media este servită, autentificarea funcționează

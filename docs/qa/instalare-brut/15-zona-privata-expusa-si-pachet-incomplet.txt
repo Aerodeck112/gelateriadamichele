@@ -1,0 +1,14 @@
+--- (a) Greșeală de încărcare: directorul privat a fost pus ÎN INTERIORUL rădăcinii publice (public_html/app-private).
+Zona privată este în afara directorului public EROARE — Directorul privat (/tmp/claude-0/s/383238380492/scratchpad/proba/home/gdmexpus/public_html/app-private) se află într-o zonă servită public: /tmp/claude-0/s/383238380492/scratchpad/proba/home/gdmexpus/public_html; calea conține un director public (public_html / www / htdocs). Mutați-l în afara public_html și corectați cale-aplicatie.php. Instalarea este oprită.
+Instalarea nu poate continua până la rezolvarea punctelor marcate „EROARE”. Corectați și reîncărcați pagina.
+Butonul „Continuă” lipsește din pagină: da. O cerere POST forțată către pasul următor:
+POST actiune=verificari → HTTP 303
+POST actiune=site → HTTP 303
+Pagina afișată după cererile forțate: Verificarea serverului
+Fișier .env creat: nu
+REZULTAT: REUȘIT — instalarea se oprește când zona privată este în interiorul rădăcinii publice
+
+--- (b) Extragere incompletă: două fișiere din pachet lipsesc, unul este modificat.
+Pachet extras complet (sume de control) EROARE — 3 din 7081 fișiere lipsesc sau diferă de pachet, de exemplu: app-private/routes/web.php, app-private/vendor/laravel/framework/src/Illuminate/Support/Str.php, public_html/admin.js. Extrageți din nou arhiva.
+Instalarea nu poate continua până la rezolvarea punctelor marcate „EROARE”. Corectați și reîncărcați pagina.
+REZULTAT: REUȘIT — instalarea se oprește când fișierele extrase nu corespund manifestului pachetului

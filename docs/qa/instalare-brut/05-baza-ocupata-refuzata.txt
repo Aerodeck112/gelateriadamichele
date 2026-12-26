@@ -1,0 +1,59 @@
+Baza gdm_inst_b conține deja o tabelă (date_existente, 2 rânduri). Starea înainte:
+date_existente	BASE TABLE
+gdm_inst_b.date_existente	1876575195
+1	nu trebuie atins
+2	nici acesta
+
+--- Token corect (POST), apoi pașii până la baza de date:
+POST token=<TOKEN corect> → HTTP 303
+Verificarea serverului — Instalare Gelateria da Michele Gelateria da Michele · instalare Verificări
+Adresa site-ului
+Baza de date
+E-mail (SMTP)
+Administrator
+Import de conținut
+Rezumat
+Instalare
+Verificarea serverului
+Versiunea PHP (minimum 8.3.0) în regulă — 8.3.6
+Extensii PHP obligatorii în regulă — ctype, dom, fileinfo, filter, gd, hash, json, mbstring, openssl, pcre, pdo, pdo_mysql, session, tokenizer, xml
+Zona privată este în afara directorului public în regulă — /tmp/claude-0/s/383238380492/scratchpad/proba/home/gdmtest/app-private
+Pachet extras complet (sume de control) în regulă — 7081 fișiere verificate, toate identice cu pachetul (versiunea 1.0.0)
+Directoare cu drept de scriere în regulă — storage, bootstrap/cache, instalare, media
+Protecția directorului media (.htaccess) în regulă — media/.htaccess prezent: scripturile încărcate nu se execută
+Fișierul .htaccess din rădăcina publică în regulă — prezent
+Spațiu liber pe disc în regulă — 59.637 MB liberi (recomandat cel puțin 300 MB)
+Limita de execuție PHP în regulă — 30 secunde — instalarea rulează în loturi scurte și poate fi reluată
+Memoria PHP în regulă — -1 (recomandat cel puțin 128M)
+Limita de încărcare fișiere în regulă — upload_max_filesize=2M, post_max_size=8M
+Conexiune HTTPS atenție — Inactivă (acceptată doar pe mediul local de test).
+Rescrierea adreselor (mod_rewrite / .htaccess) se verifică… — dacă mesajul nu se schimbă, verificarea nu a putut rula (JavaScript dezactivat).
+Continuă
+POST actiune=verificari → HTTP 303
+Adresa site-ului — Instalare Gelateria da Michele Gelateria da Michele · instalare Verificări
+Adresa site-ului
+Baza de date
+E-mail (SMTP)
+Administrator
+POST actiune=site → HTTP 303
+Baza de date — Instalare Gelateria da Michele Gelateria da Michele · instalare Verificări
+Adresa site-ului
+Baza de date
+
+--- Parolă greșită:
+POST actiune=baza → HTTP 303
+Conexiunea a eșuat: utilizator sau parolă greșite.
+Testează conexiunea și continuă Înapoi
+
+--- Bază ocupată:
+POST actiune=baza → HTTP 303
+Baza de date „gdm_inst_b” NU este goală: conține deja tabele (număr: 1; de exemplu „date_existente”). Instalarea a fost oprită și nu s-a modificat nimic. Creați o bază de date nouă, goală, sau restaurați aplicația din backup conform procedurii de restaurare.
+Creați în cPanel (MySQL® Databases) o bază de date goală și un utilizator cu ALL PRIVILEGES pe ea, apoi completați datele de mai jos. Instalatorul nu șterge și nu suprascrie nimic: dacă baza conține deja tabele, instalarea se oprește.
+
+Starea bazei gdm_inst_b după refuz:
+date_existente	BASE TABLE
+gdm_inst_b.date_existente	1876575195
+1	nu trebuie atins
+2	nici acesta
+Fișier .env în zona privată: nu există; fișier de stare: nu există
+REZULTAT: REUȘIT — baza cu tabele existente este refuzată cu mesaj clar; tabelele, datele și configurația au rămas neschimbate

@@ -1,0 +1,21 @@
+
+$ curl -s -o /dev/null -w GET /admin (neautentificat) → HTTP %{http_code} → %{redirect_url}\n http://127.0.0.1:8137/admin
+GET /admin (neautentificat) → HTTP 302 → http://127.0.0.1:8137/admin/autentificare
+--- Parolă greșită:
+POST /admin/autentificare (parolă greșită) → HTTP 302 → http://127.0.0.1:8137/admin/autentificare
+Adresa sau parola nu sunt corecte.
+--- Parola aleasă în instalator:
+POST /admin/autentificare (parola corectă) → HTTP 302 → http://127.0.0.1:8137/admin
+GET /admin (autentificat, fără 2FA) → HTTP 302 → http://127.0.0.1:8137/admin/2fa/activare
+GET /admin/n/users (altă pagină din panou) → HTTP 302 → http://127.0.0.1:8137/admin/2fa/activare
+--- Pagina de activare a verificării în doi pași (text; secretul TOTP ascuns în raport):
+Activare verificare în doi pași · Panou Gelateria da Michele
+Gelateria da Michele
+Activare verificare în doi pași
+Rolul dumneavoastră cere al doilea factor. Adăugați în aplicația de autentificare (Google Authenticator, Authy, 1Password) cheia de mai jos, apoi introduceți codul afișat.
+<SECRET-TOTP-ASCUNS>
+Legătură pentru aplicație: deschide în aplicația de autentificare
+Cod din 6 cifre
+Activează
+Ieșire
+REZULTAT: REUȘIT — administratorul creat se autentifică, iar orice pagină din panou îl trimite la activarea 2FA
