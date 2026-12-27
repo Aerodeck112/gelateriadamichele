@@ -100,6 +100,32 @@ class CasaDeMarcat(
         )
     }
 
+    /** Numerarul din sertar și totalurile de intrări/ieșiri ale zilei (suma 0: nu tipărește nimic). */
+    fun numerarInSertar(): RezultatNumerar = dialect.rezultatNumerar(cere(dialect.numerar(0)).campuri)
+
+    class MiscareNumerar(val rezultat: RezultatNumerar, val recuperat: Boolean)
+
+    /**
+     * Intrare (sumă pozitivă) sau ieșire (sumă negativă) de numerar. Dacă legătura se rupe după
+     * trimiterea comenzii, întreabă aparatul dacă totalul zilei s-a schimbat, ca operațiunea să
+     * nu fie făcută de două ori. Aruncă [ExceptieLegatura] dacă nu se poate lămuri.
+     */
+    fun miscareNumerar(sumaBani: Long, pauzaMs: Long = 1500): MiscareNumerar {
+        require(sumaBani != 0L) { "Suma trebuie să fie diferită de zero." }
+        val inainte = numerarInSertar()
+        return try {
+            MiscareNumerar(dialect.rezultatNumerar(cere(dialect.numerar(sumaBani)).campuri), false)
+        } catch (e: ExceptieLegatura) {
+            if (!e.cerereTrimisa) throw e
+            val dupa = try { Thread.sleep(pauzaMs); numerarInSertar() } catch (_: Exception) { throw e }
+            val facut = if (sumaBani > 0) dupa.intrariBani == inainte.intrariBani + sumaBani
+            else dupa.iesiriBani == inainte.iesiriBani - sumaBani
+            if (facut) MiscareNumerar(dupa, true)
+            else if (dupa == inainte) throw ExceptieLegatura("Legătura s-a întrerupt; casa de marcat arată că operațiunea NU a fost făcută.", cerereTrimisa = false, cauza = e)
+            else throw e
+        }
+    }
+
     /** Datele ultimului Raport Z scris în memoria fiscală, sau null dacă nu există niciunul. */
     fun ultimulRaportZ(): RezultatRaport? = try {
         dialect.rezultatUltimulZ(cere(dialect.ultimulRaportZ()).campuri)

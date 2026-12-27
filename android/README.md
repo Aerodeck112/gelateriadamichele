@@ -13,11 +13,17 @@ Este ecranul de vânzare al vânzătorului: acesta atinge produsele, aplicația 
 - **Mod chioșc.** Tableta provizionată prin cod QR rulează doar această aplicație (device owner, lock task,
   ecran „Acasă”, repornire la boot). Instalată de mână, pentru probe, merge la fel, cu banda „Mod chioșc inactiv”.
 - **Activare.** Schimbă codul de 8 cifre din panoul de administrare pe un token păstrat criptat (Android Keystore).
-- **Vânzare.** Categorii, plăcuțe de produse colorate, coș cu +/−, total, plată „Numerar” (cu rest) sau „Card”.
+- **Vânzare.** Categorii, plăcuțe de produse colorate, coș cu +/−, total, plată „Numerar” (cu rest) sau „Card”
+  dintr-o atingere, plus „Plată mixtă” (o parte card, restul numerar, pe același bon).
 - **Casa de marcat.** Protocolul Datecs este scris în aplicație (fără SDK-uri terțe): încadrare, retransmiteri,
-  bon fiscal, anulare, rapoarte X și Z, diagnostic, bon nefiscal de probă.
+  bon fiscal, anulare, rapoarte X și Z, intrare/ieșire de numerar, diagnostic, bon nefiscal de probă.
 - **Server.** Catalog păstrat local (se poate vinde fără internet), coadă locală de vânzări care se retrimite
   până la confirmare („N vânzări de trimis”), semnal de viață, revocare.
+- **Actualizare automată** (numai în modul chioșc): descarcă versiunea nouă de pe server, o verifică și o
+  instalează singură când casa este în repaus.
+
+> **Probele la locație** se fac după [`docs/protocol-testare-tablete.md`](../docs/protocol-testare-tablete.md):
+> listă numerotată, de la pașii fără risc la primul bon fiscal, cu regula de oprire.
 
 Contractul cu serverul este în [`docs/api-dispozitive.md`](../docs/api-dispozitive.md).
 
@@ -28,7 +34,8 @@ Contractul cu serverul este în [`docs/api-dispozitive.md`](../docs/api-dispozit
 | `datecs/Cadru.kt`, `Legatura.kt` | încadrarea cadrelor, NAK/SYN, timeout și retransmitere — independent de firmware |
 | `datecs/Dialect.kt`, `DialectX.kt` | tot ce ține de firmware: parametrii comenzilor, răspunsuri, octeți de stare, coduri de eroare |
 | `datecs/CasaDeMarcat.kt`, `EmitereBon.kt` | operațiunile și fluxul bonului fiscal, cu recuperare după legătură ruptă |
-| `server/` | forma JSON a mesajelor, clientul HTTP, coada de trimitere |
+| `server/` | forma JSON a mesajelor, clientul HTTP, coada de trimitere, regulile actualizării (`LogicaActualizare.kt`) |
+| `Actualizare.kt` | descărcarea, verificarea și instalarea versiunii noi |
 | `nucleu/` | bani (întregi, în bani), transliterare, coș |
 | `Chiosc.kt`, `AdminReceiver.kt` | modul chioșc și provizionarea |
 | `Imprimanta.kt`, `Sincronizare.kt`, `BazaDate.kt`, `Setari.kt`, `Seif.kt` | Bluetooth, fundal, SQLite, setări, criptare |
@@ -55,35 +62,39 @@ APK-ul de probă (`debug`) este semnat cu o cheie de test și acceptă `http://`
 
 ## APK semnat pentru producție
 
-Cheia de semnare se generează o singură dată și se păstrează de operator/agenție **în afara Git** (și cu o copie
-de siguranță): dacă se pierde, tabletele nu mai pot fi actualizate decât prin resetare.
-
-```bash
-keytool -genkeypair -v -keystore /cale/sigura/gelateria-casa.jks -alias casa \
-        -keyalg RSA -keysize 4096 -validity 10000
-```
-
-În `android/keystore.properties` (fișier local, ignorat de Git):
-
-```properties
-storeFile=/cale/sigura/gelateria-casa.jks
-storePassword=...
-keyAlias=casa
-keyPassword=...
-```
+Pe scurt (detaliile, în [`semnare.md`](semnare.md)):
 
 ```bash
 cd android
-./gradlew assembleRelease        # app/build/outputs/apk/release/app-release.apk
-sha256sum app/build/outputs/apk/release/app-release.apk
+GDM_KEYSTORE=/cale/sigura/gdm-casa.jks GDM_KEYSTORE_PAROLA=... GDM_CHEIE_ALIAS=gdm-casa GDM_CHEIE_PAROLA=... \
+    ./construieste-release.sh 2 1.0.1        # versiuneCod versiuneNume
 ```
 
-APK-ul rezultat se încarcă în panoul de administrare web. Serverul îl publică la `/aplicatie/gdm-casa.apk`, iar
-codul QR de provizionare conține adresa lui și suma SHA-256 a fișierului (calculată de server). La fiecare versiune
-nouă se măresc `versionCode` și `versionName` în `app/build.gradle.kts`.
+Calea și parolele keystore-ului vin numai din variabile de mediu sau din `android/keystore.properties` (fișier
+local, ignorat de Git). Scriptul refuză să ruleze fără keystore, rulează testele, construiește și verifică
+semnătura, apoi afișează versiunea, mărimea și suma SHA-256. APK-ul se încarcă în panoul de administrare, care îl
+publică la `/aplicatie/gdm-casa.apk`; codul QR de provizionare conține adresa și suma lui de control.
 
-Aplicația **nu se actualizează singură**: afișează în Setări versiunea aflată pe server, dar instalarea unei
-versiuni noi se face deocamdată de mână (`adb install -r`) sau prin reprovizionare.
+## Actualizarea automată
+
+Semnalul de viață (`/puls`, la 3 minute) aduce versiunea, suma SHA-256 și adresa pachetului aflat pe server.
+
+- **În modul chioșc** (aplicația este proprietarul dispozitivului), dacă versiunea de pe server diferă de cea
+  instalată, aplicația:
+  1. descarcă fișierul prin HTTPS, numai de pe serverul la care este activată tableta, în spațiul ei privat;
+  2. calculează SHA-256 și îl compară cu cel anunțat de server — **un fișier cu altă sumă nu se instalează
+     niciodată**;
+  3. citește pachetul și `versionCode` din fișier — se instalează doar aplicația noastră și doar dacă versiunea
+     este **mai mare** decât cea instalată (niciodată o versiune mai veche sau aceeași);
+  4. așteaptă ca tableta să fie în repaus: ecranul de vânzare, coșul gol, niciun bon în lucru, nicio operațiune
+     pe casa de marcat, nicio fereastră deschisă și ecranul neatins de 60 de secunde;
+  5. arată „Se actualizează aplicația…”, instalează fără întrebări (`PackageInstaller`), iar după repornire
+     aplicația revine singură pe ecranul de vânzare, blocată în modul chioșc.
+- Un pachet refuzat (sumă greșită, versiune mai veche, altă semnătură) nu se mai descarcă a doua oară; motivul
+  apare în *Setări → Aplicația și tableta*. Vânzarea nu este afectată.
+- **Fără modul chioșc** aplicația nu poate instala singură: arată doar „Versiune nouă disponibilă” (în banda de
+  sus și în Setări); instalarea se face de mână (`adb install -r`).
+- Baza de date locală (coada de vânzări netrimise) se păstrează la actualizare; tabelele nu se șterg niciodată.
 
 ## Activarea unei tablete prin cod QR
 
@@ -152,7 +163,8 @@ aprins la încărcător; permisiunea Bluetooth se acordă automat.
 
 ## Lista de verificare la prima pornire în locație
 
-În această ordine; **nu emiteți niciun bon fiscal înainte de pasul 5**.
+Protocolul complet, cu rubrică de rezultate și regula de oprire, este în
+[`docs/protocol-testare-tablete.md`](../docs/protocol-testare-tablete.md). Pe scurt, în această ordine; **nu emiteți niciun bon fiscal înainte de pasul 5**.
 
 1. *Test conexiune* — trebuie să apară numele aparatului, firmware-ul, seria și starea. Notați firmware-ul.
 2. Verificați ceasul afișat al aparatului.
@@ -163,6 +175,20 @@ aprins la încărcător; permisiunea Bluetooth se acordă automat.
    cota de TVA, modul de plată, totalul. Verificați apoi în panoul web că vânzarea a ajuns.
 6. Probați un bon cu numerar și rest, apoi unul cu cardul.
 7. La sfârșitul zilei: *Rapoarte → Raport Z*; verificați că a ieșit și că apare în panou.
+
+## Plata mixtă și numerarul din sertar
+
+- **Plată mixtă** (butonul de sub „Numerar” și „Card”): se scrie suma plătită cu cardul, se încasează pe
+  terminalul bancar, apoi se introduce numerarul primit pentru rest. Pe bon, casa de marcat primește întâi plata
+  cu cardul și apoi numerarul (două comenzi 53), așa că restul de dat clientului vine de la numerar. La server
+  pleacă ambele plăți, cu sumele lor.
+- **Intrare / ieșire de numerar** (*Rapoarte → Intrare / ieșire de numerar*, după codul de service): sumă de la
+  tastatura de pe ecran, confirmare, apoi comanda 70 a casei de marcat, care tipărește bonul de serviciu. Eroarea
+  aparatului este afișată pe înțeles, cu codul la „Detalii pentru tehnician”. Dacă legătura se rupe în timpul
+  operațiunii, aplicația întreabă aparatul dacă totalul intrărilor/ieșirilor s-a schimbat, ca operațiunea să nu
+  fie făcută de două ori.
+  **Aceste operațiuni nu se trimit la server** (serverul nu are un punct de primire pentru ele): se notează
+  doar local, pe tabletă, și se văd în aceeași fereastră (ultimele 12).
 
 ## Cum se comportă aplicația la probleme
 
@@ -208,5 +234,14 @@ Spus direct, ca să nu existe surprize:
   la repornire și deschiderea setărilor Bluetooth din modul chioșc nu au fost încercate.
 - **Emiterea fiscală se poate valida doar la fața locului**, ideal împreună cu tehnicianul de service autorizat,
   care cunoaște programarea aparatului (operatori, parole, cote de TVA, moduri de plată).
-- Stornările/retururile nu sunt implementate (nici serverul nu le acceptă). Plata mixtă (numerar + card pe același
-  bon) este suportată de driver, dar nu are ecran.
+- **Actualizarea automată nu a fost încercată pe o tabletă.** Logica de decizie este testată (JVM), dar
+  descărcarea, instalarea fără întrebări ca proprietar al dispozitivului și revenirea în modul chioșc după
+  actualizare se verifică la locație (pasul din protocol). Permisiunea `REQUEST_INSTALL_PACKAGES` este declarată
+  din prudență; nu știm dacă pe HyperOS mai este nevoie de altceva.
+- **Plata mixtă și intrarea/ieșirea de numerar** sunt testate doar cu simulatorul. Pe aparatul real trebuie
+  confirmate: ordinea și codurile modurilor de plată la comanda 53, forma răspunsului comenzii 70 și faptul că
+  suma 0 la comanda 70 doar citește totalurile, fără să tipărească.
+- **Analiza statică (`./gradlew lintDebug`)** a rulat până la capăt: 0 erori; avertismentele rămase sunt despre
+  texte scrise în cod în loc de resurse, orientarea fixă a ecranului (ignorată de Android 16 pe ecrane mari —
+  de urmărit la o viitoare actualizare a tabletelor) și versiuni mai noi ale uneltelor de construire.
+- Stornările/retururile nu sunt implementate (nici serverul nu le acceptă).

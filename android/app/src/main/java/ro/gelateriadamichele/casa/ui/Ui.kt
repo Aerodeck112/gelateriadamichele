@@ -181,6 +181,77 @@ object Ui {
         return dialog
     }
 
+    /**
+     * Cere o sumă în lei, cu tastatură mare pe ecran. [verifica] primește suma în bani (null dacă
+     * textul nu este o sumă) și întoarce textul de afișat sub sumă și dacă se poate continua.
+     */
+    fun cereSuma(
+        a: Activity,
+        titlu: String,
+        explicatie: String,
+        etichetaButon: String,
+        verifica: (Long?) -> Pair<String, Boolean>,
+        laSuma: (Long) -> Unit,
+    ) {
+        var tastat = ""
+        val continut = vertical(a).apply { setPadding(dp(a, 28), dp(a, 22), dp(a, 28), dp(a, 22)) }
+        continut.addView(text(a, titlu, 22f, BLEUMARIN, gros = true))
+        val corp = orizontal(a).apply { gravity = Gravity.TOP }
+        val stanga = vertical(a)
+        stanga.addView(text(a, explicatie, 16f, GRI).apply { setLineSpacing(0f, 1.2f) })
+        val suma = text(a, "", 34f, CERNEALA, gros = true).apply {
+            background = fond(ALB_CALD, 12, a, LINIE)
+            setPadding(dp(a, 16), dp(a, 10), dp(a, 16), dp(a, 10))
+            gravity = Gravity.END
+        }
+        stanga.addView(suma, lp().margini(a, sus = 14))
+        val stare = text(a, "", 18f, GRI, gros = true)
+        stanga.addView(stare, lp().margini(a, sus = 12))
+        corp.addView(stanga, lp(0, WRAP, 1f).margini(a, dreapta = 24))
+        val taste = android.widget.GridLayout(a).apply { columnCount = 3 }
+        corp.addView(taste, lp(WRAP, WRAP))
+        continut.addView(corp, lp().margini(a, sus = 16))
+        val dialog = AlertDialog.Builder(a).setView(continut).create()
+        val continua = buton(a, etichetaButon, BLEUMARIN, ALB, 20f) {}
+        fun actualizeaza() {
+            suma.text = if (tastat.isEmpty()) "0,00 lei" else tastat.replace('.', ',') + " lei"
+            suma.setTextColor(if (tastat.isEmpty()) GRI else CERNEALA)
+            val (mesaj, bun) = verifica(if (tastat.isEmpty()) null else ro.gelateriadamichele.casa.nucleu.Bani.parseazaSuma(tastat))
+            stare.text = mesaj
+            stare.setTextColor(if (bun) VERDE else if (tastat.isEmpty()) GRI else ROSU)
+            activeaza(continua, bun)
+        }
+        for (tasta in listOf("1", "2", "3", "4", "5", "6", "7", "8", "9", ",", "0", "⌫")) {
+            val b = buton(a, tasta, ALB, BLEUMARIN, 24f, contur = LINIE) {
+                when (tasta) {
+                    "⌫" -> tastat = tastat.dropLast(1)
+                    "," -> if (!tastat.contains('.') && tastat.isNotEmpty()) tastat += "."
+                    else -> if (tastat.length < 9 && (tastat.substringAfter('.', "").length < 2 || !tastat.contains('.'))) tastat += tasta
+                }
+                actualizeaza()
+            }
+            taste.addView(b, android.widget.GridLayout.LayoutParams().apply {
+                width = dp(a, 84); height = dp(a, 64)
+                setMargins(dp(a, 4), dp(a, 4), dp(a, 4), dp(a, 4))
+            })
+        }
+        val jos = orizontal(a).apply { gravity = Gravity.END }
+        jos.addView(buton(a, "Înapoi", ALB, BLEUMARIN, 18f, contur = BLEUMARIN) { dialog.dismiss() }, lp(WRAP, WRAP).margini(a, dreapta = 12))
+        continua.setOnClickListener {
+            val s = ro.gelateriadamichele.casa.nucleu.Bani.parseazaSuma(tastat) ?: return@setOnClickListener
+            if (!verifica(s).second) return@setOnClickListener
+            dialog.dismiss()
+            laSuma(s)
+        }
+        jos.addView(continua, lp(dp(a, 240), WRAP))
+        continut.addView(jos, lp().margini(a, sus = 18))
+        actualizeaza()
+        dialog.window?.setBackgroundDrawable(fond(ALB, 22, a))
+        if (a.isFinishing || a.isDestroyed) return
+        dialog.show()
+        dialog.window?.setLayout(minOf(dp(a, 760), a.resources.displayMetrics.widthPixels - dp(a, 40)), WRAP)
+    }
+
     /** Cere un cod numeric (codul de service). */
     fun cereCod(a: Activity, titlu: String, explicatie: String, laCod: (String) -> Unit) {
         val camp = camp(a, "Cod", tip = InputType.TYPE_CLASS_NUMBER or InputType.TYPE_NUMBER_VARIATION_PASSWORD).apply {

@@ -131,6 +131,13 @@ class SetariActivity : Activity() {
         despre.addView(Ui.text(c, buildString {
             append("Aplicație: ").append(BuildConfig.VERSION_NAME).append(" (").append(BuildConfig.VERSION_CODE).append(if (BuildConfig.DEBUG) ", versiune de test" else "").append(")\n")
             if (setari.aplicatiePeServer.isNotBlank()) append("Versiunea de pe server: ").append(setari.aplicatiePeServer).append('\n')
+            val stareActualizare = ro.gelateriadamichele.casa.Actualizare.stare
+            if (stareActualizare != ro.gelateriadamichele.casa.Actualizare.Stare.NIMIC) {
+                append("Actualizare: ").append(ro.gelateriadamichele.casa.Actualizare.mesaj).append('\n')
+            } else if (setari.aplicatiePeServer.isNotBlank() && setari.aplicatiePeServer.trim() != BuildConfig.VERSION_NAME) {
+                append(if (Chiosc.esteProprietar(c)) "Versiune nouă disponibilă: se descarcă și se instalează automat.\n"
+                else "Versiune nouă disponibilă. Fără modul chioșc, aplicația nu se poate actualiza singură: instalați manual noul APK.\n")
+            }
             append("Tabletă: ").append(Build.MANUFACTURER).append(' ').append(Build.MODEL).append(", Android ").append(Build.VERSION.RELEASE).append('\n')
             append("Nume în panou: ").append(setari.dispozitivNume.ifBlank { "—" }).append('\n')
             append("Mod chioșc: ").append(if (Chiosc.esteProprietar(c)) "activ (aplicația administrează tableta)" else "inactiv")

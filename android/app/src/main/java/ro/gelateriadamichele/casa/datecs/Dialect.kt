@@ -117,6 +117,9 @@ data class RezultatRaport(
 
 enum class TipRaport { X, Z }
 
+/** Răspunsul la intrarea/ieșirea de numerar: numerarul din sertar și totalurile zilei. */
+data class RezultatNumerar(val inSertarBani: Long, val intrariBani: Long, val iesiriBani: Long)
+
 /**
  * Tot ce depinde de firmware: parametrii comenzilor, forma răspunsurilor, octeții de stare
  * și codurile de eroare. Încadrarea cadrelor NU ține de dialect (vezi [Cadru]).
@@ -162,6 +165,7 @@ interface DialectDatecs {
     /** Modul de plată al aparatului ("0", "1"…) → suma încasată azi, în bani. */
     fun rezultatPlatiZilnice(campuri: List<String>): Map<String, Long>
     fun rezultatBonuriZilnice(campuri: List<String>): Int
+    fun rezultatNumerar(campuri: List<String>): RezultatNumerar
 
     fun decodeazaStare(octeti: ByteArray): StareImprimanta
 

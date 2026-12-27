@@ -27,8 +27,12 @@ class SimulatorDp25(private val parola: String = "0000") {
     @Volatile var synInainteDeRaspuns = 0
     @Volatile var pauzaSynMs = 30L
     @Volatile var cadreIgnorate = 0
+    /** Câte cadre mai sunt primite normal înainte ca [cadreIgnorate] să înceapă. */
+    @Volatile var cadreLasateInainteDeIgnorare = 0
     @Volatile var raspunsuriStricate = 0
     val raspunsuriPierdute = HashMap<Int, Int>()
+    /** comandă → câte răspunsuri trec înainte ca pierderile de mai sus să înceapă. */
+    val raspunsuriLasateInainte = HashMap<Int, Int>()
     /** comandă → coduri de eroare pentru execuțiile următoare (0 = fără eroare). */
     val eroriProgramate = HashMap<Int, ArrayDeque<Int>>()
     @Volatile var rupeLegaturaDupa: Int? = null
@@ -63,6 +67,10 @@ class SimulatorDp25(private val parola: String = "0000") {
     private val platiZi = LongArray(6)
     private var platiBon = LongArray(6)
     private var bonuriZi = 0
+    var numerarSertar = 0L
+    var intrariZi = 0L
+    var iesiriZi = 0L
+    val miscariNumerar = ArrayList<Long>()
 
     /** Deschide o legătură nouă cu aparatul (starea aparatului se păstrează între legături). */
     fun conecteaza(): Conexiune {
@@ -118,7 +126,8 @@ class SimulatorDp25(private val parola: String = "0000") {
     private fun trateaza(cerere: Cadru.Continut): ByteArray? {
         cadrePrimite.add(cerere.seq to cerere.comanda)
         if (rupeLegaturaInainteDe == cerere.comanda) { rupeLegaturaInainteDe = null; return RUPE }
-        if (cadreIgnorate > 0) { cadreIgnorate--; return null }
+        if (cadreLasateInainteDeIgnorare > 0) cadreLasateInainteDeIgnorare--
+        else if (cadreIgnorate > 0) { cadreIgnorate--; return null }
         if (nakUrmatoarele > 0) { nakUrmatoarele--; return byteArrayOf(Cadru.NAK.toByte()) }
         val cadruRaspuns = if (cerere.seq == ultimulSeq && ultimulRaspuns != null) {
             ultimulRaspuns!! // același SEQ: nu se execută din nou, se repetă răspunsul
@@ -131,7 +140,9 @@ class SimulatorDp25(private val parola: String = "0000") {
             }
         }
         if (rupeLegaturaDupa == cerere.comanda) { rupeLegaturaDupa = null; return RUPE }
-        val pierdute = raspunsuriPierdute[cerere.comanda] ?: 0
+        val lasate = raspunsuriLasateInainte[cerere.comanda] ?: 0
+        if (lasate > 0) raspunsuriLasateInainte[cerere.comanda] = lasate - 1
+        val pierdute = if (lasate > 0) 0 else raspunsuriPierdute[cerere.comanda] ?: 0
         return when {
             pierdute > 0 -> { raspunsuriPierdute[cerere.comanda] = pierdute - 1; null }
             raspunsuriStricate > 0 -> {
@@ -229,6 +240,22 @@ class SimulatorDp25(private val parola: String = "0000") {
                 !fiscalDeschis -> "-111016\t"
                 refuzaAnulareDupaPlata && platit > 0 -> "-111018\t"
                 else -> { fiscalDeschis = false; bonuriAnulate++; suma = 0; platit = 0; "0\t" }
+            }
+            70 -> {
+                val suma = Bani.parseazaDispozitiv(p.getOrElse(1) { "0.00" }.ifEmpty { "0.00" })
+                when {
+                    fiscalDeschis || nefiscalDeschis -> "-111015\t"
+                    p[0] != "0" && p[0] != "1" -> "-111002\t"
+                    suma > 0 && faraHartie -> "-100403\t"
+                    p[0] == "1" && suma > numerarSertar -> "-111999\t" // cod inventat de simulator (necunoscut aplicației)
+                    else -> {
+                        if (suma > 0) {
+                            if (p[0] == "0") { numerarSertar += suma; intrariZi += suma; miscariNumerar.add(suma) }
+                            else { numerarSertar -= suma; iesiriZi += suma; miscariNumerar.add(-suma) }
+                        }
+                        "0\t${Bani.formatPret(numerarSertar)}\t${Bani.formatPret(intrariZi)}\t${Bani.formatPret(iesiriZi)}\t"
+                    }
+                }
             }
             62 -> "0\t27-12-26 10:15:00\t"
             64 -> "0\t$numarZ\t" + ultimulZ.joinToString("") { Bani.formatPret(it) + "\t" } + "27-12-26\t"

@@ -289,6 +289,60 @@ class EmitereBonTest {
         }
     }
 
+    @Test fun `plata mixta card plus numerar cu rest - cardul intai, restul vine de la numerar`() {
+        val c = cerere().copy(plati = listOf(PlataBon("card", 2000), PlataBon("numerar", 1250, 5000)))
+        assertEquals(RezultatBon.Emis(101, 3750), EmitereBon(casa(), jurnal).emite(c))
+        assertEquals(2, sim.numarExecutii(53))
+        val zi = casa().totaluriZi()
+        assertEquals(1250L, zi.numerarBani); assertEquals(2000L, zi.cardBani)
+        assertEquals(1, jurnal.emise.size)
+    }
+
+    @Test fun `intrare si iesire de numerar - comanda 70`() {
+        val casa = casa()
+        assertEquals(0L, casa.numerarInSertar().inSertarBani)
+        val intrare = casa.miscareNumerar(20000)
+        assertFalse(intrare.recuperat)
+        assertEquals(20000L, intrare.rezultat.inSertarBani); assertEquals(20000L, intrare.rezultat.intrariBani)
+        val iesire = casa.miscareNumerar(-5050)
+        assertEquals(14950L, iesire.rezultat.inSertarBani); assertEquals(5050L, iesire.rezultat.iesiriBani)
+        assertEquals(listOf(20000L, -5050L), sim.miscariNumerar)
+    }
+
+    @Test fun `iesire de numerar refuzata de aparat - eroare cu cod, nimic schimbat`() {
+        val casa = casa()
+        try {
+            casa.miscareNumerar(-100); fail("trebuia să fie refuzată")
+        } catch (e: ExceptieDispozitiv) {
+            assertEquals(70, e.comanda); assertEquals(-111999, e.cod)
+            assertTrue(e.message!!.isNotBlank())
+        }
+        assertTrue(sim.miscariNumerar.isEmpty())
+    }
+
+    @Test fun `raspuns pierdut la intrarea de numerar - aparatul confirma ca s-a facut, fara a doua operatiune`() {
+        val casa = casa()
+        sim.raspunsuriLasateInainte[70] = 1 // citirea de dinainte trece
+        sim.raspunsuriPierdute[70] = 3      // toate încercările operațiunii rămân fără răspuns
+        val r = casa.miscareNumerar(10000, pauzaMs = 10)
+        assertTrue(r.recuperat)
+        assertEquals(10000L, r.rezultat.intrariBani)
+        assertEquals(listOf(10000L), sim.miscariNumerar)
+    }
+
+    @Test fun `operatiunea de numerar nu a ajuns la aparat - limpede nefacuta, se poate repeta`() {
+        val casa = casa()
+        sim.cadreLasateInainteDeIgnorare = 1 // citirea de dinainte ajunge
+        sim.cadreIgnorate = 3                // cele 3 încercări ale operațiunii se pierd pe drum
+        try {
+            casa.miscareNumerar(10000, pauzaMs = 10); fail("trebuia să eșueze")
+        } catch (e: ExceptieLegatura) {
+            assertFalse(e.cerereTrimisa)
+        }
+        assertTrue(sim.miscariNumerar.isEmpty())
+        assertEquals(10000L, casa.miscareNumerar(10000).rezultat.inSertarBani)
+    }
+
     @Test fun `raport X si raport Z, cu incasarile zilei`() {
         val casa = casa()
         assertTrue(EmitereBon(casa, jurnal).emite(cerere(primit = 5000)) is RezultatBon.Emis)

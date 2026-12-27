@@ -60,6 +60,20 @@ class Setari(private val context: Context) {
         get() = text("aplicatie_server")
         set(v) = scrie("aplicatie_server", v)
 
+    // --- actualizarea automată ---
+    var shaInstalat: String
+        get() = text("sha_instalat")
+        set(v) = scrie("sha_instalat", v)
+    var shaInstalatCheie: String
+        get() = text("sha_instalat_cheie")
+        set(v) = scrie("sha_instalat_cheie", v)
+    var shaActualizarePregatita: String
+        get() = text("sha_actualizare_pregatita")
+        set(v) = scrie("sha_actualizare_pregatita", v)
+    var shaActualizareRespinsa: String
+        get() = text("sha_actualizare_respinsa")
+        set(v) = scrie("sha_actualizare_respinsa", v)
+
     // --- casa de marcat ---
     var imprimantaMac: String
         get() = text("imprimanta_mac")

@@ -94,6 +94,13 @@ class DialectX : DialectDatecs {
     override fun numerar(sumaBani: Long) =
         Comanda(70, (if (sumaBani >= 0) "0" else "1") + t + Bani.formatPret(Math.abs(sumaBani)) + t)
 
+    // 70 → {CashSum}<SEP>{CashIn}<SEP>{CashOut}<SEP>
+    override fun rezultatNumerar(campuri: List<String>) = RezultatNumerar(
+        inSertarBani = Bani.parseazaDispozitiv(camp(campuri, 0, "numerarul din sertar")),
+        intrariBani = Bani.parseazaDispozitiv(camp(campuri, 1, "totalul intrărilor")),
+        iesiriBani = Bani.parseazaDispozitiv(camp(campuri, 2, "totalul ieșirilor")),
+    )
+
     override fun numarBon(campuri: List<String>): Long? = campuri.getOrNull(0)?.trim()?.toLongOrNull()
 
     // 51 → {SlipNumber}<SEP>{Subtotal}<SEP>{TaxA}…

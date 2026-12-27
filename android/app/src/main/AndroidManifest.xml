@@ -5,6 +5,8 @@
     <uses-permission android:name="android.permission.INTERNET" />
     <uses-permission android:name="android.permission.ACCESS_NETWORK_STATE" />
     <uses-permission android:name="android.permission.RECEIVE_BOOT_COMPLETED" />
+    <!-- Actualizarea automată (doar ca proprietar al dispozitivului, prin PackageInstaller). -->
+    <uses-permission android:name="android.permission.REQUEST_INSTALL_PACKAGES" />
 
     <!-- Bluetooth clasic (SPP) către casa de marcat. Aplicația nu caută dispozitive: folosește
          doar aparatul deja asociat din setările Android, deci nu cere localizare. -->
@@ -103,6 +105,10 @@
                 <action android:name="android.app.action.PROFILE_PROVISIONING_COMPLETE" />
             </intent-filter>
         </receiver>
+
+        <receiver
+            android:name=".ActualizareReceiver"
+            android:exported="false" />
 
         <receiver
             android:name=".BootReceiver"

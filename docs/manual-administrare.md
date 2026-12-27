@@ -100,6 +100,8 @@ Fiecare casă de marcat poate avea o tabletă Android (Xiaomi Pad) care rulează
 
 Totul se face din **Nomenclatoare → Dispozitive**. Drepturi: „Tablete (dispozitive) → Vede” pentru listă, „→ Administrează” pentru coduri și revocare (pe locațiile rolului). Pachetul aplicației îl poate încărca doar administratorul.
 
+Prima punere în funcțiune la locație se face după [protocolul de testare a tabletelor](protocol-testare-tablete.md) (listă de pași cu rubrică de rezultate și regula de oprire).
+
 ### 7.1 Pregătire (o singură dată)
 
 1. **Nomenclatoare → Case de marcat**: casa există, cu locația și gestiunea din care se descarcă stocul.

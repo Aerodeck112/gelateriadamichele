@@ -21,7 +21,7 @@ import java.util.Locale
  * Vânzările trimise se păstrează 60 de zile (pentru verificări), apoi se șterg.
  */
 class BazaDate(context: Context) :
-    SQLiteOpenHelper(context, "casa.db", null, 1), StocareCoada, JurnalBon {
+    SQLiteOpenHelper(context, "casa.db", null, 2), StocareCoada, JurnalBon {
 
     override fun onCreate(db: SQLiteDatabase) {
         db.execSQL(
@@ -39,10 +39,24 @@ class BazaDate(context: Context) :
         )
         db.execSQL("CREATE INDEX coada_netrimise ON coada (trimis_la, urmatoarea)")
         db.execSQL("CREATE TABLE bon_in_curs (id INTEGER PRIMARY KEY CHECK (id = 1), json TEXT NOT NULL)")
+        creeazaJurnalNumerar(db)
+    }
+
+    private fun creeazaJurnalNumerar(db: SQLiteDatabase) {
+        db.execSQL(
+            """CREATE TABLE IF NOT EXISTS jurnal_numerar (
+                id INTEGER PRIMARY KEY AUTOINCREMENT,
+                la INTEGER NOT NULL,
+                suma_bani INTEGER NOT NULL,
+                in_sertar_bani INTEGER,
+                nota TEXT
+            )""",
+        )
     }
 
     override fun onUpgrade(db: SQLiteDatabase, vechi: Int, nou: Int) {
-        // Versiunea 1: nimic de migrat. La versiuni viitoare NU se șterg tabelele (conțin vânzări).
+        // NU se șterg niciodată tabelele (conțin vânzări netrimise); doar se adaugă.
+        if (vechi < 2) creeazaJurnalNumerar(db)
     }
 
     // --- coada de trimitere ---
@@ -103,6 +117,25 @@ class BazaDate(context: Context) :
 
     fun adaugaRaportZ(numar: Int, payload: JSONObject): Boolean =
         adauga(ElementCoada("raport-z-$numar", ElementCoada.TIP_RAPORT_Z, payload.toString(), System.currentTimeMillis()))
+
+    // --- jurnalul local al intrărilor/ieșirilor de numerar (nu se trimite la server) ---
+
+    class MiscareNumerar(val la: Long, val sumaBani: Long, val inSertarBani: Long?, val nota: String?)
+
+    fun adaugaMiscareNumerar(sumaBani: Long, inSertarBani: Long?, nota: String?) {
+        writableDatabase.insert("jurnal_numerar", null, ContentValues().apply {
+            put("la", System.currentTimeMillis()); put("suma_bani", sumaBani)
+            if (inSertarBani != null) put("in_sertar_bani", inSertarBani)
+            if (nota != null) put("nota", nota)
+        })
+    }
+
+    fun miscariNumerar(limita: Int = 20): List<MiscareNumerar> =
+        readableDatabase.rawQuery("SELECT la, suma_bani, in_sertar_bani, nota FROM jurnal_numerar ORDER BY id DESC LIMIT $limita", null).use { c ->
+            buildList {
+                while (c.moveToNext()) add(MiscareNumerar(c.getLong(0), c.getLong(1), if (c.isNull(2)) null else c.getLong(2), if (c.isNull(3)) null else c.getString(3)))
+            }
+        }
 
     // --- bonul în lucru ---
 

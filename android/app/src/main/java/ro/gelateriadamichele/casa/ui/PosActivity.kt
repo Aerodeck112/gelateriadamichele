@@ -21,6 +21,7 @@ import android.widget.LinearLayout
 import android.widget.ScrollView
 import android.widget.TextView
 import android.widget.Toast
+import ro.gelateriadamichele.casa.Actualizare
 import ro.gelateriadamichele.casa.App
 import ro.gelateriadamichele.casa.Chiosc
 import ro.gelateriadamichele.casa.ExceptieConectare
@@ -41,6 +42,7 @@ import ro.gelateriadamichele.casa.nucleu.LinieBon
 import ro.gelateriadamichele.casa.nucleu.PlataBon
 import ro.gelateriadamichele.casa.nucleu.Produs
 import ro.gelateriadamichele.casa.server.Contract
+import ro.gelateriadamichele.casa.server.LogicaActualizare
 import ro.gelateriadamichele.casa.ui.Ui.margini
 import java.text.SimpleDateFormat
 import java.util.Date
@@ -67,15 +69,65 @@ class PosActivity : Activity() {
     private lateinit var numarArticole: TextView
     private lateinit var butonNumerar: TextView
     private lateinit var butonCard: TextView
+    private lateinit var butonMixt: TextView
     private lateinit var butonGoleste: TextView
 
     private val principal = Handler(Looper.getMainLooper())
-    private val laSchimbare: () -> Unit = { actualizeazaAntet(); incarcaCatalogDacaSAschimbat() }
+    private val laSchimbare: () -> Unit = { actualizeazaAntet(); incarcaCatalogDacaSAschimbat(); urmaresteActualizarea() }
     private val verificaPeriodic = object : Runnable {
         override fun run() {
             if (!ocupat && App.setari(this@PosActivity).imprimantaMac.isNotEmpty()) Imprimanta.verifica()
+            urmaresteActualizarea()
             principal.postDelayed(this, 45_000)
         }
+    }
+
+    // --- actualizarea automată ---
+    private var inFata = false
+    private var ultimaAtingere = System.currentTimeMillis()
+    private var ferestreDeschise = 0
+    private var dialogActualizare: AlertDialog? = null
+
+    override fun onUserInteraction() {
+        super.onUserInteraction()
+        ultimaAtingere = System.currentTimeMillis()
+    }
+
+    /**
+     * Instalează versiunea nouă (deja descărcată și verificată) doar când casa este în repaus:
+     * coș gol, niciun bon în lucru, nicio operațiune, nicio fereastră deschisă și ecran neatins
+     * de un minut. Instalarea repornește aplicația.
+     */
+    private fun urmaresteActualizarea() {
+        when (Actualizare.stare) {
+            Actualizare.Stare.PREGATITA -> {
+                val repaus = (System.currentTimeMillis() - ultimaAtingere) / 1000
+                val poate = dialogActualizare == null && LogicaActualizare.poateInstalaAcum(
+                    peEcranulDeVanzare = inFata && ferestreDeschise == 0 && dialogRecuperare?.isShowing != true,
+                    cosGol = cos.esteGol,
+                    bonInLucru = App.bazaDate(this).citeste() != null,
+                    operatiuneInCurs = ocupat,
+                    secundeDeLaUltimaAtingere = repaus,
+                )
+                if (poate) {
+                    ocupat = true
+                    dialogActualizare = Ui.asteptare(this, "Se actualizează aplicația…")
+                    // Instalarea se pregătește pe firul casei de marcat, ca să nu se suprapună cu nimic.
+                    Imprimanta.ruleaza({ _ -> Actualizare.instaleazaDacaEstePregatita(applicationContext) }) { r ->
+                        if (r.getOrNull() != true) inchideActualizarea()
+                    }
+                }
+            }
+            Actualizare.Stare.SE_INSTALEAZA -> {}
+            else -> if (dialogActualizare != null) inchideActualizarea()
+        }
+    }
+
+    private fun inchideActualizarea() {
+        dialogActualizare?.let { if (it.isShowing && !isDestroyed) it.dismiss() }
+        if (dialogActualizare != null) ocupat = false
+        dialogActualizare = null
+        actualizeazaAntet()
     }
 
     override fun onCreate(savedInstanceState: Bundle?) {
@@ -98,6 +150,8 @@ class PosActivity : Activity() {
         }
         Chiosc.aplicaPolitici(this)
         Chiosc.blocheaza(this)
+        inFata = true
+        ultimaAtingere = System.currentTimeMillis()
         Imprimanta.asculta(laSchimbare)
         Sincronizare.asculta(laSchimbare)
         incarcaCatalog()
@@ -110,6 +164,7 @@ class PosActivity : Activity() {
 
     override fun onPause() {
         super.onPause()
+        inFata = false
         Imprimanta.nuMaiAsculta(laSchimbare)
         Sincronizare.nuMaiAsculta(laSchimbare)
         principal.removeCallbacks(verificaPeriodic)
@@ -209,6 +264,9 @@ class PosActivity : Activity() {
         plati.addView(butonNumerar, Ui.lp(0, Ui.WRAP, 1f).margini(c, dreapta = 6))
         plati.addView(butonCard, Ui.lp(0, Ui.WRAP, 1f).margini(c, stanga = 6))
         subsol.addView(plati, Ui.lp().margini(c, sus = 12))
+        butonMixt = Ui.buton(c, "Plată mixtă: o parte card, restul numerar", Ui.ALB, Ui.BLEUMARIN, 15f, contur = Ui.LINIE) { platesteMixt() }
+            .apply { minHeight = Ui.dp(c, 48) }
+        subsol.addView(butonMixt, Ui.lp().margini(c, sus = 10))
         bon.addView(View(c).apply { setBackgroundColor(Ui.LINIE) }, Ui.lp(Ui.MATCH, Ui.dp(c, 1)))
         bon.addView(subsol)
         bon.clipToOutline = true
@@ -260,6 +318,12 @@ class PosActivity : Activity() {
 
         val mesaje = ArrayList<String>()
         if (!Chiosc.esteProprietar(this)) mesaje.add("Mod chioșc inactiv")
+        when (Actualizare.stare) {
+            Actualizare.Stare.SE_INSTALEAZA -> mesaje.add("Se actualizează aplicația…")
+            Actualizare.Stare.PREGATITA -> mesaje.add("Actualizare pregătită: se instalează când casa este în repaus")
+            Actualizare.Stare.DISPONIBILA -> mesaje.add("Versiune nouă disponibilă (${Actualizare.versiuneNoua})")
+            else -> {}
+        }
         if (setari.reactivareNecesara) mesaje.add("Serverul nu mai recunoaște tableta — este nevoie de un cod nou de activare (Setări)")
         banda.text = mesaje.joinToString("   ·   ")
         banda.visibility = if (mesaje.isEmpty()) View.GONE else View.VISIBLE
@@ -372,6 +436,7 @@ class PosActivity : Activity() {
         val plati = catalog?.plati?.map { it.cod } ?: listOf("numerar", "card")
         Ui.activeaza(butonNumerar, !cos.esteGol && "numerar" in plati)
         Ui.activeaza(butonCard, !cos.esteGol && "card" in plati)
+        Ui.activeaza(butonMixt, !cos.esteGol && "card" in plati && "numerar" in plati && cos.totalBani >= 2)
         butonGoleste.visibility = if (cos.esteGol) View.INVISIBLE else View.VISIBLE
     }
 
@@ -419,20 +484,53 @@ class PosActivity : Activity() {
                 this, "Plată cu cardul — " + Bani.afiseaza(totalBani),
                 "Încasați întâi suma pe terminalul bancar. După ce plata a fost aprobată, emiteți bonul fiscal.",
                 butonPrincipal = "Emite bonul", butonSecundar = "Înapoi",
-            ) { emite(PlataBon("card", totalBani)) }
+            ) { emite(listOf(PlataBon("card", totalBani))) }
         } else {
             dialogNumerar(totalBani)
         }
     }
 
+    /** Plată mixtă: întâi suma de pe card (încasată pe terminalul bancar), restul în numerar. */
+    private fun platesteMixt() {
+        if (ocupat || cos.esteGol) return
+        if (App.bazaDate(this).citeste() != null) { lamuresteBonul(automat = false); return }
+        val totalBani = cos.totalBani
+        Ui.cereSuma(
+            this, "Plată mixtă — total " + Bani.afiseaza(totalBani),
+            "Scrieți suma care se plătește CU CARDUL. Restul se plătește în numerar.",
+            "Continuă",
+            verifica = { s ->
+                when {
+                    s == null -> "Scrieți suma de pe card" to false
+                    s <= 0 -> "Suma de pe card trebuie să fie mai mare decât zero" to false
+                    s >= totalBani -> "Suma de pe card trebuie să fie mai mică decât totalul" to false
+                    else -> ("Rămâne în numerar: " + Bani.afiseaza(totalBani - s)) to true
+                }
+            },
+        ) { cardBani ->
+            if (cos.totalBani != totalBani) return@cereSuma
+            Ui.mesaj(
+                this, "Card — " + Bani.afiseaza(cardBani),
+                "Încasați întâi " + Bani.afiseaza(cardBani) + " pe terminalul bancar. După ce plata a fost aprobată, continuați cu numerarul (" +
+                    Bani.afiseaza(totalBani - cardBani) + ").\n\nDacă plata cu cardul NU a fost aprobată, apăsați „Înapoi”: nu s-a emis nimic.",
+                butonPrincipal = "Cardul a fost aprobat", butonSecundar = "Înapoi",
+            ) { dialogNumerar(totalBani, cardBani) }
+        }
+    }
+
     /** Numerar: opțional suma primită de la client, cu afișarea restului. */
-    private fun dialogNumerar(totalBani: Long) {
+    private fun dialogNumerar(totalBon: Long, cardBani: Long = 0) {
         val c = this
+        // La plata mixtă, „totalul” acestui dialog este partea rămasă de plătit în numerar.
+        val totalBani = totalBon - cardBani
         var tastat = ""
         val continut = Ui.vertical(c).apply { setPadding(Ui.dp(c, 28), Ui.dp(c, 22), Ui.dp(c, 28), Ui.dp(c, 22)) }
         val sus = Ui.orizontal(c)
-        sus.addView(Ui.text(c, "Plată în numerar", 22f, Ui.BLEUMARIN, gros = true), Ui.lp(0, Ui.WRAP, 1f))
-        sus.addView(Ui.text(c, "Total  " + Bani.afiseaza(totalBani), 22f, Ui.BLEUMARIN, gros = true))
+        sus.addView(Ui.text(c, if (cardBani > 0) "Plată mixtă — numerar" else "Plată în numerar", 22f, Ui.BLEUMARIN, gros = true), Ui.lp(0, Ui.WRAP, 1f))
+        sus.addView(Ui.text(c, (if (cardBani > 0) "Numerar  " else "Total  ") + Bani.afiseaza(totalBani), 22f, Ui.BLEUMARIN, gros = true))
+        if (cardBani > 0) {
+            continut.addView(Ui.text(c, "Total bon " + Bani.afiseaza(totalBon) + "  ·  card " + Bani.afiseaza(cardBani), 15f, Ui.GRI), Ui.lp().margini(c, sus = 4))
+        }
         continut.addView(sus)
 
         val corp = Ui.orizontal(c).apply { gravity = Gravity.TOP }
@@ -494,7 +592,9 @@ class PosActivity : Activity() {
             val s = sumaPrimita() ?: return@setOnClickListener
             if (s < totalBani) return@setOnClickListener
             dialog.dismiss()
-            emite(PlataBon("numerar", totalBani, s))
+            if (cos.totalBani != totalBon) return@setOnClickListener
+            // Cardul se trimite primul: restul de dat clientului vine de la plata în numerar.
+            emite(listOfNotNull(if (cardBani > 0) PlataBon("card", cardBani) else null, PlataBon("numerar", totalBani, s)))
         }
         jos.addView(emite, Ui.lp(Ui.dp(c, 240), Ui.WRAP))
         continut.addView(jos, Ui.lp().margini(c, sus = 18))
@@ -506,9 +606,9 @@ class PosActivity : Activity() {
 
     // ------------------------------------------------------------------ emiterea bonului
 
-    private fun emite(plata: PlataBon) {
+    private fun emite(plati: List<PlataBon>) {
         if (ocupat) return
-        val cerere = CerereBon(UUID.randomUUID().toString(), cos.continut, listOf(plata))
+        val cerere = CerereBon(UUID.randomUUID().toString(), cos.continut, plati)
         val asteptare = Ui.asteptare(this, "Se emite bonul fiscal…")
         ocupat = true
         val baza = App.bazaDate(this)
@@ -518,7 +618,7 @@ class PosActivity : Activity() {
             actualizeazaAntet()
             r.onSuccess { rezultat ->
                 when (rezultat) {
-                    is RezultatBon.Emis -> bonEmis(rezultat.numarBon, cerere.totalBani, rezultat.restClientBani)
+                    is RezultatBon.Emis -> bonEmis(rezultat.numarBon, cerere.totalBani, rezultat.restClientBani, cerere.plati)
                     is RezultatBon.Esuat -> {
                         if (rezultat.bonDeschisDinainte) {
                             Ui.mesaj(this, "Bonul nu a fost emis", rezultat.mesaj, rezultat.detaliu, Ui.ROSU,
@@ -539,7 +639,7 @@ class PosActivity : Activity() {
         }
     }
 
-    private fun bonEmis(numar: Long, totalBani: Long, restBani: Long) {
+    private fun bonEmis(numar: Long, totalBani: Long, restBani: Long, plati: List<PlataBon> = emptyList()) {
         cos.goleste()
         deseneazaCos()
         actualizeazaAntet()
@@ -552,6 +652,12 @@ class PosActivity : Activity() {
         )
         continut.addView(Ui.text(c, "Bon fiscal emis", 26f, Ui.BLEUMARIN, gros = true), Ui.lp(Ui.WRAP, Ui.WRAP).margini(c, sus = 16))
         continut.addView(Ui.text(c, "Nr. $numar  ·  " + Bani.afiseaza(totalBani), 20f, Ui.CERNEALA), Ui.lp(Ui.WRAP, Ui.WRAP).margini(c, sus = 6))
+        if (plati.size > 1) {
+            continut.addView(
+                Ui.text(c, plati.joinToString("  ·  ") { (if (it.cod == "card") "Card " else "Numerar ") + Bani.afiseaza(it.sumaBani) }, 17f, Ui.GRI),
+                Ui.lp(Ui.WRAP, Ui.WRAP).margini(c, sus = 4),
+            )
+        }
         if (restBani > 0) {
             continut.addView(
                 Ui.text(c, "Rest de dat clientului: " + Bani.afiseaza(restBani), 26f, Ui.BLEUMARIN, gros = true).apply {
@@ -564,6 +670,9 @@ class PosActivity : Activity() {
         continut.addView(Ui.buton(c, "Bon nou", Ui.BLEUMARIN, Ui.ALB, 20f) { dialog.dismiss() }, Ui.lp(Ui.dp(c, 260), Ui.WRAP).margini(c, sus = 24))
         dialog.window?.setBackgroundDrawable(Ui.fond(Ui.ALB, 22, c))
         if (isFinishing || isDestroyed) return
+        // Cât timp fereastra este pe ecran (poate arăta restul de dat), aplicația nu se actualizează.
+        ferestreDeschise++
+        dialog.setOnDismissListener { ferestreDeschise--; ultimaAtingere = System.currentTimeMillis() }
         dialog.show()
         dialog.window?.setLayout(Ui.dp(c, 520), Ui.WRAP)
         // Fără rest de dat, mesajul dispare singur.
@@ -602,7 +711,7 @@ class PosActivity : Activity() {
                     is RezultatRecuperare.NimicDeFacut -> {}
                     is RezultatRecuperare.Emis -> {
                         // Coșul de pe ecran este cel al bonului confirmat (nu s-a putut vinde altceva între timp).
-                        bonEmis(rezultat.numarBon, rezultat.bon.cerere.totalBani, rezultat.bon.restClientBani)
+                        bonEmis(rezultat.numarBon, rezultat.bon.cerere.totalBani, rezultat.bon.restClientBani, rezultat.bon.cerere.plati)
                     }
                     is RezultatRecuperare.Neemis -> Ui.mesaj(this, "Bonul nu a fost emis", rezultat.mesaj + "\n\nDacă produsele sunt încă în coș, puteți emite bonul din nou.")
                     is RezultatRecuperare.Blocat -> dialogRecuperare = Ui.mesaj(this, "Bon rămas deschis", rezultat.mesaj + "\n\nÎnchideți-l sau anulați-l de la tastatura casei de marcat, apoi apăsați „Verifică din nou”.",
@@ -686,9 +795,112 @@ class PosActivity : Activity() {
             },
             Ui.lp().margini(c, sus = 8),
         )
+        continut.addView(Ui.text(c, "Numerar pus în sertar sau scos din sertar (de exemplu fondul de dimineață). Cere codul de service.", 16f, Ui.GRI), Ui.lp().margini(c, sus = 20))
+        continut.addView(
+            Ui.buton(c, "Intrare / ieșire de numerar", Ui.ALB, Ui.BLEUMARIN, 20f, contur = Ui.BLEUMARIN) {
+                dialog.dismiss()
+                val setari = App.setari(c)
+                if (!setari.areCodService) { cereCodServiceNou(); return@buton }
+                Ui.cereCod(c, "Cod de service", "Intrările și ieșirile de numerar sunt doar pentru administrator.") { cod ->
+                    if (setari.verificaCodService(cod)) numerarInSertar() else Toast.makeText(c, "Cod greșit", Toast.LENGTH_LONG).show()
+                }
+            },
+            Ui.lp().margini(c, sus = 8),
+        )
         dialog.window?.setBackgroundDrawable(Ui.fond(Ui.ALB, 22, c))
         dialog.show()
         dialog.window?.setLayout(Ui.dp(c, 560), Ui.WRAP)
+    }
+
+    // ------------------------------------------------------------------ numerar în sertar
+
+    /** Intrare/ieșire de numerar (comanda 70). Se notează doar local; serverul nu are un punct pentru ele. */
+    private fun numerarInSertar() {
+        val c = this
+        val baza = App.bazaDate(c)
+        val continut = Ui.vertical(c).apply { setPadding(Ui.dp(c, 28), Ui.dp(c, 24), Ui.dp(c, 28), Ui.dp(c, 22)) }
+        continut.addView(Ui.text(c, "Numerar în sertar", 24f, Ui.BLEUMARIN, gros = true))
+        continut.addView(
+            Ui.text(c, "Casa de marcat tipărește un bon de serviciu pentru fiecare operațiune. Operațiunile se notează doar pe această tabletă; nu se trimit la server.", 16f, Ui.GRI),
+            Ui.lp().margini(c, sus = 10),
+        )
+        val dialog = AlertDialog.Builder(c).setView(ScrollView(c).apply { addView(continut) }).create()
+        val rand = Ui.orizontal(c)
+        rand.addView(Ui.buton(c, "Intrare de numerar", Ui.BLEUMARIN, Ui.ALB, 19f) { dialog.dismiss(); cereSumaNumerar(intrare = true) }, Ui.lp(0, Ui.WRAP, 1f).margini(c, dreapta = 6))
+        rand.addView(Ui.buton(c, "Ieșire de numerar", Ui.ALB, Ui.BLEUMARIN, 19f, contur = Ui.BLEUMARIN) { dialog.dismiss(); cereSumaNumerar(intrare = false) }, Ui.lp(0, Ui.WRAP, 1f).margini(c, stanga = 6))
+        continut.addView(rand, Ui.lp().margini(c, sus = 16))
+        val miscari = try { baza.miscariNumerar(12) } catch (_: Exception) { emptyList() }
+        if (miscari.isNotEmpty()) {
+            val format = SimpleDateFormat("dd.MM.yyyy HH:mm", Locale.US)
+            continut.addView(Ui.text(c, "ULTIMELE OPERAȚIUNI DE PE ACEASTĂ TABLETĂ", 12f, Ui.GRI, gros = true).apply { letterSpacing = 0.1f }, Ui.lp().margini(c, sus = 20))
+            continut.addView(
+                Ui.text(c, miscari.joinToString("\n") { m ->
+                    format.format(Date(m.la)) + "   " + (if (m.sumaBani >= 0) "intrare  " else "ieșire   ") + Bani.afiseaza(Math.abs(m.sumaBani)) +
+                        (m.inSertarBani?.let { "   (în sertar după: " + Bani.afiseaza(it) + ")" } ?: "") + (m.nota?.let { "   $it" } ?: "")
+                }, 14f).apply { typeface = Typeface.MONOSPACE; setLineSpacing(0f, 1.25f) },
+                Ui.lp().margini(c, sus = 6),
+            )
+        }
+        dialog.window?.setBackgroundDrawable(Ui.fond(Ui.ALB, 22, c))
+        dialog.show()
+        dialog.window?.setLayout(minOf(Ui.dp(c, 700), resources.displayMetrics.widthPixels - Ui.dp(c, 40)), Ui.WRAP)
+    }
+
+    private fun cereSumaNumerar(intrare: Boolean) {
+        val ce = if (intrare) "Intrare de numerar" else "Ieșire de numerar"
+        Ui.cereSuma(
+            this, ce,
+            if (intrare) "Scrieți suma care se PUNE în sertar." else "Scrieți suma care se SCOATE din sertar.",
+            "Continuă",
+            verifica = { s -> if (s == null || s <= 0) "Scrieți suma" to false else "" to true },
+        ) { suma ->
+            Ui.mesaj(
+                this, "$ce — " + Bani.afiseaza(suma) + "?",
+                "Casa de marcat va înregistra operațiunea și va tipări un bon de serviciu. Operațiunea nu poate fi anulată din aplicație.",
+                butonPrincipal = "Da, înregistrează", butonSecundar = "Renunță",
+            ) { miscareNumerar(if (intrare) suma else -suma) }
+        }
+    }
+
+    private fun miscareNumerar(sumaBani: Long) {
+        if (ocupat) return
+        if (App.bazaDate(this).citeste() != null) { lamuresteBonul(automat = false); return }
+        ocupat = true
+        val asteptare = Ui.asteptare(this, "Se înregistrează pe casa de marcat…")
+        val baza = App.bazaDate(this)
+        Imprimanta.ruleaza({ casa ->
+            val r = casa().miscareNumerar(sumaBani)
+            // Aparatul a confirmat: abia acum se notează local.
+            baza.adaugaMiscareNumerar(sumaBani, r.rezultat.inSertarBani, if (r.recuperat) "confirmată după întreruperea legăturii" else null)
+            r
+        }) { r ->
+            ocupat = false
+            asteptare.dismiss()
+            actualizeazaAntet()
+            val ce = if (sumaBani > 0) "Intrarea" else "Ieșirea"
+            r.onSuccess { m ->
+                Ui.mesaj(this, "$ce de numerar a fost înregistrată",
+                    "Suma: ${Bani.afiseaza(Math.abs(sumaBani))}\nNumerar în sertar acum: ${Bani.afiseaza(m.rezultat.inSertarBani)}\n" +
+                        "Intrări azi: ${Bani.afiseaza(m.rezultat.intrariBani)}  ·  Ieșiri azi: ${Bani.afiseaza(m.rezultat.iesiriBani)}" +
+                        if (m.recuperat) "\n\nLegătura s-a întrerupt în timpul operațiunii; casa de marcat a confirmat că a fost făcută." else "")
+            }
+            r.onFailure { e ->
+                val nesigur = e is ExceptieLegatura && e.cerereTrimisa
+                if (nesigur) {
+                    try { baza.adaugaMiscareNumerar(sumaBani, null, "NELĂMURITĂ: legătură întreruptă, de verificat pe hârtie") } catch (_: Exception) {}
+                }
+                Ui.mesaj(
+                    this, if (nesigur) "Operațiunea este nelămurită" else "$ce de numerar NU a fost înregistrată",
+                    if (nesigur) {
+                        "Legătura cu casa de marcat s-a întrerupt și nu se știe dacă operațiunea a fost făcută. " +
+                            "Verificați dacă a ieșit bonul de serviciu. Dacă a ieșit, NU repetați operațiunea."
+                    } else {
+                        mesajEroare(e) + "\n\nNu s-a schimbat nimic pe casa de marcat."
+                    },
+                    EmitereBon.detaliu(e), Ui.ROSU,
+                )
+            }
+        }
     }
 
     private class RezultatZ(val raport: RezultatRaport, val recuperat: Boolean)
