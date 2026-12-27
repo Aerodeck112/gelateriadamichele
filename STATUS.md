@@ -21,7 +21,7 @@ Actualizat: 2026-12-26. La reluarea lucrului, citește întâi acest fișier, ap
 | Site public, formulare, CRM, ofertă PDF | implementat | `tests/Feature/PublicSiteTest.php` |
 | Aspect după site-ul existent + animații, cornet 3D după produsul real | implementat | `docs/qa/capturi/`, `docs/qa/scena-3d/` |
 | SEO/GEO: date structurate (Organization, WebSite, IceCreamShop doar pentru puncte validate, BreadcrumbList, FAQPage), sitemap cu imagini, `llms.txt`, 301 pentru „/” final | implementat | teste + `curl` local |
-| Instalator cPanel, arhivă ZIP, `gdm:cron`, actualizare cu revenire | implementat, repetat sub `php -S` | `docs/qa/instalare.md`, `docs/qa/instalare-brut/` (21 de verdicte, 0 eșecuri, reluat pe codul integrat) |
+| Instalator cPanel, arhivă ZIP, `gdm:cron`, actualizare cu revenire | implementat, repetat sub `php -S` | `docs/qa/instalare.md`, `docs/qa/instalare-brut/` (21 de verdicte, 0 eșecuri, reluat pe versiunea 1.1.0, care include partea pentru tablete) |
 | Scenariul de telefon (schimbă aroma → Piața Teatrului → traseu), cu WebGL, fără WebGL, cu mișcare redusă; lățimi 360/390/768/1440/1920 fără depășire orizontală | verificat în Chromium emulat | `docs/qa/scenariu-telefon.json`, `tools/scenariu-telefon.cjs` |
 | Lighthouse, 3 rulări pe șablon, mobil + desktop | măsurat local | `docs/qa/lighthouse/` (vezi mai jos) |
 
@@ -38,7 +38,7 @@ Date de la operator: casă de marcat **Datecs DP-25**, tablete **Xiaomi Pad 10,1
 | Parte | Stare | Dovadă |
 |---|---|---|
 | Server: dispozitive, cod de activare de unică folosință + QR de provizionare, revocare, încărcare APK, API `/api/dispozitiv/*` (catalog, vânzări idempotente, rapoarte Z, puls) | implementat, testat automat | `tests/Feature/DeviceApiTest.php` (9 teste), `docs/api-dispozitive.md` |
-| Aplicația Android `android/` (Kotlin, pachet `ro.gelateriadamichele.casa`): chioșc ca *device owner*, activare, ecran de vânzare, driver Datecs prin Bluetooth, coadă locală de vânzări, rapoarte X/Z, diagnostic și bon nefiscal de probă | implementat; **doar teste JVM și build** | `cd android && ./gradlew test assembleDebug` → 78 de teste, 0 eșecuri; APK de probă 2,8 MB (necomis) |
+| Aplicația Android `android/` (Kotlin, pachet `ro.gelateriadamichele.casa`): chioșc ca *device owner*, activare, ecran de vânzare, driver Datecs prin Bluetooth, coadă locală de vânzări, rapoarte X/Z, diagnostic și bon nefiscal de probă | implementat; **doar teste JVM și build** | `cd android && ./gradlew test assembleDebug` → 97 de teste, 0 eșecuri; APK de probă 3,0 MB (necomis) |
 
 **Blochează folosirea reală a tabletelor:**
 1. Nimic nu a rulat pe o tabletă, pe un emulator sau pe un DP-25 real.
@@ -48,7 +48,9 @@ Date de la operator: casă de marcat **Datecs DP-25**, tablete **Xiaomi Pad 10,1
 5. APK-ul de producție trebuie semnat cu o cheie generată și păstrată în afara Git, apoi încărcat în Admin → Dispozitive.
 6. De confirmat: grupele de TVA programate în casă (serverul acceptă A–G), dacă rolul „manager” (fără 2FA obligatoriu) are voie să genereze coduri.
 
-Limite cunoscute ale aplicației: fără actualizare automată a APK-ului; fără stornări/retururi din aplicație; fără intrări/ieșiri de numerar; plată cu o singură metodă pe bon în interfață; analiza lint nu a putut fi rulată (s-a blocat în mediul de dezvoltare).
+Runda a doua (2026-12-27): actualizare automată a aplicației (verificare SHA-256, fără retrogradare), plată mixtă card + numerar, intrări/ieșiri de numerar (consemnate doar local), script pentru APK semnat (`android/construieste-release.sh`, `android/semnare.md`), lint rulat (0 erori, 16 avertismente rămase). Protocolul de testare la locație: `docs/protocol-testare-tablete.md` (61 de pași, cu regulă de oprire).
+
+Limite cunoscute ale aplicației: fără stornări/retururi; o tabletă activată cu APK-ul de probă nu poate fi actualizată la cel de producție (semnături diferite) — la testare se folosește direct APK-ul semnat.
 
 ## Neimplementat
 
