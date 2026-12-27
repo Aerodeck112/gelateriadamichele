@@ -114,6 +114,7 @@ class DemoSeeder extends Seeder
             $set('acasa', ['since' => '2011', 'story_media' => [$ref('poveste-1', '#b9805a')->id, $ref('poveste-2', '#e58a98', 1100, 1200)->id], 'events_media' => [$ref('eveniment-1', '#7a5a9a', 1200, 1400)->id, $ref('eveniment-2', '#8a9a7a', 1200, 1200)->id]]);
             $set('organizatie', ['hours_text' => '[PROBĂ] Luni – Duminică: 9:00 – 22:00', 'email' => 'contact@example.test', 'facebook' => 'https://example.test/facebook', 'instagram' => 'https://example.test/instagram', 'tiktok' => 'https://example.test/tiktok', 'credit' => 'VITIM']);
         }
+        $this->call(DemoCasaSeeder::class);
         PageService::flushPublicCache();
     }
 }
