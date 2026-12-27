@@ -9,6 +9,7 @@
 </form>
 <p class="hint" style="margin:-6px 0 14px">Codul este valabil {{ \App\Domain\Sales\Services\DeviceService::CODE_MINUTES }} minute, poate fi folosit o singură dată și se afișează o singură dată. Un cod nou îl anulează pe cel nefolosit al aceleiași case.</p>
 @endif
+@if ($registers->isEmpty())<p class="flash err">Nu aveți acces la nicio casă de marcat. Adăugați mai întâi casa locației în <a href="{{ route('admin.crud.index', ['case']) }}">Nomenclatoare → Case de marcat</a>, apoi generați aici codul de activare al tabletei.</p>@endif
 @if ($devices->isEmpty())<p class="empty">Niciun dispozitiv activat la casele la care aveți acces.</p>@else
 <div class="table-wrap"><table><thead><tr><th>Dispozitiv</th><th>Casă</th><th>Locație</th><th>Văzut ultima dată</th><th>Versiune aplicație</th><th>Imprimantă fiscală</th><th>Stare</th><th><span class="sr-only">Acțiuni</span></th></tr></thead><tbody>
 @foreach ($devices as $d)
