@@ -1,8 +1,8 @@
 @extends('site.layout')
 @php $ev = $type === 'eveniment'; $descriptionDefault = $ev ? 'Gelato artizanal pentru evenimente în Mureș: cereți o ofertă de la Gelateria da Michele.' : 'Contact Gelateria da Michele, '.$org['city'].'.'; @endphp
+@section('pagehero')<h1>{{ $ev ? 'Gelato pentru evenimente' : 'Contact' }}</h1>@endsection
 @section('content')
 <div class="wrap narrow page">
-  <h1>{{ $ev ? 'Gelato pentru evenimente' : 'Contact' }}</h1>
   @if ($page)<div class="prose">@include('site.partials.sections', ['sections' => collect($page['sections'])->map(fn ($s) => $s + ['media' => null])->all()])</div>@endif
   @unless ($ev)<p>@if ($org['email'])E-mail: <a href="mailto:{{ $org['email'] }}">{{ $org['email'] }}</a><br>@endif @if ($org['phone'])Telefon: <a href="tel:{{ preg_replace('/[^+\d]/', '', $org['phone']) }}" data-track="apel">{{ $org['phone'] }}</a>@endif</p>@endunless
   <section id="formular" aria-labelledby="h-form">

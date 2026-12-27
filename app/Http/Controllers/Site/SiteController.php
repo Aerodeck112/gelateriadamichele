@@ -54,6 +54,12 @@ class SiteController extends Controller
     {
         $theme = $this->site->theme($request->attributes->get('preview_theme'));
 
+        // Fotografia din antetul paginilor interioare: a locației sau, altfel, una din galerie, aleasă stabil după adresă.
+        if ($view !== 'site.home' && ! array_key_exists('heroMedia', $data)) {
+            $pool = Gallery::with('items.media')->orderBy('id')->first()?->items->sortBy('sort')->pluck('media')->filter()->values() ?? collect();
+            $data['heroMedia'] = $pool->isEmpty() ? null : $pool[crc32($data['meta']['path'] ?? $view) % $pool->count()];
+        }
+
         return response()->view($view, $data + ['site' => $this->site, 'theme' => $theme, 'org' => $this->site->get('organizatie'), 'footerLocations' => $this->published()]);
     }
 
@@ -81,7 +87,7 @@ class SiteController extends Controller
     {
         $location = $this->published()->firstWhere('slug', $slug) ?? abort(404);
 
-        return $this->view('site.location', ['location' => $location, 'today' => $this->availability->forLocation($location),
+        return $this->view('site.location', ['location' => $location, 'heroMedia' => $location->media->first(), 'today' => $this->availability->forLocation($location),
             'meta' => ['title' => $location->name, 'path' => '/locatii/'.$slug, 'crumbs' => [['Locații', '/locatii'], [$location->name, '/locatii/'.$slug]]]], $request);
     }
 

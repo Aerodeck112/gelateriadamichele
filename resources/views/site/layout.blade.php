@@ -51,7 +51,7 @@
 <a class="skip" href="#continut">Sari la conținut</a>
 @if (!empty($preview))<p class="preview-bar" role="status">Previzualizare — această versiune nu este publicată.</p>@endif
 @if ($theme && !empty($theme->settings['message']))<p class="season-bar">{{ $theme->settings['message'] }}</p>@endif
-@php $menu = $site->get('meniu'); $over = !empty($overHero); $path = $meta['path'] ?? ''; @endphp
+@php $menu = $site->get('meniu'); $pageHero = $__env->hasSection('pagehero'); $over = !empty($overHero) || $pageHero; $path = $meta['path'] ?? ''; @endphp
 <header class="site-header @if ($over) over @endif">
   <nav class="main-nav" aria-label="Navigație principală">
     <ul>@foreach (array_slice($menu, 0, 5) as [$label, $href])<li><a href="{{ $href }}" @if ($path === $href) aria-current="page" @endif>{{ $label }}</a></li>@endforeach
@@ -70,12 +70,23 @@
   </div>
 </header>
 <main id="continut">
-@if (!empty($meta['crumbs']))
+@if ($pageHero)
+<header class="page-hero">
+  @if (!empty($heroMedia))<div class="page-hero-media" aria-hidden="true"><x-picture :media="$heroMedia" :priority="true" alt="" sizes="100vw" /></div>@endif
+  <p class="page-hero-ghost" aria-hidden="true">{{ $meta['title'] ?? '' }}</p>
+  <div class="page-hero-in">
+    @if (!empty($meta['crumbs']))<nav class="crumbs" aria-label="Fir de navigare"><ol><li><a href="/">Acasă</a></li>@foreach ($meta['crumbs'] as [$name, $path])<li>@if ($loop->last)<span aria-current="page">{{ $name }}</span>@else<a href="{{ $path }}">{{ $name }}</a>@endif</li>@endforeach</ol></nav>@endif
+    @yield('pagehero')
+  </div>
+  <svg class="drip drip-up drip-bg" viewBox="0 0 1440 100" preserveAspectRatio="none" aria-hidden="true"><path d="M0 0H1440V18C1410 18 1404 62 1380 62S1352 18 1322 18S1296 40 1270 40S1240 18 1205 18S1182 84 1154 84S1128 18 1096 18S1060 30 1030 30S1004 18 968 18S944 70 918 70S892 18 860 18S820 26 790 26S762 18 726 18S700 92 672 92S646 18 612 18S580 36 548 36S520 18 484 18S460 58 434 58S408 18 372 18S340 28 306 28S280 18 244 18S220 76 194 76S168 18 130 18S96 34 64 34S30 18 0 18Z"/></svg>
+</header>
+@elseif (!empty($meta['crumbs']))
 <nav class="crumbs" aria-label="Fir de navigare"><ol><li><a href="/">Acasă</a></li>@foreach ($meta['crumbs'] as [$name, $path])<li>@if ($loop->last)<span aria-current="page">{{ $name }}</span>@else<a href="{{ $path }}">{{ $name }}</a>@endif</li>@endforeach</ol></nav>
 @endif
 @yield('content')
 </main>
 <footer class="site-footer">
+  <svg class="drip drip-foot drip-bg" viewBox="0 0 1440 100" preserveAspectRatio="none" aria-hidden="true"><path d="M0 0H1440V18C1410 18 1404 62 1380 62S1352 18 1322 18S1296 40 1270 40S1240 18 1205 18S1182 84 1154 84S1128 18 1096 18S1060 30 1030 30S1004 18 968 18S944 70 918 70S892 18 860 18S820 26 790 26S762 18 726 18S700 92 672 92S646 18 612 18S580 36 548 36S520 18 484 18S460 58 434 58S408 18 372 18S340 28 306 28S280 18 244 18S220 76 194 76S168 18 130 18S96 34 64 34S30 18 0 18Z"/></svg>
   <div class="footer-grid">
     <div><h2>Ore de funcționare</h2>
       @if ($org['hours_text'])<p>{{ $org['hours_text'] }}</p>@else<p>Programul diferă de la un punct la altul. <a href="/locatii">Vezi programul fiecărei gelaterii</a>.</p>@endif</div>

@@ -4,10 +4,9 @@
   $days = [1 => 'Luni', 'Marți', 'Miercuri', 'Joi', 'Vineri', 'Sâmbătă', 'Duminică'];
   $descriptionDefault = 'Gelateria da Michele — '.$l->name.($l->address ? ', '.$l->address : '').', '.$l->city.'. Program, acces și traseu.';
 @endphp
+@section('pagehero')<h1>Gelateria da Michele — {{ $l->name }}</h1><p class="open open-{{ $l->open['state'] }}">{{ $l->open['label'] }}</p>@endsection
 @section('content')
 <article class="wrap page location-page" data-location="{{ $l->id }}">
-  <h1>Gelateria da Michele — {{ $l->name }}</h1>
-  <p class="open open-{{ $l->open['state'] }}">{{ $l->open['label'] }}</p>
   <div class="location-cols">
     <div>
       @if ($l->address)<h2>Adresă</h2><p>{{ $l->address }}, {{ $l->city }}</p>@endif

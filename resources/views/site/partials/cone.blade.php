@@ -1,7 +1,7 @@
 {{-- Compoziție statică: primul cadru, rezervă fără WebGL / cu mișcare redusă / conexiune lentă.
      Același limbaj vizual ca scena 3D și ca produsul real: vafă aurie cu relief pătrat, șervețel alb cu bandă
      închisă (fără text), o cupă pusă cu spatula. Culoarea cupei vine din variabilele CSS --flavor / --flavor-accent. --}}
-<svg class="cone-static" viewBox="0 0 300 460" role="img" aria-label="Cornet cu o cupă de înghețată" xmlns="http://www.w3.org/2000/svg">
+<svg class="cone-static" viewBox="0 0 300 460" @if (!empty($decorative)) aria-hidden="true" focusable="false" @else role="img" aria-label="Cornet cu o cupă de înghețată" @endif xmlns="http://www.w3.org/2000/svg">
   <defs>
     <linearGradient id="shade" x1="0" x2="1"><stop offset="0" stop-color="#fff" stop-opacity=".26"/><stop offset=".45" stop-color="#fff" stop-opacity="0"/><stop offset="1" stop-color="#2b1a12" stop-opacity=".26"/></linearGradient>
     <linearGradient id="paper-shade" x1="0" x2="1"><stop offset="0" stop-color="#fff" stop-opacity="0"/><stop offset=".55" stop-color="#6b5a4c" stop-opacity=".05"/><stop offset="1" stop-color="#3a2a20" stop-opacity=".3"/></linearGradient>

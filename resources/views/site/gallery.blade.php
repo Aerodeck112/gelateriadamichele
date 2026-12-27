@@ -1,7 +1,7 @@
 @extends('site.layout')
+@section('pagehero')<h1>Galerie</h1>@endsection
 @section('content')
 <div class="wrap page">
-  <h1>Galerie</h1>
   @if ($page)<div class="prose narrow">@include('site.partials.sections', ['sections' => $page['sections']])</div>@endif
   @forelse ($galleries as $g)
     @if ($galleries->count() > 1)<h2>{{ $g->title }}</h2>@endif

@@ -222,6 +222,11 @@ const head = $('.site-header.over');
 if (head) { const f = () => head.classList.toggle('stuck', scrollY > 40); f(); addEventListener('scroll', f, { passive: true }); }
 
 /* ---- Apariții la derulare (conținutul rămâne vizibil fără JavaScript sau cu mișcare redusă) ---- */
+// Paginile interioare: cardurile și fotografiile apar în cascadă.
+if (!reduced) $$('.flavor-grid, .loc-grid, .gallery, .steps, .location-cols').forEach((g) => [...g.children].forEach((el, i) => {
+  if (el.getBoundingClientRect().top < innerHeight * 0.9) return; // ce se vede deja la încărcare rămâne pe loc
+  el.setAttribute('data-reveal', ''); el.style.transitionDelay = `${(i % 4) * 90}ms`;
+}));
 const reveals = $$('[data-reveal]');
 if (reveals.length && !reduced && 'IntersectionObserver' in window) {
   const io = new IntersectionObserver((es) => es.forEach((e) => { if (e.isIntersecting) { e.target.classList.add('in'); io.unobserve(e.target); } }), { rootMargin: '0px 0px -12% 0px' });
