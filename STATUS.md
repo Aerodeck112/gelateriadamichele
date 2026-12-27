@@ -25,15 +25,34 @@ Actualizat: 2026-12-26. La reluarea lucrului, citește întâi acest fișier, ap
 | Scenariul de telefon (schimbă aroma → Piața Teatrului → traseu), cu WebGL, fără WebGL, cu mișcare redusă; lățimi 360/390/768/1440/1920 fără depășire orizontală | verificat în Chromium emulat | `docs/qa/scenariu-telefon.json`, `tools/scenariu-telefon.cjs` |
 | Lighthouse, 3 rulări pe șablon, mobil + desktop | măsurat local | `docs/qa/lighthouse/` (vezi mai jos) |
 
-Suita automată: **26 de teste, 527 de verificări, toate trec** (`php artisan test`).
+Suita automată: **35 de teste, 698 de verificări, toate trec** (`php artisan test`).
 
 ## Lighthouse
 
 Vezi `docs/qa/lighthouse/REZUMAT.md` pentru mediane și `docs/qa/lighthouse/rezultate-brute.tar.gz` pentru rezultatele brute. Mediane (rularea din 2026-12-27): 100 la toate cele patru categorii pe toate paginile măsurate, cu două excepții la performanță pe mobil — pagina principală și pagina unei locații, ambele 99. Măsurătorile sunt făcute pe build-ul real, servit local în mod producție cu `php artisan serve`, nu pe găzduirea finală.
 
+## Etapa 9 — tablete Android + Datecs DP-25 (2026-12-27)
+
+Date de la operator: casă de marcat **Datecs DP-25**, tablete **Xiaomi Pad 10,1"**.
+
+| Parte | Stare | Dovadă |
+|---|---|---|
+| Server: dispozitive, cod de activare de unică folosință + QR de provizionare, revocare, încărcare APK, API `/api/dispozitiv/*` (catalog, vânzări idempotente, rapoarte Z, puls) | implementat, testat automat | `tests/Feature/DeviceApiTest.php` (9 teste), `docs/api-dispozitive.md` |
+| Aplicația Android `android/` (Kotlin, pachet `ro.gelateriadamichele.casa`): chioșc ca *device owner*, activare, ecran de vânzare, driver Datecs prin Bluetooth, coadă locală de vânzări, rapoarte X/Z, diagnostic și bon nefiscal de probă | implementat; **doar teste JVM și build** | `cd android && ./gradlew test assembleDebug` → 78 de teste, 0 eșecuri; APK de probă 2,8 MB (necomis) |
+
+**Blochează folosirea reală a tabletelor:**
+1. Nimic nu a rulat pe o tabletă, pe un emulator sau pe un DP-25 real.
+2. Driverul este scris după manualul Datecs pentru seria **DP-25X (firmware bulgăresc)**. Varianta românească (probabil **DP-25 MX**) poate avea alți parametri la comenzi (operator/parolă, coduri de TVA, coduri de plată). Trebuie obținut manualul românesc de programare sau confirmat cu firma de service; valorile sunt editabile în Setările aplicației.
+3. Prima emitere fiscală se face la locație, după „Test conexiune” și „Bon nefiscal de probă”, ideal cu tehnicianul de service autorizat.
+4. Activarea prin QR ca *device owner* trebuie probată pe modelul exact de Xiaomi (MIUI/HyperOS o poate bloca); rezervă: `adb shell dpm set-device-owner`.
+5. APK-ul de producție trebuie semnat cu o cheie generată și păstrată în afara Git, apoi încărcat în Admin → Dispozitive.
+6. De confirmat: grupele de TVA programate în casă (serverul acceptă A–G), dacă rolul „manager” (fără 2FA obligatoriu) are voie să genereze coduri.
+
+Limite cunoscute ale aplicației: fără actualizare automată a APK-ului; fără stornări/retururi din aplicație; fără intrări/ieșiri de numerar; plată cu o singură metodă pe bon în interfață; analiza lint nu a putut fi rulată (s-a blocat în mediul de dezvoltare).
+
 ## Neimplementat
 
-- **Etapa 9 — tablete Android**: aplicație în mod chioșc activată prin cod QR și tipărirea bonului fiscal pe imprimantă Datecs prin Bluetooth. Necesită de la operator: modelul exact și protocolul imprimantei Datecs, modelul tabletelor și versiunea de Android, dacă tabletele pot fi readuse la setările din fabrică (condiție pentru activarea prin QR), lista PLU și cotele de TVA. Tipărirea fiscală se poate testa doar pe aparatul fizic; aplicația web **nu simulează emiterea fiscală**.
+- Etapa 9 (tablete Android) este implementată, dar **neverificată pe aparate reale** — vezi secțiunea „Etapa 9” de mai jos.
 - AVIF: serverul de dezvoltare nu are suport GD pentru AVIF; se generează WebP + JPEG.
 - Ștergerea și redenumirea adresei unei pagini din admin.
 - Perioada de păstrare din Setări → CRM nu declanșează anonimizarea; aceasta pornește doar cu `CRM_RETENTIE_LUNI` setat pe server.
@@ -59,4 +78,4 @@ tools/pachet/proba-instalare.sh                                 # proba complet�
 
 ## Documente
 
-`docs/manual-instalare-cpanel.md`, `docs/manual-administrare.md`, `docs/proceduri-backup-restaurare-actualizare.md`, `docs/qa/instalare.md`, `tools/capture/README.md`, `docs/SPECIFICATIE.md`.
+`docs/manual-instalare-cpanel.md`, `docs/manual-administrare.md`, `docs/proceduri-backup-restaurare-actualizare.md`, `docs/qa/instalare.md`, `docs/api-dispozitive.md`, `android/README.md`, `tools/capture/README.md`, `docs/SPECIFICATIE.md`.

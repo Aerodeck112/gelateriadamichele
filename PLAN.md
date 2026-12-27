@@ -29,7 +29,7 @@ Specificația completă: `docs/SPECIFICATIE.md`. Starea curentă și blocajele: 
 | 9 | Tablete Android în locații (cerință nouă, 26.12.2026) | aplicație Android POS în mod chioșc, activată prin cod QR; bon fiscal pe imprimantă fiscală Datecs prin Bluetooth; API de dispozitive pe server |
 | 10 | QA | migrare reconciliată, scenarii §7, Lighthouse ×3 pe șablon, manuale |
 
-## Etapa 9 — tablete Android (cerința operatorului)
+## Etapa 9 — tablete Android (cerința operatorului) — implementată 2026-12-27, neverificată pe aparate (vezi STATUS.md)
 Cerință: fiecare locație are un dispozitiv Android; la activare se scanează un cod QR, după care dispozitivul rulează doar aplicația noastră; aplicația tipărește bonul fiscal pe imprimanta fiscală Datecs, conectată prin Bluetooth.
 
 Abordare propusă:
