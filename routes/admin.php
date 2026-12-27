@@ -3,6 +3,7 @@
 use App\Http\Controllers\Admin\AuthController;
 use App\Http\Controllers\Admin\CrudController;
 use App\Http\Controllers\Admin\DashboardController;
+use App\Http\Controllers\Admin\DeviceController;
 use App\Http\Controllers\Admin\DocumentController;
 use App\Http\Controllers\Admin\GalleryController;
 use App\Http\Controllers\Admin\ImportController;
@@ -95,6 +96,15 @@ Route::middleware(['auth', '2fa'])->group(function () {
         Route::post('rapoarte-z', 'zStore')->middleware($p('vanzari.editeaza'))->name('z.store');
         Route::get('import-vanzari', 'importIndex')->middleware($p('vanzari.vede'))->name('sales.index');
         Route::post('import-vanzari', 'importStep')->middleware($p('vanzari.editeaza'))->name('sales.step');
+    });
+
+    // Tablete Android: restricția pe locație se verifică în controller, pe casa de marcat.
+    Route::controller(DeviceController::class)->prefix('dispozitive')->name('devices.')->group(function () use ($p) {
+        Route::get('/', 'index')->middleware($p('dispozitive.vede'))->name('index');
+        Route::post('cod', 'code')->middleware([$p('dispozitive.administreaza'), 'throttle:20,1'])->name('code');
+        Route::post('{device}/revoca', 'revoke')->middleware($p('dispozitive.administreaza'))->name('revoke')->whereNumber('device');
+        Route::post('vanzari/{sale}/reia', 'reprocess')->middleware($p('dispozitive.administreaza'))->name('reprocess')->whereNumber('sale');
+        Route::post('apk', 'uploadApk')->middleware($p('setari.editeaza'))->name('apk');
     });
 
     Route::controller(InquiryController::class)->group(function () use ($p) {

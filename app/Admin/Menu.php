@@ -30,6 +30,7 @@ final class Menu
                 $c('Articole', 'articole', 'nomenclator.vede'), $c('Unități', 'unitati', 'nomenclator.vede'), $c('Conversii', 'conversii', 'nomenclator.vede'),
                 $c('Gestiuni', 'gestiuni', 'nomenclator.vede'), $c('Furnizori', 'furnizori', 'nomenclator.vede'),
                 $c('Case de marcat', 'case', 'case.vede'), $c('Mapare PLU', 'plu', 'case.vede'),
+                ['Dispozitive', 'admin.devices.index', [], 'dispozitive.vede'],
             ],
             'Administrare' => [
                 ['Utilizatori', 'admin.users.index', [], 'utilizatori.vede'], ['Roluri', 'admin.roles.index', [], 'utilizatori.vede'],

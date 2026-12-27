@@ -8,5 +8,5 @@ class SalesLine extends Model
 {
     protected $guarded = [];
     public $timestamps = false;
-    protected $casts = ['fiscal_date' => 'date'];
+    protected $casts = ['fiscal_date' => 'date', 'stock_pending' => 'boolean'];
 }

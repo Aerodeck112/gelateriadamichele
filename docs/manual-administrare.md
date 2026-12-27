@@ -92,13 +92,47 @@ Reguli importante:
 - Un cod PLU de la casă se leagă de un produs din **Mapare PLU**; vânzarea descarcă stocul o singură dată.
 - Marja apare în rapoarte numai când există date suficiente de cost.
 
-**Aplicația nu emite bonuri fiscale.** Fiecare casă de marcat are afișat modul de lucru: manual, import sau conectat. Emiterea fiscală rămâne la casa de marcat / imprimanta fiscală.
+**Aplicația nu emite bonuri fiscale.** Fiecare casă de marcat are afișat modul de lucru: manual, import sau conectat. Emiterea fiscală rămâne la casa de marcat / imprimanta fiscală, inclusiv când vânzarea pornește de pe tabletă (secțiunea 7).
 
-## 7. Istoric
+## 7. Tablete Android
+
+Fiecare casă de marcat poate avea o tabletă Android (Xiaomi Pad) care rulează numai aplicația casei și comandă aparatul fiscal Datecs DP-25 prin Bluetooth. **Bonul fiscal este emis de aparatul fiscal.** Panoul nu emite și nu simulează bonuri: doar consemnează vânzările și rapoartele Z pe care le raportează tableta și descarcă stocul o singură dată.
+
+Totul se face din **Nomenclatoare → Dispozitive**. Drepturi: „Tablete (dispozitive) → Vede” pentru listă, „→ Administrează” pentru coduri și revocare (pe locațiile rolului). Pachetul aplicației îl poate încărca doar administratorul.
+
+### 7.1 Pregătire (o singură dată)
+
+1. **Nomenclatoare → Case de marcat**: casa există, cu locația și gestiunea din care se descarcă stocul.
+2. **Nomenclatoare → Mapare PLU**: pentru fiecare produs vândut de pe tabletă completați, pe lângă PLU și produs, **prețul de vânzare**, **grupa de TVA** (litera programată în aparatul fiscal — o confirmă tehnicianul de service), opțional numele scurt, categoria, culoarea butonului și ordinea. Un PLU fără preț sau fără grupă de TVA nu apare pe tabletă. Debifați „Se vinde de pe tabletă” ca să ascundeți temporar un produs.
+3. **Dispozitive → Aplicația pentru tablete (APK)** (administrator): încărcați pachetul APK **semnat** primit de la dezvoltator și scrieți versiunea lui. Pagina arată versiunea, mărimea și amprenta SHA-256; comparați amprenta cu cea comunicată de dezvoltator. Fișierul se păstrează pe server, în afara codului, și este descărcat de tablete de la `https://DOMENIU/aplicatie/gdm-casa.apk`.
+
+### 7.2 Activarea unei tablete
+
+1. În **Dispozitive** alegeți casa și apăsați **Generează cod de activare**.
+2. Pagina care apare se afișează **o singură dată** și conține codul de 8 cifre (valabil 15 minute, o singură folosire) și codul QR de provizionare. Dacă o închideți, generați alt cod; cel vechi, nefolosit, se anulează.
+3. **Tabletă nouă sau resetată (recomandat):** readuceți tableta la setările din fabrică, la ecranul de bun venit atingeți de 6 ori același loc gol până pornește cititorul QR, scanați codul, conectați tableta la Wi-Fi. Tableta descarcă aplicația, o instalează, se asociază singură cu casa și rămâne blocată pe aplicație (mod chioșc).
+4. **Aplicația este deja instalată:** deschideți-o, introduceți adresa site-ului și tastați cele 8 cifre.
+5. În aplicație împerecheați aparatul fiscal prin Bluetooth. În lista **Dispozitive** tableta apare „activ”, cu ora ultimului semnal, versiunea aplicației și starea imprimantei.
+
+Fără pachetul APK încărcat, pagina arată doar codul de tastat și un mesaj care explică de ce lipsește codul QR.
+
+### 7.3 Revocare
+
+**Dispozitive → Revocă** (cu confirmare) oprește imediat tableta: nu mai primește catalogul și nu mai poate trimite vânzări. Folosiți-o la pierdere, furt, înlocuire sau mutarea tabletei la altă casă. Pentru a o folosi din nou, generați un cod nou și activați-o iar.
+
+### 7.4 Bonuri de verificat
+
+O vânzare deja emisă de aparatul fiscal nu este refuzată niciodată. Dacă ceva nu se leagă — PLU fără produs asociat, stoc insuficient în gestiunea casei, total diferit de suma liniilor sau a plăților — bonul apare în **Dispozitive → Bonuri de verificat**, cu explicația. Corectați cauza (completați maparea PLU, recepționați / transferați stocul) și apăsați **Reia**: stocul rămas nedescărcat se descarcă atunci, o singură dată.
+
+Rapoartele Z trimise de tabletă apar în **Gestiune → Rapoarte Z**; același număr Z pe aceeași casă nu se înregistrează de două ori. Dacă aceleași bonuri sunt importate ulterior și din CSV, liniile existente sunt sărite.
+
+Generarea codurilor, activările, revocările și încărcarea APK-ului apar în **Administrare → Istoric**. Codurile și tokenurile nu sunt păstrate în clar nicăieri.
+
+## 8. Istoric
 
 **Administrare → Istoric** arată cine a modificat ce și când (setări, pagini, documente, utilizatori).
 
-## 8. Ce nu face încă aplicația
+## 9. Ce nu face încă aplicația
 
-- Aplicația Android pentru tablete (mod chioșc activat prin cod QR) și tipărirea bonului pe imprimanta fiscală Datecs prin Bluetooth nu sunt realizate; vezi `PLAN.md`, etapa 9.
+- Partea de server pentru tabletele Android este realizată (secțiunea 7), dar **nu a fost încercată cu o tabletă și un aparat fiscal reale**: provizionarea prin QR, descărcarea APK-ului de pe găzduire și tipărirea pe Datecs DP-25 se verifică la locație, împreună cu aplicația Android.
 - Perioada de păstrare a cererilor din Setări → CRM nu declanșează singură anonimizarea; aceasta pornește numai dacă este activată explicit pe server (vezi procedurile).

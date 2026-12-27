@@ -70,7 +70,7 @@ class AdminAccessTest extends TestCase
         $this->actingAs($this->user('manager'));
         $loc = Location::create(['slug' => 'l1', 'name' => 'L1']);
         $paths = ['', 'stoc', 'documente', 'documente/nou?type=receptie', 'documente/nou?type=transfer', 'rapoarte', 'rapoarte?raport=stoc', 'rapoarte?raport=marja', 'rapoarte?raport=diferente',
-            'retete', 'productie', 'rapoarte-z', 'import-vanzari', 'cereri', 'utilizatori', 'roluri', 'istoric', 'disponibilitate', "locatii/{$loc->id}/program"];
+            'retete', 'productie', 'rapoarte-z', 'import-vanzari', 'dispozitive', 'cereri', 'utilizatori', 'roluri', 'istoric', 'disponibilitate', "locatii/{$loc->id}/program"];
         foreach (array_keys(\App\Admin\Resources::all()) as $r) {
             $paths[] = "n/$r";
             $paths[] = "n/$r/adauga";

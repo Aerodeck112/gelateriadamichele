@@ -8,6 +8,8 @@ class PluMapping extends Model
 {
     protected $guarded = [];
     public $timestamps = false;
+    protected $casts = ['active' => 'boolean'];
+    protected $attributes = ['sort' => 0, 'active' => true];
 
     public function item()
     {

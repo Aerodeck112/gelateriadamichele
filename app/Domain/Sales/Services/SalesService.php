@@ -6,6 +6,8 @@ use App\Domain\Inventory\Models\StockDocument;
 use App\Domain\Inventory\Services\StockException;
 use App\Domain\Inventory\Services\StockService;
 use App\Domain\Sales\Models\CashRegister;
+use App\Domain\Sales\Models\Device;
+use App\Domain\Sales\Models\DeviceSale;
 use App\Domain\Sales\Models\PluMapping;
 use App\Domain\Sales\Models\SalesImport;
 use App\Domain\Sales\Models\SalesLine;
@@ -67,9 +69,7 @@ class SalesService
                 $errors[] = "Rândul {$rowNo}: valori invalide.";
                 continue;
             }
-            $mapping = PluMapping::where('plu', $r['plu'])
-                ->where(fn ($q) => $q->where('cash_register_id', $register->id)->orWhereNull('cash_register_id'))
-                ->orderByRaw('cash_register_id IS NULL')->first();
+            $mapping = $this->mappingFor($register, $r['plu']);
             if (! $mapping) {
                 $errors[] = "Rândul {$rowNo}: PLU {$r['plu']} nu are produs asociat.";
                 continue;
@@ -153,12 +153,136 @@ class SalesService
                 'cash_register_id' => $register->id, 'fiscal_date' => $data['fiscal_date'], 'z_number' => $data['z_number'],
                 'total' => Dec::money($data['total']), 'cash' => Dec::money($data['cash'] ?? 0), 'card' => Dec::money($data['card'] ?? 0),
                 'other' => Dec::money($data['other'] ?? 0), 'source' => $source, 'created_by' => $userId,
+                'vat_breakdown' => $data['vat_breakdown'] ?? null, 'receipts_count' => $data['receipts_count'] ?? null, 'device_id' => $data['device_id'] ?? null,
             ]);
         } catch (\Illuminate\Database\UniqueConstraintViolationException) {
             return ['report' => ZReport::where('cash_register_id', $register->id)->where('z_number', $data['z_number'])->firstOrFail(), 'created' => false];
         }
 
         return ['report' => $report, 'created' => true];
+    }
+
+    /** Maparea PLU valabilă pentru o casă: cea proprie casei are întâietate față de cea comună tuturor caselor. */
+    public function mappingFor(CashRegister $register, string $plu): ?PluMapping
+    {
+        return PluMapping::where('plu', $plu)
+            ->where(fn ($q) => $q->where('cash_register_id', $register->id)->orWhereNull('cash_register_id'))
+            ->orderByRaw('cash_register_id IS NULL')->first();
+    }
+
+    /**
+     * Înregistrează un bon raportat de tabletă, DUPĂ ce a fost emis de aparatul fiscal. Idempotent pe uuid.
+     * Un bon deja emis nu se pierde niciodată: PLU necunoscut, stoc insuficient sau totaluri care nu se leagă
+     * duc la starea „de_verificat”, nu la refuz. Liniile intră în aceeași tabelă ca importul CSV, cu aceeași cheie
+     * naturală (casă, dată fiscală, bon, linie), deci un import ulterior al acelorași bonuri nu mai scade stocul.
+     *
+     * @param  array{uuid:string, receipt_no:string, issued_at:\DateTimeInterface, total_bani:int,
+     *     lines: array<int, array{plu:string, quantity:string, unit_price_bani:int}>, payments: array<int, array{code:string, amount_bani:int}>}  $data
+     * @return array{sale: DeviceSale, created: bool, conflict: bool}
+     */
+    public function recordDeviceSale(CashRegister $register, array $data, ?Device $device = null): array
+    {
+        $hash = hash('sha256', json_encode([$data['receipt_no'], $data['issued_at']->format('c'), $data['total_bani'], $data['lines'], $data['payments']]));
+        $replay = function () use ($register, $data, $hash): ?array {
+            $sale = DeviceSale::where('uuid', $data['uuid'])->first();
+
+            return $sale ? ['sale' => $sale, 'created' => false, 'conflict' => $sale->cash_register_id !== $register->id || ! hash_equals($sale->payload_hash, $hash)] : null;
+        };
+        try {
+            return DB::transaction(function () use ($register, $data, $device, $hash, $replay) {
+                CashRegister::whereKey($register->id)->lockForUpdate()->first(); // serializează vânzările și importurile pe aceeași casă
+                if ($existing = $replay()) {
+                    return $existing;
+                }
+                $paid = ['numerar' => 0, 'card' => 0];
+                foreach ($data['payments'] as $p) {
+                    $paid[$p['code']] += $p['amount_bani'];
+                }
+                $date = $data['issued_at']->format('Y-m-d');
+                $sale = DeviceSale::create([
+                    'uuid' => $data['uuid'], 'cash_register_id' => $register->id, 'device_id' => $device?->id, 'receipt_no' => $data['receipt_no'],
+                    'issued_at' => $data['issued_at'], 'fiscal_date' => $date, 'total' => Dec::fromBani($data['total_bani']),
+                    'cash' => Dec::fromBani($paid['numerar']), 'card' => Dec::fromBani($paid['card']), 'payload_hash' => $hash,
+                ]);
+                $warnings = [];
+                $sum = 0;
+                $duplicate = false;
+                foreach (array_values($data['lines']) as $i => $l) {
+                    $bani = Dec::toBani(Dec::of($l['quantity'])->multipliedBy($l['unit_price_bani'])->dividedBy(100, 6, \Brick\Math\RoundingMode::HalfUp));
+                    $sum += $bani;
+                    $inserted = DB::table('sales_lines')->insertOrIgnore([
+                        'device_sale_id' => $sale->id, 'cash_register_id' => $register->id, 'fiscal_date' => $date, 'receipt_no' => $data['receipt_no'],
+                        'line_no' => $i + 1, 'plu' => $l['plu'], 'quantity' => Dec::qty($l['quantity']), 'amount' => Dec::fromBani($bani), 'stock_pending' => true,
+                    ]);
+                    $duplicate = $duplicate || ! $inserted;
+                }
+                if ($duplicate) {
+                    $warnings[] = ['cod' => 'bon_duplicat', 'mesaj' => "Bonul {$data['receipt_no']} din {$date} era deja înregistrat pentru această casă; liniile existente nu au fost dublate."];
+                }
+                if ($sum !== $data['total_bani']) {
+                    $warnings[] = ['cod' => 'total_diferit', 'mesaj' => 'Suma liniilor ('.Dec::fromBani($sum).') diferă de totalul bonului ('.Dec::fromBani($data['total_bani']).').'];
+                }
+                if (array_sum($paid) !== $data['total_bani']) {
+                    $warnings[] = ['cod' => 'plati_diferite', 'mesaj' => 'Suma plăților ('.Dec::fromBani(array_sum($paid)).') diferă de totalul bonului ('.Dec::fromBani($data['total_bani']).').'];
+                }
+                $sale->warnings = $warnings;
+
+                return ['sale' => $this->deductPending($sale, $register), 'created' => true, 'conflict' => false];
+            }, 5);
+        } catch (\Illuminate\Database\UniqueConstraintViolationException $e) {
+            return $replay() ?? throw $e; // același uuid trimis în paralel pe altă casă
+        }
+    }
+
+    /** Reia descărcarea stocului pentru liniile rămase în așteptare (după ce s-a adăugat maparea PLU sau stocul). */
+    public function reprocessDeviceSale(DeviceSale $sale, ?int $userId = null): DeviceSale
+    {
+        return DB::transaction(function () use ($sale, $userId) {
+            $register = CashRegister::whereKey($sale->cash_register_id)->lockForUpdate()->firstOrFail();
+
+            return $this->deductPending(DeviceSale::whereKey($sale->id)->lockForUpdate()->firstOrFail(), $register, $userId);
+        }, 5);
+    }
+
+    /** Descarcă stocul (FEFO, gestiunea casei) pentru liniile în așteptare; fiecare linie se descarcă cel mult o dată. */
+    private function deductPending(DeviceSale $sale, CashRegister $register, ?int $userId = null): DeviceSale
+    {
+        $warnings = array_values(array_filter($sale->warnings ?? [], fn ($w) => ! in_array($w['cod'], ['plu_necunoscut', 'stoc_insuficient'], true)));
+        $perItem = [];
+        foreach (SalesLine::where('device_sale_id', $sale->id)->where('stock_pending', true)->orderBy('line_no')->get() as $line) {
+            $mapping = $this->mappingFor($register, $line->plu);
+            if (! $mapping) {
+                $warnings[] = ['cod' => 'plu_necunoscut', 'linie' => $line->line_no, 'mesaj' => "PLU {$line->plu} nu are produs asociat; stocul nu a fost descărcat pentru această linie."];
+                continue;
+            }
+            $line->update(['item_id' => $mapping->item_id]);
+            $perItem[$mapping->item_id]['qty'] = Dec::add($perItem[$mapping->item_id]['qty'] ?? 0, Dec::mul($line->quantity, $mapping->base_quantity_per_unit));
+            $perItem[$mapping->item_id]['lines'][] = $line;
+        }
+        foreach ($perItem as $itemId => $group) {
+            try {
+                DB::transaction(function () use ($sale, $register, $itemId, $group, $userId) {
+                    $picks = $this->stock->suggestFefo($register->warehouse_id, $itemId, $group['qty']);
+                    $doc = StockDocument::create([
+                        'type' => 'vanzare', 'number' => StockService::nextNumber('VNZ'), 'status' => 'ciorna', 'warehouse_id' => $register->warehouse_id,
+                        'doc_date' => $sale->fiscal_date, 'idempotency_key' => 'vanzare-tableta-'.$sale->id.'-'.$group['lines'][0]->id, 'created_by' => $userId,
+                    ]);
+                    foreach ($picks as $pick) {
+                        $doc->lines()->create([
+                            'item_id' => $itemId, 'lot_id' => $pick['lot']->id, 'unit_id' => $pick['lot']->item->base_unit_id,
+                            'quantity' => $pick['quantity'], 'base_quantity' => $pick['quantity'],
+                        ]);
+                    }
+                    $this->stock->confirm($doc, $userId);
+                    SalesLine::whereIn('id', array_map(fn ($l) => $l->id, $group['lines']))->update(['stock_pending' => false, 'stock_document_id' => $doc->id]);
+                });
+            } catch (StockException $e) {
+                $warnings[] = ['cod' => 'stoc_insuficient', 'linie' => $group['lines'][0]->line_no, 'mesaj' => 'PLU '.$group['lines'][0]->plu.': '.$e->getMessage().' Stocul nu a fost descărcat.'];
+            }
+        }
+        $sale->fill(['warnings' => $warnings ?: null, 'status' => $warnings ? 'de_verificat' : 'inregistrata'])->save();
+
+        return $sale;
     }
 
     /** Reconciliere: plăți vs. total Z și vânzări detaliate vs. total Z, pe casă și dată fiscală. */

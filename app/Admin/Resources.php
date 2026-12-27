@@ -15,6 +15,7 @@ use App\Domain\Inventory\Models\Warehouse;
 use App\Domain\Locations\Models\Location;
 use App\Domain\Sales\Models\CashRegister;
 use App\Domain\Sales\Models\PluMapping;
+use App\Domain\Sales\Services\DeviceService;
 
 /** Definițiile ecranelor de nomenclator din panou (listă + formular generate din aceeași descriere). */
 final class Resources
@@ -187,12 +188,19 @@ final class Resources
             ],
             'plu' => [
                 'model' => PluMapping::class, 'title' => 'Mapare PLU → produs', 'singular' => 'mapare', 'permission' => 'case', 'order' => 'plu',
-                'columns' => ['plu' => 'PLU', 'item_id' => 'Produs', 'base_quantity_per_unit' => 'Cantitate / unitate vândută', 'cash_register_id' => 'Casă'],
+                'columns' => ['plu' => 'PLU', 'item_id' => 'Produs', 'base_quantity_per_unit' => 'Cantitate / unitate vândută', 'cash_register_id' => 'Casă', 'price' => 'Preț', 'active' => 'Pe tabletă'],
                 'fields' => [
                     'cash_register_id' => ['Casă', 'select', 'nullable|exists:cash_registers,id', 'options' => fn () => CashRegister::pluck('serial', 'id')->all(), 'empty' => '— toate casele —'],
                     'plu' => ['PLU', 'text', 'required|max:40'],
                     'item_id' => ['Produs', 'select', 'required|exists:items,id', 'options' => $items],
                     'base_quantity_per_unit' => ['Cantitate scăzută din stoc la o unitate vândută', 'decimal', 'required|numeric|gt:0', 'hint' => 'În unitatea de bază a produsului, ex. 0,1 kg pentru o porție de 100 g.'],
+                    'display_name' => ['Nume pe tabletă', 'text', 'nullable|max:60', 'hint' => 'Câmpurile de mai jos descriu butonul de pe tableta casei. Gol = numele produsului din gestiune.'],
+                    'price' => ['Preț de vânzare (lei, cu TVA)', 'decimal', 'nullable|numeric|min:0|max:999999', 'hint' => 'Fără preț și grupă de TVA, PLU-ul nu apare pe tabletă.'],
+                    'vat_group' => ['Grupa de TVA din aparatul fiscal', 'select', 'nullable|in:'.implode(',', DeviceService::VAT_GROUPS), 'options' => array_combine(DeviceService::VAT_GROUPS, DeviceService::VAT_GROUPS), 'empty' => '— nesetată —', 'hint' => 'Litera grupei, exact cum este programată în casa de marcat (o confirmă tehnicianul de service).'],
+                    'category' => ['Categorie pe tabletă', 'text', 'nullable|max:60', 'hint' => 'ex. Înghețată, Băuturi, Cafea.'],
+                    'color' => ['Culoarea butonului', 'text', 'nullable|regex:/^#[0-9a-fA-F]{6}$/', 'hint' => 'Format #RRGGBB, ex. #F0A437. Gol = culoarea implicită.'],
+                    'sort' => ['Ordine pe tabletă', 'number', 'required|integer|min:0'],
+                    'active' => ['Se vinde de pe tabletă', 'checkbox', 'boolean'],
                 ],
             ],
             'redirectionari' => [

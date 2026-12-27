@@ -7,7 +7,7 @@ use Illuminate\Database\Eloquent\Model;
 class ZReport extends Model
 {
     protected $guarded = [];
-    protected $casts = ['fiscal_date' => 'date'];
+    protected $casts = ['fiscal_date' => 'date', 'vat_breakdown' => 'array'];
 
     public function cashRegister()
     {

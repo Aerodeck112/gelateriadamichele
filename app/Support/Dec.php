@@ -29,6 +29,18 @@ final class Dec
         return (string) self::of($v)->toScale(self::MONEY, RoundingMode::HalfUp);
     }
 
+    /** Lei (2 zecimale) → bani întregi. */
+    public static function toBani(string|int|float|BigDecimal|null $v): int
+    {
+        return self::of($v)->multipliedBy(100)->toScale(0, RoundingMode::HalfUp)->toInt();
+    }
+
+    /** Bani întregi → lei cu 2 zecimale. */
+    public static function fromBani(int|string $bani): string
+    {
+        return (string) self::of($bani)->dividedBy(100, self::MONEY, RoundingMode::HalfUp);
+    }
+
     public static function add($a, $b): string
     {
         return self::qty(self::of($a)->plus(self::of($b)));
