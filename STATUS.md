@@ -29,7 +29,7 @@ Suita automată: **26 de teste, 527 de verificări, toate trec** (`php artisan t
 
 ## Lighthouse
 
-Vezi `docs/qa/lighthouse/REZUMAT.md` pentru mediane și `docs/qa/lighthouse/rezultate-brute.tar.gz` pentru rezultatele brute. Mediane: 100 la toate cele patru categorii pe toate paginile măsurate, cu două excepții la performanță pe mobil — pagina principală 95 și Locații 96 (afișarea fotografiei mari: 2,9 s în profilul de rețea lentă). Măsurătorile sunt făcute pe build-ul real, servit local în mod producție cu `php artisan serve`, nu pe găzduirea finală.
+Vezi `docs/qa/lighthouse/REZUMAT.md` pentru mediane și `docs/qa/lighthouse/rezultate-brute.tar.gz` pentru rezultatele brute. Mediane (rularea din 2026-12-27): 100 la toate cele patru categorii pe toate paginile măsurate, cu două excepții la performanță pe mobil — pagina principală și pagina unei locații, ambele 99. Măsurătorile sunt făcute pe build-ul real, servit local în mod producție cu `php artisan serve`, nu pe găzduirea finală.
 
 ## Neimplementat
 
