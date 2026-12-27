@@ -1,0 +1,14 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <!-- Android 15: păstrăm barele de sistem în afara conținutului (fără „edge-to-edge”). -->
+    <style name="TemaCasa" parent="android:Theme.Material.Light.NoActionBar">
+        <item name="android:colorPrimary">@color/bleumarin</item>
+        <item name="android:colorPrimaryDark">@color/bleumarin</item>
+        <item name="android:colorAccent">@color/auriu</item>
+        <item name="android:statusBarColor">@color/bleumarin</item>
+        <item name="android:navigationBarColor">@color/bleumarin</item>
+        <item name="android:windowBackground">@color/alb_cald</item>
+        <item name="android:windowLightStatusBar">false</item>
+        <item name="android:windowOptOutEdgeToEdgeEnforcement">true</item>
+    </style>
+</resources>

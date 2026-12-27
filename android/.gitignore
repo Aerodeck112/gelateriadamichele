@@ -1,0 +1,15 @@
+# Rezultate de build și fișiere locale — nu se urcă în Git
+.gradle/
+build/
+app/build/
+local.properties
+keystore.properties
+*.apk
+*.aab
+*.jks
+*.keystore
+*.p12
+.idea/
+*.iml
+.kotlin/
+captures/

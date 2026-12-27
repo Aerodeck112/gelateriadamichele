@@ -1,0 +1,16 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <color name="bleumarin">#0B2545</color>
+    <color name="alb_cald">#FAF9F7</color>
+    <color name="auriu">#C9A227</color>
+
+    <style name="TemaCasa" parent="android:Theme.Material.Light.NoActionBar">
+        <item name="android:colorPrimary">@color/bleumarin</item>
+        <item name="android:colorPrimaryDark">@color/bleumarin</item>
+        <item name="android:colorAccent">@color/auriu</item>
+        <item name="android:statusBarColor">@color/bleumarin</item>
+        <item name="android:navigationBarColor">@color/bleumarin</item>
+        <item name="android:windowBackground">@color/alb_cald</item>
+        <item name="android:windowLightStatusBar">false</item>
+    </style>
+</resources>

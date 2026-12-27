@@ -27,3 +27,13 @@ Homestead.yaml
 Thumbs.db
 /dist
 /docs/qa/lighthouse/brut
+
+# Aplicația Android (casa de marcat)
+/android/local.properties
+/android/keystore.properties
+/android/.gradle
+/android/build
+/android/app/build
+*.apk
+*.jks
+*.keystore
