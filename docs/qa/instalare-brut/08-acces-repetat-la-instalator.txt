@@ -2,7 +2,7 @@
 $ curl -s -i http://127.0.0.1:8137/install.php
 HTTP/1.1 404 Not Found
 Host: 127.0.0.1:8137
-Date: Sat, 26 Dec 2026 18:21:30 GMT
+Date: Sun, 27 Dec 2026 17:44:49 GMT
 Connection: close
 X-Powered-By: PHP/8.3.6
 Content-Type: text/plain; charset=utf-8
@@ -15,7 +15,7 @@ X-Robots-Tag: noindex
 $ curl -s -o /dev/null -w POST token=<TOKEN corect>            → HTTP %{http_code}\n --data-urlencode token=<TOKEN-ASCUNS> http://127.0.0.1:8137/install.php
 POST token=<TOKEN corect>            → HTTP 404
 
-$ curl -s -o /dev/null -w GET cu cookie-urile sesiunii vechi   → HTTP %{http_code}\n -b /tmp/claude-0/s/383238380492/scratchpad/proba2/cookies.txt http://127.0.0.1:8137/install.php
+$ curl -s -o /dev/null -w GET cu cookie-urile sesiunii vechi   → HTTP %{http_code}\n -b /tmp/claude-0/s/383238380492/scratchpad/proba3/cookies.txt http://127.0.0.1:8137/install.php
 GET cu cookie-urile sesiunii vechi   → HTTP 404
 
 --- Reîncărcarea pachetului ZIP peste instalare (readuce token.hash și install.php), fără a șterge nimic:

@@ -16,6 +16,9 @@ LUCRU="${1:-${TMPDIR:-/tmp}/gdm-proba-instalare}"
 BRUT="$RADACINA/docs/qa/instalare-brut"
 VERSIUNE="$(tr -d ' \n\r' < "$RADACINA/VERSION")"
 NUME="gelateria-da-michele-v$VERSIUNE"
+# Versiunile de probă pentru actualizare se calculează din VERSION (următoarele două corecturi), ca proba să rămână valabilă la orice versiune.
+V1="${VERSIUNE%.*}.$(( ${VERSIUNE##*.} + 1 ))"; V2="${VERSIUNE%.*}.$(( ${VERSIUNE##*.} + 2 ))"
+MIGRARI_DUPA=$(( $(ls "$RADACINA/database/migrations" | wc -l) + 1 ))
 PORT=8137
 PORT_REST=8138
 URL="http://127.0.0.1:$PORT"
@@ -105,7 +108,7 @@ cauta "node_modules" '(^|/)node_modules(/|$)' || R=1
 cauta "testele proiectului (tests/)" '^app-private/tests(/|$)' || R=1
 cauta "tools/ și docs/" '^app-private/(tools|docs)(/|$)' || R=1
 cauta "phpunit și biblioteci de dezvoltare" '(^|/)phpunit\.xml|^app-private/vendor/(phpunit|mockery|fakerphp|nunomaduro/collision|laravel/pint|laravel/pail)(/|$)' || R=1
-cauta "DemoSeeder / factories" 'DemoSeeder|^app-private/database/factories' || R=1
+cauta "DemoSeeder / factories" 'Demo[A-Za-z]*Seeder|^app-private/database/factories' || R=1
 cauta "backupuri și exporturi SQL" '\.sql(\.gz)?$|\.tar(\.gz)?$|\.tgz$|\.bak$|backup' || R=1
 cauta "arhive în arhivă" '\.(zip|7z|rar)$' || R=1
 cauta "jurnale" '\.log$' || R=1
@@ -501,8 +504,8 @@ ruleaza php "$ACT" stare
 D0="$(amprenta_date)"; nota "Amprenta datelor (.env + media) înainte: $D0"
 
 nota ""; nota "--- (a) Arhivă modificată după calcularea sumei de control → refuzată, nimic schimbat"
-reimpacheteaza 1.0.1 "$LUCRU/2027_01_15_000000_proba_actualizare.php"
-printf 'x' >> "$PRIV/actualizari/gelateria-da-michele-v1.0.1-actualizare.zip"
+reimpacheteaza $V1 "$LUCRU/2027_01_15_000000_proba_actualizare.php"
+printf 'x' >> "$PRIV/actualizari/gelateria-da-michele-v$V1-actualizare.zip"
 ruleaza php "$ACT" aplica
 nota "cod de ieșire: $?; versiune instalată: $(cat "$PRIV/VERSION")"
 [ "$(cat "$PRIV/VERSION")" = "$VERSIUNE" ]; Ra=$?
@@ -514,8 +517,8 @@ ruleaza php "$ACT" aplica
 [ "$(cat "$PRIV/VERSION")" = "$VERSIUNE" ]; Rb=$?
 rm -f "$PRIV/actualizari/"*.zip "$PRIV/actualizari/"*.sha256
 
-nota ""; nota "--- (c) Actualizare $VERSIUNE → 1.0.1 (cu o migrare nouă)"
-reimpacheteaza 1.0.1 "$LUCRU/2027_01_15_000000_proba_actualizare.php"
+nota ""; nota "--- (c) Actualizare $VERSIUNE → $V1 (cu o migrare nouă)"
+reimpacheteaza $V1 "$LUCRU/2027_01_15_000000_proba_actualizare.php"
 ruleaza bash -c "ls -l '$PRIV/actualizari'"
 ( for _ in $(seq 1 400); do c="$(curl -s -o /dev/null -w '%{http_code}' "$URL/")"; [ "$c" = 503 ] && { echo "în timpul actualizării: GET / → HTTP 503 (mod mentenanță)"; break; }; sleep 0.01; done > "$LUCRU/mentenanta.txt" ) &
 SONDA=$!
@@ -528,7 +531,7 @@ ruleaza curl -s -o /dev/null -w 'GET / după actualizare → HTTP %{http_code}\n
 ruleaza bash -c "curl -s '$URL/admin.css' | tail -n 1"
 D1="$(amprenta_date)"; nota "Amprenta datelor (.env + media) după actualizare: $D1"
 Rc=0
-[ "$(cat "$PRIV/VERSION")" = 1.0.1 ] && [ "$D0" = "$D1" ] && [ "$(curl -s -o /dev/null -w '%{http_code}' "$URL/")" = 200 ] && [ "$(sql "SELECT COUNT(*) FROM gdm_inst_a.migrations")" = 5 ] || Rc=1
+[ "$(cat "$PRIV/VERSION")" = $V1 ] && [ "$D0" = "$D1" ] && [ "$(curl -s -o /dev/null -w '%{http_code}' "$URL/")" = 200 ] && [ "$(sql "SELECT COUNT(*) FROM gdm_inst_a.migrations")" = "$MIGRARI_DUPA" ] || Rc=1
 [ -f "$PRIV/instalare/instalat.lock" ] && [ "$(curl -s -o /dev/null -w '%{http_code}' "$URL/media/$CALE_MEDIA")" = 200 ] || Rc=1
 nota "A doua rulare a aceleiași comenzi (de exemplu cron-ul temporar rămas activ) nu mai face nimic:"
 ruleaza php "$ACT" aplica
@@ -540,7 +543,7 @@ ruleaza php "$PRIV/artisan" gdm:cron
 ruleaza php "$ACT" mentenanta oprit
 ruleaza curl -s -o /dev/null -w 'GET / → HTTP %{http_code}\n' "$URL/"
 
-nota ""; nota "--- (e) REVENIRE 1.0.1 → $VERSIUNE (codul); baza de date rămâne cum este"
+nota ""; nota "--- (e) REVENIRE $V1 → $VERSIUNE (codul); baza de date rămâne cum este"
 ruleaza php "$ACT" revenire
 nota "cod de ieșire: $?"
 ruleaza bash -c "cat '$PRIV/VERSION'; curl -s '$URL/admin.css' | tail -n 1 | cut -c1-80; ls '$PRIV/database/migrations'"
@@ -556,11 +559,11 @@ nota ""; nota "--- (f) Revenirea bazei de date la starea dinaintea actualizării
 nota "    Probat aici într-o bază separată (gdm_inst_c, golită), ca să nu fie afectată instalarea de test:"
 sql "DROP DATABASE gdm_inst_c; CREATE DATABASE gdm_inst_c CHARACTER SET utf8mb4 COLLATE utf8mb4_unicode_ci;"
 ruleaza bash -c "mariadb -uroot gdm_inst_c < '$PRIV'/copii-cod/*/baza-inainte.sql && mariadb -uroot -e \"SELECT COUNT(*) AS migrari FROM gdm_inst_c.migrations; SHOW TABLES IN gdm_inst_c LIKE 'proba%'; SELECT COUNT(*) AS utilizatori FROM gdm_inst_c.users;\""
-[ "$(sql "SELECT COUNT(*) FROM gdm_inst_c.migrations")" = 4 ] || Re=1
+[ "$(sql "SELECT COUNT(*) FROM gdm_inst_c.migrations")" = "$(( MIGRARI_DUPA - 1 ))" ] || Re=1
 
-nota ""; nota "--- (g) Actualizare cu o migrare defectă (1.0.2): codul este repus automat, mentenanța rămâne pornită până la decizia operatorului"
-# starea de pornire pentru această probă: baza conține deja migrarea de probă 1.0.1, codul este $VERSIUNE
-reimpacheteaza 1.0.2 "$LUCRU/2027_02_01_000000_proba_migrare_defecta.php"
+nota ""; nota "--- (g) Actualizare cu o migrare defectă ($V2): codul este repus automat, mentenanța rămâne pornită până la decizia operatorului"
+# starea de pornire pentru această probă: baza conține deja migrarea de probă $V1, codul este $VERSIUNE
+reimpacheteaza $V2 "$LUCRU/2027_02_01_000000_proba_migrare_defecta.php"
 ruleaza php "$ACT" aplica
 nota "cod de ieșire: $?"
 ruleaza bash -c "cat '$PRIV/VERSION'; ls '$PRIV/storage/framework/' | grep mentenanta"

@@ -17,12 +17,12 @@ Instalare
 Verificarea serverului
 Versiunea PHP (minimum 8.3.0) în regulă — 8.3.6
 Extensii PHP obligatorii în regulă — ctype, dom, fileinfo, filter, gd, hash, json, mbstring, openssl, pcre, pdo, pdo_mysql, session, tokenizer, xml
-Zona privată este în afara directorului public în regulă — /tmp/claude-0/s/383238380492/scratchpad/proba2/home/gdmtest/app-private
-Pachet extras complet (sume de control) în regulă — 7081 fișiere verificate, toate identice cu pachetul (versiunea 1.0.0)
+Zona privată este în afara directorului public în regulă — /tmp/claude-0/s/383238380492/scratchpad/proba3/home/gdmtest/app-private
+Pachet extras complet (sume de control) în regulă — 7171 fișiere verificate, toate identice cu pachetul (versiunea 1.1.0)
 Directoare cu drept de scriere în regulă — storage, bootstrap/cache, instalare, media
 Protecția directorului media (.htaccess) în regulă — media/.htaccess prezent: scripturile încărcate nu se execută
 Fișierul .htaccess din rădăcina publică în regulă — prezent
-Spațiu liber pe disc în regulă — 58.984 MB liberi (recomandat cel puțin 300 MB)
+Spațiu liber pe disc în regulă — 56.249 MB liberi (recomandat cel puțin 300 MB)
 Limita de execuție PHP în regulă — 30 secunde — instalarea rulează în loturi scurte și poate fi reluată
 Memoria PHP în regulă — -1 (recomandat cel puțin 128M)
 Limita de încărcare fișiere în regulă — upload_max_filesize=2M, post_max_size=8M

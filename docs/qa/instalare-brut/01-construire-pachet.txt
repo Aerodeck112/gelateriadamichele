@@ -1,5 +1,5 @@
 
-$ /home/user/gelateriadamichele/tools/pachet/construieste.sh --iesire /tmp/claude-0/s/383238380492/scratchpad/proba2/dist
+$ /home/user/gelateriadamichele/tools/pachet/construieste.sh --iesire /tmp/claude-0/s/383238380492/scratchpad/proba3/dist
 
 == Copiere cod (listă albă) în zona temporară
 
@@ -13,8 +13,8 @@ Use the `composer fund` command to find out more!
 == Build Vite (în copia temporară)
 public/build/assets/dm-serif-display-latin-400-normal-PZaWxF7G.woff2       24.18 kB
 public/build/assets/dm-sans-latin-wght-normal-DZLx6dj7.woff2               35.51 kB
-public/build/assets/site-BYWClgzT.css                                      25.76 kB │ gzip:   7.05 kB
-public/build/assets/site-jxOY562_.js                                        8.97 kB │ gzip:   3.83 kB
+public/build/assets/site-Bmj1uD_V.css                                      33.52 kB │ gzip:   8.68 kB
+public/build/assets/site-B5tb9Gcy.js                                       12.33 kB │ gzip:   4.90 kB
 public/build/assets/hero-scene-B5Fdi1zp.js                                576.17 kB │ gzip: 146.40 kB
 
 [plugin builtin:vite-reporter] 
@@ -22,37 +22,37 @@ public/build/assets/hero-scene-B5Fdi1zp.js                                576.17
 - Using dynamic import() to code-split the application
 - Use build.rolldownOptions.output.codeSplitting to improve chunking: https://rolldown.rs/reference/OutputOptions.codeSplitting
 - Adjust chunk size limit for this warning via build.chunkSizeWarningLimit.
-✓ built in 261ms
+✓ built in 248ms
 
 == Asamblare public_html
 
 == Pachet de actualizare
-/tmp/claude-0/s/383238380492/scratchpad/proba2/dist/gelateria-da-michele-v1.0.0-actualizare.zip  (7081 fișiere, 13M)
+/tmp/claude-0/s/383238380492/scratchpad/proba3/dist/gelateria-da-michele-v1.1.0-actualizare.zip  (7171 fișiere, 14M)
 
 == Pachet de instalare
-/tmp/claude-0/s/383238380492/scratchpad/proba2/dist/gelateria-da-michele-v1.0.0-instalare.zip  (7086 fișiere, 14M)
+/tmp/claude-0/s/383238380492/scratchpad/proba3/dist/gelateria-da-michele-v1.1.0-instalare.zip  (7176 fișiere, 14M)
 
 == Gata
--rw------- 1 root root      210 Dec 26 18:21 gelateria-da-michele-v1.0.0-TOKEN-INSTALARE.txt
--rw-r--r-- 1 root root   979158 Dec 26 18:21 gelateria-da-michele-v1.0.0-actualizare.manifest.txt
--rw-r--r-- 1 root root 13629276 Dec 26 18:21 gelateria-da-michele-v1.0.0-actualizare.zip
--rw-r--r-- 1 root root      110 Dec 26 18:21 gelateria-da-michele-v1.0.0-actualizare.zip.sha256
--rw-r--r-- 1 root root   979534 Dec 26 18:21 gelateria-da-michele-v1.0.0-instalare.manifest.txt
--rw-r--r-- 1 root root 13639106 Dec 26 18:21 gelateria-da-michele-v1.0.0-instalare.zip
--rw-r--r-- 1 root root      108 Dec 26 18:21 gelateria-da-michele-v1.0.0-instalare.zip.sha256
+-rw------- 1 root root      210 Dec 27 17:44 gelateria-da-michele-v1.1.0-TOKEN-INSTALARE.txt
+-rw-r--r-- 1 root root   991174 Dec 27 17:44 gelateria-da-michele-v1.1.0-actualizare.manifest.txt
+-rw-r--r-- 1 root root 13750750 Dec 27 17:44 gelateria-da-michele-v1.1.0-actualizare.zip
+-rw-r--r-- 1 root root      110 Dec 27 17:44 gelateria-da-michele-v1.1.0-actualizare.zip.sha256
+-rw-r--r-- 1 root root   991550 Dec 27 17:44 gelateria-da-michele-v1.1.0-instalare.manifest.txt
+-rw-r--r-- 1 root root 13760578 Dec 27 17:44 gelateria-da-michele-v1.1.0-instalare.zip
+-rw-r--r-- 1 root root      108 Dec 27 17:44 gelateria-da-michele-v1.1.0-instalare.zip.sha256
 
-Tokenul de instalare este în fișierul local: /tmp/claude-0/s/383238380492/scratchpad/proba2/dist/gelateria-da-michele-v1.0.0-TOKEN-INSTALARE.txt
+Tokenul de instalare este în fișierul local: /tmp/claude-0/s/383238380492/scratchpad/proba3/dist/gelateria-da-michele-v1.1.0-TOKEN-INSTALARE.txt
 (nu face parte din arhivă; în arhivă se află doar amprenta lui, în app-private/instalare/token.hash)
 
-$ bash -c cd '/tmp/claude-0/s/383238380492/scratchpad/proba2/dist' && sha256sum -c gelateria-da-michele-v1.0.0-instalare.zip.sha256 gelateria-da-michele-v1.0.0-actualizare.zip.sha256
-gelateria-da-michele-v1.0.0-instalare.zip: OK
-gelateria-da-michele-v1.0.0-actualizare.zip: OK
+$ bash -c cd '/tmp/claude-0/s/383238380492/scratchpad/proba3/dist' && sha256sum -c gelateria-da-michele-v1.1.0-instalare.zip.sha256 gelateria-da-michele-v1.1.0-actualizare.zip.sha256
+gelateria-da-michele-v1.1.0-instalare.zip: OK
+gelateria-da-michele-v1.1.0-actualizare.zip: OK
 
-$ bash -c cat '/tmp/claude-0/s/383238380492/scratchpad/proba2/dist/gelateria-da-michele-v1.0.0-instalare.zip.sha256'; wc -l '/tmp/claude-0/s/383238380492/scratchpad/proba2/dist/gelateria-da-michele-v1.0.0-instalare.manifest.txt'; head -n 4 '/tmp/claude-0/s/383238380492/scratchpad/proba2/dist/gelateria-da-michele-v1.0.0-instalare.manifest.txt'
-02090a509983f1337c4eff72cceb2bca8ab0b59fc470b9f59396e905260621a9  gelateria-da-michele-v1.0.0-instalare.zip
-7086 /tmp/claude-0/s/383238380492/scratchpad/proba2/dist/gelateria-da-michele-v1.0.0-instalare.manifest.txt
-# gelateria-da-michele-v1.0.0-instalare.zip — manifest de fișiere (SHA-256, cale)
+$ bash -c cat '/tmp/claude-0/s/383238380492/scratchpad/proba3/dist/gelateria-da-michele-v1.1.0-instalare.zip.sha256'; wc -l '/tmp/claude-0/s/383238380492/scratchpad/proba3/dist/gelateria-da-michele-v1.1.0-instalare.manifest.txt'; head -n 4 '/tmp/claude-0/s/383238380492/scratchpad/proba3/dist/gelateria-da-michele-v1.1.0-instalare.manifest.txt'
+dd1e3d764f4c2e57cf91079d2ea6a6dab07771cae54b708f584019004610a999  gelateria-da-michele-v1.1.0-instalare.zip
+7176 /tmp/claude-0/s/383238380492/scratchpad/proba3/dist/gelateria-da-michele-v1.1.0-instalare.manifest.txt
+# gelateria-da-michele-v1.1.0-instalare.zip — manifest de fișiere (SHA-256, cale)
 cc410325fbec9981f47b2b4c7cd4bd74f8776aa7de453feeb44d1711bbf7d8fe  app-private/.htaccess
-59854984853104df5c353e2f681a15fc7924742f9a2e468c29af248dce45ce03  app-private/VERSION
-c8411ea7e468eca6e59bb7c84f599341f55f1ca44893eb20a75daf2373ccbcd9  app-private/app/Admin/Menu.php
+1575e1af4a95f12f70b4ee6a6adce8160953d93ea17dc2611b90883ccc3ad3b8  app-private/VERSION
+5ad6d3ea2f881583c0ba7b73cbb9822a09f8e84a6350fdbe2722fff32824d460  app-private/app/Admin/Menu.php
 REZULTAT: REUȘIT — pachetul de instalare, suma SHA-256 și manifestul au fost produse

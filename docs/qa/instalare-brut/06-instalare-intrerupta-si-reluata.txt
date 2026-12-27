@@ -1,6 +1,6 @@
 --- Pachet de conținut SINTETIC (produs de testele uneltei de arhivare, tools/capture/test/output/package) încărcat în zona privată:
 
-$ bash -c ls '/tmp/claude-0/s/383238380492/scratchpad/proba2/home/gdmtest/app-private/storage/app/import/pachet-proba' && ls '/tmp/claude-0/s/383238380492/scratchpad/proba2/home/gdmtest/app-private/storage/app/import/pachet-proba/media' | wc -l
+$ bash -c ls '/tmp/claude-0/s/383238380492/scratchpad/proba3/home/gdmtest/app-private/storage/app/import/pachet-proba' && ls '/tmp/claude-0/s/383238380492/scratchpad/proba3/home/gdmtest/app-private/storage/app/import/pachet-proba/media' | wc -l
 checksums.json
 content.json
 media
@@ -39,7 +39,7 @@ Baza de date gdm_inst_a pe 127.0.0.1:3306 (utilizator gdm_inst)
 SMTP neconfigurat (mesajele se scriu în jurnalul privat)
 Administrator Administrator Probă <admin.proba@example.test>
 Import de conținut pachet-proba
-Versiunea aplicației 1.0.0
+Versiunea aplicației 1.1.0
 La pornire se scrie configurația privată (cu o cheie nouă a aplicației), apoi se creează tabelele în loturi. Dacă instalarea este întreruptă, redeschideți această pagină: se reia de unde a rămas.
 Pornește instalarea Înapoi
 
@@ -59,11 +59,12 @@ Tabele: 0001_01_01_000000_create_users_table — în așteptare
 Tabele: 2026_12_26_000100_create_access_and_locations — în așteptare
 Tabele: 2026_12_26_000200_create_inventory — în așteptare
 Tabele: 2026_12_26_000300_create_content_and_crm — în așteptare
+Tabele: 2026_12_27_000100_create_devices — în așteptare
 Date de bază (roluri, unități de măsură, locații și arome ca ciorne) — în așteptare
 Contul de administrator — în așteptare
 Importul de conținut — în așteptare
 Verificare finală și blocarea instalatorului — în așteptare
-Loturi rămase: 8. Pagina continuă automat; dacă se oprește, apăsați butonul.
+Loturi rămase: 9. Pagina continuă automat; dacă se oprește, apăsați butonul.
 Continuă
 POST actiune=lot → HTTP 303
 Configurația privată și cheia aplicației — finalizat
@@ -71,13 +72,14 @@ Tabele: 0001_01_01_000000_create_users_table — finalizat
 Tabele: 2026_12_26_000100_create_access_and_locations — în așteptare
 Tabele: 2026_12_26_000200_create_inventory — în așteptare
 Tabele: 2026_12_26_000300_create_content_and_crm — în așteptare
+Tabele: 2026_12_27_000100_create_devices — în așteptare
 Date de bază (roluri, unități de măsură, locații și arome ca ciorne) — în așteptare
 Contul de administrator — în așteptare
 Importul de conținut — în așteptare
 Verificare finală și blocarea instalatorului — în așteptare
-Loturi rămase: 7. Pagina continuă automat; dacă se oprește, apăsați butonul.
+Loturi rămase: 8. Pagina continuă automat; dacă se oprește, apăsați butonul.
 POST actiune=lot → HTTP 303
-Loturi rămase: 6. Pagina continuă automat; dacă se oprește, apăsați butonul.
+Loturi rămase: 7. Pagina continuă automat; dacă se oprește, apăsați butonul.
 
 --- ÎNTRERUPERE: serverul web este oprit forțat (kill -9) între loturi.
 
@@ -85,16 +87,17 @@ $ curl -s -o /dev/null -w GET /install.php → HTTP %{http_code} (server oprit)\
 GET /install.php → HTTP 000 (server oprit)
 Starea salvată în zona privată (instalare/stare.json; amprenta parolei ascunsă în raport):
 
-$ bash -c sed -e 's/\("hash": "\).*"/\1<amprentă bcrypt ascunsă>"/' '/tmp/claude-0/s/383238380492/scratchpad/proba2/home/gdmtest/app-private/instalare/stare.json'
+$ bash -c sed -e 's/\("hash": "\).*"/\1<amprentă bcrypt ascunsă>"/' '/tmp/claude-0/s/383238380492/scratchpad/proba3/home/gdmtest/app-private/instalare/stare.json'
 {
-    "versiune": "1.0.0",
-    "inceput_la": "2026-12-26T18:21:24+00:00",
+    "versiune": "1.1.0",
+    "inceput_la": "2026-12-27T17:44:44+00:00",
     "unitati": [
         "config",
         "migrare:0001_01_01_000000_create_users_table",
         "migrare:2026_12_26_000100_create_access_and_locations",
         "migrare:2026_12_26_000200_create_inventory",
         "migrare:2026_12_26_000300_create_content_and_crm",
+        "migrare:2026_12_27_000100_create_devices",
         "date-initiale",
         "administrator",
         "import",
@@ -147,14 +150,15 @@ Tabele: 0001_01_01_000000_create_users_table — finalizat
 Tabele: 2026_12_26_000100_create_access_and_locations — finalizat
 Tabele: 2026_12_26_000200_create_inventory — în așteptare
 Tabele: 2026_12_26_000300_create_content_and_crm — în așteptare
+Tabele: 2026_12_27_000100_create_devices — în așteptare
 Date de bază (roluri, unități de măsură, locații și arome ca ciorne) — în așteptare
 Contul de administrator — în așteptare
 Importul de conținut — în așteptare
 Verificare finală și blocarea instalatorului — în așteptare
-Loturi rămase: 6. Pagina continuă automat; dacă se oprește, apăsați butonul.
+Loturi rămase: 7. Pagina continuă automat; dacă se oprește, apăsați butonul.
 Continuă
 POST actiune=lot → HTTP 303
-Loturi rămase: 5. Pagina continuă automat; dacă se oprește, apăsați butonul.
+Loturi rămase: 6. Pagina continuă automat; dacă se oprește, apăsați butonul.
 
 --- ÎNTRERUPERE ÎN MIJLOCUL UNUI LOT (simulată): starea este marcată „în curs” pentru lotul 000300 și se creează manual
     două dintre tabelele lui (media, pages), ca și cum procesul PHP ar fi fost oprit după primele CREATE TABLE.
@@ -171,14 +175,18 @@ Tabele: 0001_01_01_000000_create_users_table — finalizat
 Tabele: 2026_12_26_000100_create_access_and_locations — finalizat
 Tabele: 2026_12_26_000200_create_inventory — finalizat
 Tabele: 2026_12_26_000300_create_content_and_crm — finalizat
+Tabele: 2026_12_27_000100_create_devices — în așteptare
 Date de bază (roluri, unități de măsură, locații și arome ca ciorne) — în așteptare
 Contul de administrator — în așteptare
 Importul de conținut — în așteptare
 Verificare finală și blocarea instalatorului — în așteptare
-Loturi rămase: 4. Pagina continuă automat; dacă se oprește, apăsați butonul.
+Loturi rămase: 5. Pagina continuă automat; dacă se oprește, apăsați butonul.
 Lotul 000300 este acum înregistrat complet în tabela migrations: da
 
 --- Restul loturilor, până la final:
+POST actiune=lot → HTTP 303
+Importul de conținut — în așteptare
+Loturi rămase: 4. Pagina continuă automat; dacă se oprește, apăsați butonul.
 POST actiune=lot → HTTP 303
 Importul de conținut — în așteptare
 Loturi rămase: 3. Pagina continuă automat; dacă se oprește, apăsați butonul.
@@ -200,8 +208,8 @@ Instalarea s-a încheiat. Instalatorul este acum blocat definitiv: orice nouă a
 Ce urmează
 Ștergeți fișierul install.php din rădăcina publică (File Manager). Este blocat, dar nu mai este necesar.
 Autentificați-vă în panou: http://127.0.0.1:8137/admin cu adresa admin.proba@example.test și parola aleasă. La prima intrare vi se cere activarea verificării în doi pași.
-Adăugați sarcina periodică în cPanel → Cron Jobs (la fiecare 5 minute): */5 * * * * /usr/bin/php /tmp/claude-0/s/383238380492/scratchpad/proba2/home/gdmtest/app-private/artisan gdm:cron >/dev/null 2>&1
+Adăugați sarcina periodică în cPanel → Cron Jobs (la fiecare 5 minute): */5 * * * * /usr/bin/php /tmp/claude-0/s/383238380492/scratchpad/proba3/home/gdmtest/app-private/artisan gdm:cron >/dev/null 2>&1
 Verificați după 10 minute fișierul privat storage/app/private/cron-ultima-rulare.json : trebuie să conțină data ultimei rulări.
 Faceți primul backup conform documentului „Proceduri de backup, restaurare și actualizare”.
-Rezumat: 47 tabele create (InnoDB, utf8mb4), versiunea 1.0.0. Un raport fără secrete a fost salvat în zona privată: instalare/raport-instalare.json .
+Rezumat: 50 tabele create (InnoDB, utf8mb4), versiunea 1.1.0. Un raport fără secrete a fost salvat în zona privată: instalare/raport-instalare.json .
 REZULTAT: REUȘIT — instalarea a fost întreruptă (kill -9 între loturi), reluată cu token și dusă la capăt; lotul întrerupt la mijloc (simulat) a fost curățat și reexecutat

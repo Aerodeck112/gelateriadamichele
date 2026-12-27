@@ -1,6 +1,6 @@
-Listarea completă a arhivei: 8127 intrări. Primul nivel:
+Listarea completă a arhivei: 8237 intrări. Primul nivel:
 
-$ bash -c cut -d/ -f1,2 '/tmp/claude-0/s/383238380492/scratchpad/proba2/listare.txt' | sort -u
+$ bash -c cut -d/ -f1,2 '/tmp/claude-0/s/383238380492/scratchpad/proba3/listare.txt' | sort -u
 CITESTE-MA.txt
 MANUAL-INSTALARE.md
 app-private/
@@ -36,7 +36,7 @@ Căutări în listarea arhivei (fiecare trebuie să întoarcă 0 potriviri):
   testele proiectului (tests/): 0 potriviri   [grep -E '^app-private/tests(/|$)']
   tools/ și docs/: 0 potriviri   [grep -E '^app-private/(tools|docs)(/|$)']
   phpunit și biblioteci de dezvoltare: 0 potriviri   [grep -E '(^|/)phpunit\.xml|^app-private/vendor/(phpunit|mockery|fakerphp|nunomaduro/collision|laravel/pint|laravel/pail)(/|$)']
-  DemoSeeder / factories: 0 potriviri   [grep -E 'DemoSeeder|^app-private/database/factories']
+  DemoSeeder / factories: 0 potriviri   [grep -E 'Demo[A-Za-z]*Seeder|^app-private/database/factories']
   backupuri și exporturi SQL: 0 potriviri   [grep -E '\.sql(\.gz)?$|\.tar(\.gz)?$|\.tgz$|\.bak$|backup']
   arhive în arhivă: 0 potriviri   [grep -E '\.(zip|7z|rar)$']
   jurnale: 0 potriviri   [grep -E '\.log$']
@@ -50,7 +50,7 @@ Notă: bibliotecile din vendor/ conțin propriile lor fișiere interne cu „tes
   intrări care conțin „/tests/” sau „/Tests/” sub app-private/vendor/: 0
 Conținutul fișierului token.hash din arhivă (doar amprenta):
 
-$ bash -c unzip -p '/tmp/claude-0/s/383238380492/scratchpad/proba2/dist/gelateria-da-michele-v1.0.0-instalare.zip' app-private/instalare/token.hash | sed 's/\(sha256:.\{12\}\).*/\1… (amprentă SHA-256, trunchiată în raport)/'
-sha256:e97e2fb17960… (amprentă SHA-256, trunchiată în raport)
+$ bash -c unzip -p '/tmp/claude-0/s/383238380492/scratchpad/proba3/dist/gelateria-da-michele-v1.1.0-instalare.zip' app-private/instalare/token.hash | sed 's/\(sha256:.\{12\}\).*/\1… (amprentă SHA-256, trunchiată în raport)/'
+sha256:fda24497619d… (amprentă SHA-256, trunchiată în raport)
 Tokenul în clar nu apare în niciun fișier din arhivă (căutare în conținutul dezarhivat).
 REZULTAT: REUȘIT — arhiva nu conține .env, teste, backupuri, media, jurnale sau tokenul în clar

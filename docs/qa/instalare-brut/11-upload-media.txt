@@ -1,24 +1,24 @@
-Director media public: /tmp/claude-0/s/383238380492/scratchpad/proba2/home/gdmtest/public_html/media (MEDIA_ROOT din .env)
+Director media public: /tmp/claude-0/s/383238380492/scratchpad/proba3/home/gdmtest/public_html/media (MEDIA_ROOT din .env)
 
-$ bash -c ls -la '/tmp/claude-0/s/383238380492/scratchpad/proba2/home/gdmtest/public_html/media'; cat '/tmp/claude-0/s/383238380492/scratchpad/proba2/home/gdmtest/public_html/media/.htaccess'
+$ bash -c ls -la '/tmp/claude-0/s/383238380492/scratchpad/proba3/home/gdmtest/public_html/media'; cat '/tmp/claude-0/s/383238380492/scratchpad/proba3/home/gdmtest/public_html/media/.htaccess'
 total 68
-drwxr-xr-x 16 root root 4096 Dec 26 18:21 .
-drwxr-xr-x  4 root root 4096 Dec 26 18:21 ..
--rw-r--r--  1 root root  550 Dec 26 18:21 .htaccess
-drwxr-xr-x  2 root root 4096 Dec 26 18:21 33
-drwxr-xr-x  2 root root 4096 Dec 26 18:21 71
-drwxr-xr-x  2 root root 4096 Dec 26 18:21 79
-drwxr-xr-x  2 root root 4096 Dec 26 18:21 80
-drwxr-xr-x  2 root root 4096 Dec 26 18:21 82
-drwxr-xr-x  2 root root 4096 Dec 26 18:21 9d
-drwxr-xr-x  2 root root 4096 Dec 26 18:21 a5
-drwxr-xr-x  2 root root 4096 Dec 26 18:21 cc
-drwxr-xr-x  2 root root 4096 Dec 26 18:21 d7
-drwxr-xr-x  2 root root 4096 Dec 26 18:21 db
-drwxr-xr-x  2 root root 4096 Dec 26 18:21 e6
-drwxr-xr-x  2 root root 4096 Dec 26 18:21 eb
-drwxr-xr-x  2 root root 4096 Dec 26 18:21 f3
-drwxr-xr-x  2 root root 4096 Dec 26 18:21 fa
+drwxr-xr-x 16 root root 4096 Dec 27 17:44 .
+drwxr-xr-x  4 root root 4096 Dec 27 17:44 ..
+-rw-r--r--  1 root root  550 Dec 27 17:44 .htaccess
+drwxr-xr-x  2 root root 4096 Dec 27 17:44 33
+drwxr-xr-x  2 root root 4096 Dec 27 17:44 71
+drwxr-xr-x  2 root root 4096 Dec 27 17:44 79
+drwxr-xr-x  2 root root 4096 Dec 27 17:44 80
+drwxr-xr-x  2 root root 4096 Dec 27 17:44 82
+drwxr-xr-x  2 root root 4096 Dec 27 17:44 9d
+drwxr-xr-x  2 root root 4096 Dec 27 17:44 a5
+drwxr-xr-x  2 root root 4096 Dec 27 17:44 cc
+drwxr-xr-x  2 root root 4096 Dec 27 17:44 d7
+drwxr-xr-x  2 root root 4096 Dec 27 17:44 db
+drwxr-xr-x  2 root root 4096 Dec 27 17:44 e6
+drwxr-xr-x  2 root root 4096 Dec 27 17:44 eb
+drwxr-xr-x  2 root root 4096 Dec 27 17:44 f3
+drwxr-xr-x  2 root root 4096 Dec 27 17:44 fa
 # Fișiere media: doar conținut static. Niciun script nu se execută din acest director.
 Options -Indexes -ExecCGI
 <IfModule mod_php.c>
@@ -37,79 +37,97 @@ Options -Indexes -ExecCGI
 
 --- Încărcare prin serviciul aplicației (MediaService::store), același cod folosit de panou:
 
-$ php /tmp/claude-0/s/383238380492/scratchpad/proba2/app.php /tmp/claude-0/s/383238380492/scratchpad/proba2/home/gdmtest/app-private $m = app(App\Domain\Content\Services\MediaService::class)->store($argv[3], "proba.png", ["alt" => "Imagine de probă"]); echo $m->path, " | ", $m->mime, " | ", $m->bytes, " octeți | variante: ", count($m->variants ?? []), PHP_EOL; /tmp/claude-0/s/383238380492/scratchpad/proba2/proba.png
-47/47bcbfedd0be89b6cf7c3a9b028c3475c88c6bf81330d9253734aa3be7a7bef5.png | image/png | 2291 octeți | variante: 2
+$ php /tmp/claude-0/s/383238380492/scratchpad/proba3/app.php /tmp/claude-0/s/383238380492/scratchpad/proba3/home/gdmtest/app-private $m = app(App\Domain\Content\Services\MediaService::class)->store($argv[3], "proba.png", ["alt" => "Imagine de probă"]); echo $m->path, " | ", $m->mime, " | ", $m->bytes, " octeți | variante: ", count($m->variants ?? []), PHP_EOL; /tmp/claude-0/s/383238380492/scratchpad/proba3/proba.png
+47/47bcbfedd0be89b6cf7c3a9b028c3475c88c6bf81330d9253734aa3be7a7bef5.png | image/png | 2291 octeți | variante: 3
 
-$ bash -c find '/tmp/claude-0/s/383238380492/scratchpad/proba2/home/gdmtest/public_html/media' -type f | sort
-/tmp/claude-0/s/383238380492/scratchpad/proba2/home/gdmtest/public_html/media/.htaccess
-/tmp/claude-0/s/383238380492/scratchpad/proba2/home/gdmtest/public_html/media/33/33ade60f14be2a4d5862a5fd0cfd21b8acbc8a1964a1687f03473de8d3f3f955-480.jpg
-/tmp/claude-0/s/383238380492/scratchpad/proba2/home/gdmtest/public_html/media/33/33ade60f14be2a4d5862a5fd0cfd21b8acbc8a1964a1687f03473de8d3f3f955-480.webp
-/tmp/claude-0/s/383238380492/scratchpad/proba2/home/gdmtest/public_html/media/33/33ade60f14be2a4d5862a5fd0cfd21b8acbc8a1964a1687f03473de8d3f3f955-500.jpg
-/tmp/claude-0/s/383238380492/scratchpad/proba2/home/gdmtest/public_html/media/33/33ade60f14be2a4d5862a5fd0cfd21b8acbc8a1964a1687f03473de8d3f3f955-500.webp
-/tmp/claude-0/s/383238380492/scratchpad/proba2/home/gdmtest/public_html/media/33/33ade60f14be2a4d5862a5fd0cfd21b8acbc8a1964a1687f03473de8d3f3f955.jpg
-/tmp/claude-0/s/383238380492/scratchpad/proba2/home/gdmtest/public_html/media/47/47bcbfedd0be89b6cf7c3a9b028c3475c88c6bf81330d9253734aa3be7a7bef5-480.webp
-/tmp/claude-0/s/383238380492/scratchpad/proba2/home/gdmtest/public_html/media/47/47bcbfedd0be89b6cf7c3a9b028c3475c88c6bf81330d9253734aa3be7a7bef5-640.webp
-/tmp/claude-0/s/383238380492/scratchpad/proba2/home/gdmtest/public_html/media/47/47bcbfedd0be89b6cf7c3a9b028c3475c88c6bf81330d9253734aa3be7a7bef5.png
-/tmp/claude-0/s/383238380492/scratchpad/proba2/home/gdmtest/public_html/media/71/718f1bfb85f50ed9aecb1fb850b555629536014e6a1e17e06202a8eeec43f3b9-480.jpg
-/tmp/claude-0/s/383238380492/scratchpad/proba2/home/gdmtest/public_html/media/71/718f1bfb85f50ed9aecb1fb850b555629536014e6a1e17e06202a8eeec43f3b9-480.webp
-/tmp/claude-0/s/383238380492/scratchpad/proba2/home/gdmtest/public_html/media/71/718f1bfb85f50ed9aecb1fb850b555629536014e6a1e17e06202a8eeec43f3b9-500.jpg
-/tmp/claude-0/s/383238380492/scratchpad/proba2/home/gdmtest/public_html/media/71/718f1bfb85f50ed9aecb1fb850b555629536014e6a1e17e06202a8eeec43f3b9-500.webp
-/tmp/claude-0/s/383238380492/scratchpad/proba2/home/gdmtest/public_html/media/71/718f1bfb85f50ed9aecb1fb850b555629536014e6a1e17e06202a8eeec43f3b9.jpg
-/tmp/claude-0/s/383238380492/scratchpad/proba2/home/gdmtest/public_html/media/79/79370862c6cb54e96ed3125464c11e4ce3e8b08fb5048723695b6b9e9728d701.pdf
-/tmp/claude-0/s/383238380492/scratchpad/proba2/home/gdmtest/public_html/media/80/804b2fa590d7bb7af8142860e2c37becc5bf458cb0991708be64f30463c384fc-480.jpg
-/tmp/claude-0/s/383238380492/scratchpad/proba2/home/gdmtest/public_html/media/80/804b2fa590d7bb7af8142860e2c37becc5bf458cb0991708be64f30463c384fc-480.webp
-/tmp/claude-0/s/383238380492/scratchpad/proba2/home/gdmtest/public_html/media/80/804b2fa590d7bb7af8142860e2c37becc5bf458cb0991708be64f30463c384fc-640.jpg
-/tmp/claude-0/s/383238380492/scratchpad/proba2/home/gdmtest/public_html/media/80/804b2fa590d7bb7af8142860e2c37becc5bf458cb0991708be64f30463c384fc-640.webp
-/tmp/claude-0/s/383238380492/scratchpad/proba2/home/gdmtest/public_html/media/80/804b2fa590d7bb7af8142860e2c37becc5bf458cb0991708be64f30463c384fc.webp
-/tmp/claude-0/s/383238380492/scratchpad/proba2/home/gdmtest/public_html/media/82/82e7d6886a43a34aacf3389f50d72887b78d10a42a2e00cd23e7f1f9ade50499-480.jpg
-/tmp/claude-0/s/383238380492/scratchpad/proba2/home/gdmtest/public_html/media/82/82e7d6886a43a34aacf3389f50d72887b78d10a42a2e00cd23e7f1f9ade50499-480.webp
-/tmp/claude-0/s/383238380492/scratchpad/proba2/home/gdmtest/public_html/media/82/82e7d6886a43a34aacf3389f50d72887b78d10a42a2e00cd23e7f1f9ade50499-640.jpg
-/tmp/claude-0/s/383238380492/scratchpad/proba2/home/gdmtest/public_html/media/82/82e7d6886a43a34aacf3389f50d72887b78d10a42a2e00cd23e7f1f9ade50499-640.webp
-/tmp/claude-0/s/383238380492/scratchpad/proba2/home/gdmtest/public_html/media/82/82e7d6886a43a34aacf3389f50d72887b78d10a42a2e00cd23e7f1f9ade50499.jpg
-/tmp/claude-0/s/383238380492/scratchpad/proba2/home/gdmtest/public_html/media/9d/9d9e9477b242b82c99ed2bdcfef7b28fe84d53c54a9f426eca1ff7ad2bdf81a5-1200.jpg
-/tmp/claude-0/s/383238380492/scratchpad/proba2/home/gdmtest/public_html/media/9d/9d9e9477b242b82c99ed2bdcfef7b28fe84d53c54a9f426eca1ff7ad2bdf81a5-1200.webp
-/tmp/claude-0/s/383238380492/scratchpad/proba2/home/gdmtest/public_html/media/9d/9d9e9477b242b82c99ed2bdcfef7b28fe84d53c54a9f426eca1ff7ad2bdf81a5-480.jpg
-/tmp/claude-0/s/383238380492/scratchpad/proba2/home/gdmtest/public_html/media/9d/9d9e9477b242b82c99ed2bdcfef7b28fe84d53c54a9f426eca1ff7ad2bdf81a5-480.webp
-/tmp/claude-0/s/383238380492/scratchpad/proba2/home/gdmtest/public_html/media/9d/9d9e9477b242b82c99ed2bdcfef7b28fe84d53c54a9f426eca1ff7ad2bdf81a5-960.jpg
-/tmp/claude-0/s/383238380492/scratchpad/proba2/home/gdmtest/public_html/media/9d/9d9e9477b242b82c99ed2bdcfef7b28fe84d53c54a9f426eca1ff7ad2bdf81a5-960.webp
-/tmp/claude-0/s/383238380492/scratchpad/proba2/home/gdmtest/public_html/media/9d/9d9e9477b242b82c99ed2bdcfef7b28fe84d53c54a9f426eca1ff7ad2bdf81a5.jpg
-/tmp/claude-0/s/383238380492/scratchpad/proba2/home/gdmtest/public_html/media/a5/a5eaf1be5577740b093aa780b5f76a3b50ba03a714c49c90e82f02844a37dd0d-1000.jpg
-/tmp/claude-0/s/383238380492/scratchpad/proba2/home/gdmtest/public_html/media/a5/a5eaf1be5577740b093aa780b5f76a3b50ba03a714c49c90e82f02844a37dd0d-1000.webp
-/tmp/claude-0/s/383238380492/scratchpad/proba2/home/gdmtest/public_html/media/a5/a5eaf1be5577740b093aa780b5f76a3b50ba03a714c49c90e82f02844a37dd0d-480.jpg
-/tmp/claude-0/s/383238380492/scratchpad/proba2/home/gdmtest/public_html/media/a5/a5eaf1be5577740b093aa780b5f76a3b50ba03a714c49c90e82f02844a37dd0d-480.webp
-/tmp/claude-0/s/383238380492/scratchpad/proba2/home/gdmtest/public_html/media/a5/a5eaf1be5577740b093aa780b5f76a3b50ba03a714c49c90e82f02844a37dd0d-960.jpg
-/tmp/claude-0/s/383238380492/scratchpad/proba2/home/gdmtest/public_html/media/a5/a5eaf1be5577740b093aa780b5f76a3b50ba03a714c49c90e82f02844a37dd0d-960.webp
-/tmp/claude-0/s/383238380492/scratchpad/proba2/home/gdmtest/public_html/media/a5/a5eaf1be5577740b093aa780b5f76a3b50ba03a714c49c90e82f02844a37dd0d.jpg
-/tmp/claude-0/s/383238380492/scratchpad/proba2/home/gdmtest/public_html/media/cc/cc8c3c0b0e8a6d144b7909de689133b671eef3aaa9d9ac75fabd4de41e031061.svg
-/tmp/claude-0/s/383238380492/scratchpad/proba2/home/gdmtest/public_html/media/d7/d7578e97a8bb3fb17c2fce89238fe524ca96fa4dcd5657bccad56e9744ab0263-1600.jpg
-/tmp/claude-0/s/383238380492/scratchpad/proba2/home/gdmtest/public_html/media/d7/d7578e97a8bb3fb17c2fce89238fe524ca96fa4dcd5657bccad56e9744ab0263-1600.webp
-/tmp/claude-0/s/383238380492/scratchpad/proba2/home/gdmtest/public_html/media/d7/d7578e97a8bb3fb17c2fce89238fe524ca96fa4dcd5657bccad56e9744ab0263-480.jpg
-/tmp/claude-0/s/383238380492/scratchpad/proba2/home/gdmtest/public_html/media/d7/d7578e97a8bb3fb17c2fce89238fe524ca96fa4dcd5657bccad56e9744ab0263-480.webp
-/tmp/claude-0/s/383238380492/scratchpad/proba2/home/gdmtest/public_html/media/d7/d7578e97a8bb3fb17c2fce89238fe524ca96fa4dcd5657bccad56e9744ab0263-960.jpg
-/tmp/claude-0/s/383238380492/scratchpad/proba2/home/gdmtest/public_html/media/d7/d7578e97a8bb3fb17c2fce89238fe524ca96fa4dcd5657bccad56e9744ab0263-960.webp
-/tmp/claude-0/s/383238380492/scratchpad/proba2/home/gdmtest/public_html/media/d7/d7578e97a8bb3fb17c2fce89238fe524ca96fa4dcd5657bccad56e9744ab0263.jpg
-/tmp/claude-0/s/383238380492/scratchpad/proba2/home/gdmtest/public_html/media/db/dbf309fbd79f7869f089bd722ec7d654690e1d3d9625775c5c3c1f72648ddc55-480.webp
-/tmp/claude-0/s/383238380492/scratchpad/proba2/home/gdmtest/public_html/media/db/dbf309fbd79f7869f089bd722ec7d654690e1d3d9625775c5c3c1f72648ddc55-800.webp
-/tmp/claude-0/s/383238380492/scratchpad/proba2/home/gdmtest/public_html/media/db/dbf309fbd79f7869f089bd722ec7d654690e1d3d9625775c5c3c1f72648ddc55.png
-/tmp/claude-0/s/383238380492/scratchpad/proba2/home/gdmtest/public_html/media/e6/e67316df58fba5d1ee47b15b441662a79e8d1b35c7ecd5e327c8c32030a04bee-480.jpg
-/tmp/claude-0/s/383238380492/scratchpad/proba2/home/gdmtest/public_html/media/e6/e67316df58fba5d1ee47b15b441662a79e8d1b35c7ecd5e327c8c32030a04bee-480.webp
-/tmp/claude-0/s/383238380492/scratchpad/proba2/home/gdmtest/public_html/media/e6/e67316df58fba5d1ee47b15b441662a79e8d1b35c7ecd5e327c8c32030a04bee-600.jpg
-/tmp/claude-0/s/383238380492/scratchpad/proba2/home/gdmtest/public_html/media/e6/e67316df58fba5d1ee47b15b441662a79e8d1b35c7ecd5e327c8c32030a04bee-600.webp
-/tmp/claude-0/s/383238380492/scratchpad/proba2/home/gdmtest/public_html/media/e6/e67316df58fba5d1ee47b15b441662a79e8d1b35c7ecd5e327c8c32030a04bee.webp
-/tmp/claude-0/s/383238380492/scratchpad/proba2/home/gdmtest/public_html/media/e6/e68e659971ef5b10fea52673033d03e7fd21f4bfbb33195146cdc5d7958559bb-320.webp
-/tmp/claude-0/s/383238380492/scratchpad/proba2/home/gdmtest/public_html/media/e6/e68e659971ef5b10fea52673033d03e7fd21f4bfbb33195146cdc5d7958559bb.png
-/tmp/claude-0/s/383238380492/scratchpad/proba2/home/gdmtest/public_html/media/eb/ebeaa6308b999136c51086c685faa679b6e52706e47368232d352862acfd2b83.svg
-/tmp/claude-0/s/383238380492/scratchpad/proba2/home/gdmtest/public_html/media/f3/f3f78c91a2edd6c212a1e37ab05590d2ddd0cb45df74b95076ff51dc32fe1686-32.webp
-/tmp/claude-0/s/383238380492/scratchpad/proba2/home/gdmtest/public_html/media/f3/f3f78c91a2edd6c212a1e37ab05590d2ddd0cb45df74b95076ff51dc32fe1686.png
-/tmp/claude-0/s/383238380492/scratchpad/proba2/home/gdmtest/public_html/media/fa/fa121f55bc352c0a180eb9ed83a0e14d21cd4a5a92c7946cf630729346af04a9-120.webp
-/tmp/claude-0/s/383238380492/scratchpad/proba2/home/gdmtest/public_html/media/fa/fa121f55bc352c0a180eb9ed83a0e14d21cd4a5a92c7946cf630729346af04a9.png
+$ bash -c find '/tmp/claude-0/s/383238380492/scratchpad/proba3/home/gdmtest/public_html/media' -type f | sort
+/tmp/claude-0/s/383238380492/scratchpad/proba3/home/gdmtest/public_html/media/.htaccess
+/tmp/claude-0/s/383238380492/scratchpad/proba3/home/gdmtest/public_html/media/33/33ade60f14be2a4d5862a5fd0cfd21b8acbc8a1964a1687f03473de8d3f3f955-320.jpg
+/tmp/claude-0/s/383238380492/scratchpad/proba3/home/gdmtest/public_html/media/33/33ade60f14be2a4d5862a5fd0cfd21b8acbc8a1964a1687f03473de8d3f3f955-320.webp
+/tmp/claude-0/s/383238380492/scratchpad/proba3/home/gdmtest/public_html/media/33/33ade60f14be2a4d5862a5fd0cfd21b8acbc8a1964a1687f03473de8d3f3f955-480.jpg
+/tmp/claude-0/s/383238380492/scratchpad/proba3/home/gdmtest/public_html/media/33/33ade60f14be2a4d5862a5fd0cfd21b8acbc8a1964a1687f03473de8d3f3f955-480.webp
+/tmp/claude-0/s/383238380492/scratchpad/proba3/home/gdmtest/public_html/media/33/33ade60f14be2a4d5862a5fd0cfd21b8acbc8a1964a1687f03473de8d3f3f955-500.jpg
+/tmp/claude-0/s/383238380492/scratchpad/proba3/home/gdmtest/public_html/media/33/33ade60f14be2a4d5862a5fd0cfd21b8acbc8a1964a1687f03473de8d3f3f955-500.webp
+/tmp/claude-0/s/383238380492/scratchpad/proba3/home/gdmtest/public_html/media/33/33ade60f14be2a4d5862a5fd0cfd21b8acbc8a1964a1687f03473de8d3f3f955.jpg
+/tmp/claude-0/s/383238380492/scratchpad/proba3/home/gdmtest/public_html/media/47/47bcbfedd0be89b6cf7c3a9b028c3475c88c6bf81330d9253734aa3be7a7bef5-320.webp
+/tmp/claude-0/s/383238380492/scratchpad/proba3/home/gdmtest/public_html/media/47/47bcbfedd0be89b6cf7c3a9b028c3475c88c6bf81330d9253734aa3be7a7bef5-480.webp
+/tmp/claude-0/s/383238380492/scratchpad/proba3/home/gdmtest/public_html/media/47/47bcbfedd0be89b6cf7c3a9b028c3475c88c6bf81330d9253734aa3be7a7bef5-640.webp
+/tmp/claude-0/s/383238380492/scratchpad/proba3/home/gdmtest/public_html/media/47/47bcbfedd0be89b6cf7c3a9b028c3475c88c6bf81330d9253734aa3be7a7bef5.png
+/tmp/claude-0/s/383238380492/scratchpad/proba3/home/gdmtest/public_html/media/71/718f1bfb85f50ed9aecb1fb850b555629536014e6a1e17e06202a8eeec43f3b9-320.jpg
+/tmp/claude-0/s/383238380492/scratchpad/proba3/home/gdmtest/public_html/media/71/718f1bfb85f50ed9aecb1fb850b555629536014e6a1e17e06202a8eeec43f3b9-320.webp
+/tmp/claude-0/s/383238380492/scratchpad/proba3/home/gdmtest/public_html/media/71/718f1bfb85f50ed9aecb1fb850b555629536014e6a1e17e06202a8eeec43f3b9-480.jpg
+/tmp/claude-0/s/383238380492/scratchpad/proba3/home/gdmtest/public_html/media/71/718f1bfb85f50ed9aecb1fb850b555629536014e6a1e17e06202a8eeec43f3b9-480.webp
+/tmp/claude-0/s/383238380492/scratchpad/proba3/home/gdmtest/public_html/media/71/718f1bfb85f50ed9aecb1fb850b555629536014e6a1e17e06202a8eeec43f3b9-500.jpg
+/tmp/claude-0/s/383238380492/scratchpad/proba3/home/gdmtest/public_html/media/71/718f1bfb85f50ed9aecb1fb850b555629536014e6a1e17e06202a8eeec43f3b9-500.webp
+/tmp/claude-0/s/383238380492/scratchpad/proba3/home/gdmtest/public_html/media/71/718f1bfb85f50ed9aecb1fb850b555629536014e6a1e17e06202a8eeec43f3b9.jpg
+/tmp/claude-0/s/383238380492/scratchpad/proba3/home/gdmtest/public_html/media/79/79370862c6cb54e96ed3125464c11e4ce3e8b08fb5048723695b6b9e9728d701.pdf
+/tmp/claude-0/s/383238380492/scratchpad/proba3/home/gdmtest/public_html/media/80/804b2fa590d7bb7af8142860e2c37becc5bf458cb0991708be64f30463c384fc-320.jpg
+/tmp/claude-0/s/383238380492/scratchpad/proba3/home/gdmtest/public_html/media/80/804b2fa590d7bb7af8142860e2c37becc5bf458cb0991708be64f30463c384fc-320.webp
+/tmp/claude-0/s/383238380492/scratchpad/proba3/home/gdmtest/public_html/media/80/804b2fa590d7bb7af8142860e2c37becc5bf458cb0991708be64f30463c384fc-480.jpg
+/tmp/claude-0/s/383238380492/scratchpad/proba3/home/gdmtest/public_html/media/80/804b2fa590d7bb7af8142860e2c37becc5bf458cb0991708be64f30463c384fc-480.webp
+/tmp/claude-0/s/383238380492/scratchpad/proba3/home/gdmtest/public_html/media/80/804b2fa590d7bb7af8142860e2c37becc5bf458cb0991708be64f30463c384fc-640.jpg
+/tmp/claude-0/s/383238380492/scratchpad/proba3/home/gdmtest/public_html/media/80/804b2fa590d7bb7af8142860e2c37becc5bf458cb0991708be64f30463c384fc-640.webp
+/tmp/claude-0/s/383238380492/scratchpad/proba3/home/gdmtest/public_html/media/80/804b2fa590d7bb7af8142860e2c37becc5bf458cb0991708be64f30463c384fc.webp
+/tmp/claude-0/s/383238380492/scratchpad/proba3/home/gdmtest/public_html/media/82/82e7d6886a43a34aacf3389f50d72887b78d10a42a2e00cd23e7f1f9ade50499-320.jpg
+/tmp/claude-0/s/383238380492/scratchpad/proba3/home/gdmtest/public_html/media/82/82e7d6886a43a34aacf3389f50d72887b78d10a42a2e00cd23e7f1f9ade50499-320.webp
+/tmp/claude-0/s/383238380492/scratchpad/proba3/home/gdmtest/public_html/media/82/82e7d6886a43a34aacf3389f50d72887b78d10a42a2e00cd23e7f1f9ade50499-480.jpg
+/tmp/claude-0/s/383238380492/scratchpad/proba3/home/gdmtest/public_html/media/82/82e7d6886a43a34aacf3389f50d72887b78d10a42a2e00cd23e7f1f9ade50499-480.webp
+/tmp/claude-0/s/383238380492/scratchpad/proba3/home/gdmtest/public_html/media/82/82e7d6886a43a34aacf3389f50d72887b78d10a42a2e00cd23e7f1f9ade50499-640.jpg
+/tmp/claude-0/s/383238380492/scratchpad/proba3/home/gdmtest/public_html/media/82/82e7d6886a43a34aacf3389f50d72887b78d10a42a2e00cd23e7f1f9ade50499-640.webp
+/tmp/claude-0/s/383238380492/scratchpad/proba3/home/gdmtest/public_html/media/82/82e7d6886a43a34aacf3389f50d72887b78d10a42a2e00cd23e7f1f9ade50499.jpg
+/tmp/claude-0/s/383238380492/scratchpad/proba3/home/gdmtest/public_html/media/9d/9d9e9477b242b82c99ed2bdcfef7b28fe84d53c54a9f426eca1ff7ad2bdf81a5-1200.jpg
+/tmp/claude-0/s/383238380492/scratchpad/proba3/home/gdmtest/public_html/media/9d/9d9e9477b242b82c99ed2bdcfef7b28fe84d53c54a9f426eca1ff7ad2bdf81a5-1200.webp
+/tmp/claude-0/s/383238380492/scratchpad/proba3/home/gdmtest/public_html/media/9d/9d9e9477b242b82c99ed2bdcfef7b28fe84d53c54a9f426eca1ff7ad2bdf81a5-320.jpg
+/tmp/claude-0/s/383238380492/scratchpad/proba3/home/gdmtest/public_html/media/9d/9d9e9477b242b82c99ed2bdcfef7b28fe84d53c54a9f426eca1ff7ad2bdf81a5-320.webp
+/tmp/claude-0/s/383238380492/scratchpad/proba3/home/gdmtest/public_html/media/9d/9d9e9477b242b82c99ed2bdcfef7b28fe84d53c54a9f426eca1ff7ad2bdf81a5-480.jpg
+/tmp/claude-0/s/383238380492/scratchpad/proba3/home/gdmtest/public_html/media/9d/9d9e9477b242b82c99ed2bdcfef7b28fe84d53c54a9f426eca1ff7ad2bdf81a5-480.webp
+/tmp/claude-0/s/383238380492/scratchpad/proba3/home/gdmtest/public_html/media/9d/9d9e9477b242b82c99ed2bdcfef7b28fe84d53c54a9f426eca1ff7ad2bdf81a5-960.jpg
+/tmp/claude-0/s/383238380492/scratchpad/proba3/home/gdmtest/public_html/media/9d/9d9e9477b242b82c99ed2bdcfef7b28fe84d53c54a9f426eca1ff7ad2bdf81a5-960.webp
+/tmp/claude-0/s/383238380492/scratchpad/proba3/home/gdmtest/public_html/media/9d/9d9e9477b242b82c99ed2bdcfef7b28fe84d53c54a9f426eca1ff7ad2bdf81a5.jpg
+/tmp/claude-0/s/383238380492/scratchpad/proba3/home/gdmtest/public_html/media/a5/a5eaf1be5577740b093aa780b5f76a3b50ba03a714c49c90e82f02844a37dd0d-1000.jpg
+/tmp/claude-0/s/383238380492/scratchpad/proba3/home/gdmtest/public_html/media/a5/a5eaf1be5577740b093aa780b5f76a3b50ba03a714c49c90e82f02844a37dd0d-1000.webp
+/tmp/claude-0/s/383238380492/scratchpad/proba3/home/gdmtest/public_html/media/a5/a5eaf1be5577740b093aa780b5f76a3b50ba03a714c49c90e82f02844a37dd0d-320.jpg
+/tmp/claude-0/s/383238380492/scratchpad/proba3/home/gdmtest/public_html/media/a5/a5eaf1be5577740b093aa780b5f76a3b50ba03a714c49c90e82f02844a37dd0d-320.webp
+/tmp/claude-0/s/383238380492/scratchpad/proba3/home/gdmtest/public_html/media/a5/a5eaf1be5577740b093aa780b5f76a3b50ba03a714c49c90e82f02844a37dd0d-480.jpg
+/tmp/claude-0/s/383238380492/scratchpad/proba3/home/gdmtest/public_html/media/a5/a5eaf1be5577740b093aa780b5f76a3b50ba03a714c49c90e82f02844a37dd0d-480.webp
+/tmp/claude-0/s/383238380492/scratchpad/proba3/home/gdmtest/public_html/media/a5/a5eaf1be5577740b093aa780b5f76a3b50ba03a714c49c90e82f02844a37dd0d-960.jpg
+/tmp/claude-0/s/383238380492/scratchpad/proba3/home/gdmtest/public_html/media/a5/a5eaf1be5577740b093aa780b5f76a3b50ba03a714c49c90e82f02844a37dd0d-960.webp
+/tmp/claude-0/s/383238380492/scratchpad/proba3/home/gdmtest/public_html/media/a5/a5eaf1be5577740b093aa780b5f76a3b50ba03a714c49c90e82f02844a37dd0d.jpg
+/tmp/claude-0/s/383238380492/scratchpad/proba3/home/gdmtest/public_html/media/cc/cc8c3c0b0e8a6d144b7909de689133b671eef3aaa9d9ac75fabd4de41e031061.svg
+/tmp/claude-0/s/383238380492/scratchpad/proba3/home/gdmtest/public_html/media/d7/d7578e97a8bb3fb17c2fce89238fe524ca96fa4dcd5657bccad56e9744ab0263-1600.jpg
+/tmp/claude-0/s/383238380492/scratchpad/proba3/home/gdmtest/public_html/media/d7/d7578e97a8bb3fb17c2fce89238fe524ca96fa4dcd5657bccad56e9744ab0263-1600.webp
+/tmp/claude-0/s/383238380492/scratchpad/proba3/home/gdmtest/public_html/media/d7/d7578e97a8bb3fb17c2fce89238fe524ca96fa4dcd5657bccad56e9744ab0263-320.jpg
+/tmp/claude-0/s/383238380492/scratchpad/proba3/home/gdmtest/public_html/media/d7/d7578e97a8bb3fb17c2fce89238fe524ca96fa4dcd5657bccad56e9744ab0263-320.webp
+/tmp/claude-0/s/383238380492/scratchpad/proba3/home/gdmtest/public_html/media/d7/d7578e97a8bb3fb17c2fce89238fe524ca96fa4dcd5657bccad56e9744ab0263-480.jpg
+/tmp/claude-0/s/383238380492/scratchpad/proba3/home/gdmtest/public_html/media/d7/d7578e97a8bb3fb17c2fce89238fe524ca96fa4dcd5657bccad56e9744ab0263-480.webp
+/tmp/claude-0/s/383238380492/scratchpad/proba3/home/gdmtest/public_html/media/d7/d7578e97a8bb3fb17c2fce89238fe524ca96fa4dcd5657bccad56e9744ab0263-960.jpg
+/tmp/claude-0/s/383238380492/scratchpad/proba3/home/gdmtest/public_html/media/d7/d7578e97a8bb3fb17c2fce89238fe524ca96fa4dcd5657bccad56e9744ab0263-960.webp
+/tmp/claude-0/s/383238380492/scratchpad/proba3/home/gdmtest/public_html/media/d7/d7578e97a8bb3fb17c2fce89238fe524ca96fa4dcd5657bccad56e9744ab0263.jpg
+/tmp/claude-0/s/383238380492/scratchpad/proba3/home/gdmtest/public_html/media/db/dbf309fbd79f7869f089bd722ec7d654690e1d3d9625775c5c3c1f72648ddc55-320.webp
+/tmp/claude-0/s/383238380492/scratchpad/proba3/home/gdmtest/public_html/media/db/dbf309fbd79f7869f089bd722ec7d654690e1d3d9625775c5c3c1f72648ddc55-480.webp
+/tmp/claude-0/s/383238380492/scratchpad/proba3/home/gdmtest/public_html/media/db/dbf309fbd79f7869f089bd722ec7d654690e1d3d9625775c5c3c1f72648ddc55-800.webp
+/tmp/claude-0/s/383238380492/scratchpad/proba3/home/gdmtest/public_html/media/db/dbf309fbd79f7869f089bd722ec7d654690e1d3d9625775c5c3c1f72648ddc55.png
+/tmp/claude-0/s/383238380492/scratchpad/proba3/home/gdmtest/public_html/media/e6/e67316df58fba5d1ee47b15b441662a79e8d1b35c7ecd5e327c8c32030a04bee-320.jpg
+/tmp/claude-0/s/383238380492/scratchpad/proba3/home/gdmtest/public_html/media/e6/e67316df58fba5d1ee47b15b441662a79e8d1b35c7ecd5e327c8c32030a04bee-320.webp
+/tmp/claude-0/s/383238380492/scratchpad/proba3/home/gdmtest/public_html/media/e6/e67316df58fba5d1ee47b15b441662a79e8d1b35c7ecd5e327c8c32030a04bee-480.jpg
+/tmp/claude-0/s/383238380492/scratchpad/proba3/home/gdmtest/public_html/media/e6/e67316df58fba5d1ee47b15b441662a79e8d1b35c7ecd5e327c8c32030a04bee-480.webp
+/tmp/claude-0/s/383238380492/scratchpad/proba3/home/gdmtest/public_html/media/e6/e67316df58fba5d1ee47b15b441662a79e8d1b35c7ecd5e327c8c32030a04bee-600.jpg
+/tmp/claude-0/s/383238380492/scratchpad/proba3/home/gdmtest/public_html/media/e6/e67316df58fba5d1ee47b15b441662a79e8d1b35c7ecd5e327c8c32030a04bee-600.webp
+/tmp/claude-0/s/383238380492/scratchpad/proba3/home/gdmtest/public_html/media/e6/e67316df58fba5d1ee47b15b441662a79e8d1b35c7ecd5e327c8c32030a04bee.webp
+/tmp/claude-0/s/383238380492/scratchpad/proba3/home/gdmtest/public_html/media/e6/e68e659971ef5b10fea52673033d03e7fd21f4bfbb33195146cdc5d7958559bb-320.webp
+/tmp/claude-0/s/383238380492/scratchpad/proba3/home/gdmtest/public_html/media/e6/e68e659971ef5b10fea52673033d03e7fd21f4bfbb33195146cdc5d7958559bb.png
+/tmp/claude-0/s/383238380492/scratchpad/proba3/home/gdmtest/public_html/media/eb/ebeaa6308b999136c51086c685faa679b6e52706e47368232d352862acfd2b83.svg
+/tmp/claude-0/s/383238380492/scratchpad/proba3/home/gdmtest/public_html/media/f3/f3f78c91a2edd6c212a1e37ab05590d2ddd0cb45df74b95076ff51dc32fe1686-32.webp
+/tmp/claude-0/s/383238380492/scratchpad/proba3/home/gdmtest/public_html/media/f3/f3f78c91a2edd6c212a1e37ab05590d2ddd0cb45df74b95076ff51dc32fe1686.png
+/tmp/claude-0/s/383238380492/scratchpad/proba3/home/gdmtest/public_html/media/fa/fa121f55bc352c0a180eb9ed83a0e14d21cd4a5a92c7946cf630729346af04a9-120.webp
+/tmp/claude-0/s/383238380492/scratchpad/proba3/home/gdmtest/public_html/media/fa/fa121f55bc352c0a180eb9ed83a0e14d21cd4a5a92c7946cf630729346af04a9.png
 
 $ curl -s -o /dev/null -w GET /media/47/47bcbfedd0be89b6cf7c3a9b028c3475c88c6bf81330d9253734aa3be7a7bef5.png → HTTP %{http_code}, %{content_type}, %{size_download} octeți\n http://127.0.0.1:8137/media/47/47bcbfedd0be89b6cf7c3a9b028c3475c88c6bf81330d9253734aa3be7a7bef5.png
 GET /media/47/47bcbfedd0be89b6cf7c3a9b028c3475c88c6bf81330d9253734aa3be7a7bef5.png → HTTP 200, image/png, 2291 octeți
 
 --- Un fișier cu conținut PHP dar extensie de imagine este refuzat de aplicație (tipul se stabilește din conținut):
 
-$ php /tmp/claude-0/s/383238380492/scratchpad/proba2/app.php /tmp/claude-0/s/383238380492/scratchpad/proba2/home/gdmtest/app-private try { app(App\Domain\Content\Services\MediaService::class)->store($argv[3], "rau.jpg"); echo "ACCEPTAT", PHP_EOL; } catch (Throwable $e) { echo "refuzat: ", $e->getMessage(), PHP_EOL; } /tmp/claude-0/s/383238380492/scratchpad/proba2/rau.jpg
+$ php /tmp/claude-0/s/383238380492/scratchpad/proba3/app.php /tmp/claude-0/s/383238380492/scratchpad/proba3/home/gdmtest/app-private try { app(App\Domain\Content\Services\MediaService::class)->store($argv[3], "rau.jpg"); echo "ACCEPTAT", PHP_EOL; } catch (Throwable $e) { echo "refuzat: ", $e->getMessage(), PHP_EOL; } /tmp/claude-0/s/383238380492/scratchpad/proba3/rau.jpg
 refuzat: Tip de fișier nepermis: text/x-php.
 
 --- Blocarea execuției de scripturi în media/ ține de regulile Apache/LiteSpeed din media/.htaccess.

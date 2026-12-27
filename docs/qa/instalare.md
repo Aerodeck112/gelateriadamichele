@@ -63,7 +63,7 @@ Ultima rulare: 21 de verdicte, toate „REUȘIT”, „Probe eșuate: 0” (`99-
 
 `tools/pachet/construieste.sh` lucrează într-o copie temporară: listă albă de directoare, `composer install --no-dev
 --optimize-autoloader`, build Vite, apoi asamblează `app-private/` + `public_html/`. Rezultă (în `dist/`):
-`gelateria-da-michele-v1.0.0-instalare.zip`, `….zip.sha256`, `….manifest.txt` (SHA-256 pentru fiecare fișier),
+`gelateria-da-michele-v1.1.0-instalare.zip`, `….zip.sha256`, `….manifest.txt` (SHA-256 pentru fiecare fișier),
 `…-TOKEN-INSTALARE.txt` (local, drepturi 600) și perechea pentru actualizare. Arhiva de instalare: 13,6 MB, 7 081 de fișiere
 verificabile prin manifest.
 
@@ -236,18 +236,18 @@ neefectuat (blocaj de lansare în `STATUS.md`).
 
 ### 3.11 Actualizare și revenire (proba 13)
 
-Pachetele de actualizare folosite sunt **de probă**: pachetul real `v1.0.0-actualizare.zip`, la care scriptul adaugă o migrare de
+Pachetele de actualizare folosite sunt **de probă**: pachetul real `v1.1.0-actualizare.zip`, la care scriptul adaugă o migrare de
 test, un marcaj în `admin.css` și un număr de versiune nou (1.0.1, respectiv 1.0.2 cu o migrare defectă).
 
 | | Rezultat |
 |---|---|
 | (a) arhivă alterată după calculul sumei | „Suma de control SHA-256 nu corespunde…”; nimic schimbat |
 | (b) pachetul de instalare pus ca actualizare | „Arhiva nu este un pachet de actualizare…”; nimic schimbat |
-| (c) 1.0.0 → 1.0.1 | backup SQL automat în `copii-cod/…/baza-inainte.sql`; mentenanță pornită (o sondă HTTP a primit 503 în timpul actualizării); 7 080 de fișiere verificate cu manifestul; cod înlocuit; **doar** `2027_01_15_000000_proba_actualizare` rulată (lotul 5); mentenanță oprită; `GET /` → 200; amprenta `.env` + media identică înainte/după; a doua rulare: „Niciun pachet de actualizare… Nu s-a făcut nimic.” |
+| (c) 1.1.0 → 1.0.1 | backup SQL automat în `copii-cod/…/baza-inainte.sql`; mentenanță pornită (o sondă HTTP a primit 503 în timpul actualizării); 7 080 de fișiere verificate cu manifestul; cod înlocuit; **doar** `2027_01_15_000000_proba_actualizare` rulată (lotul 5); mentenanță oprită; `GET /` → 200; amprenta `.env` + media identică înainte/după; a doua rulare: „Niciun pachet de actualizare… Nu s-a făcut nimic.” |
 | (d) mentenanță manuală | `GET /` → 503 cu `Retry-After: 300`; cron omis; după oprire → 200 |
-| (e) revenire 1.0.1 → 1.0.0 | codul 1.0.0 repus (`VERSION`, `admin.css`, 4 fișiere de migrare); `GET /` → 200; `.env` + media neschimbate; **baza neschimbată** (5 migrări înregistrate, tabela `proba_actualizare` încă există); a doua revenire imediată: „Nu s-a făcut nimic” |
+| (e) revenire 1.0.1 → 1.1.0 | codul 1.1.0 repus (`VERSION`, `admin.css`, 4 fișiere de migrare); `GET /` → 200; `.env` + media neschimbate; **baza neschimbată** (5 migrări înregistrate, tabela `proba_actualizare` încă există); a doua revenire imediată: „Nu s-a făcut nimic” |
 | (f) revenirea bazei | `baza-inainte.sql` importat într-o bază golită **separată** (`gdm_inst_c`): 4 migrări, fără tabela de probă, 1 utilizator |
-| (g) 1.0.0 → 1.0.2 cu migrare defectă | „Migrările au eșuat…”; codul 1.0.0 repus automat; pachet mutat în `actualizari/esuate/`; **mentenanța rămâne pornită** (503) până la `mentenanta oprit` |
+| (g) 1.1.0 → 1.0.2 cu migrare defectă | „Migrările au eșuat…”; codul 1.1.0 repus automat; pachet mutat în `actualizari/esuate/`; **mentenanța rămâne pornită** (503) până la `mentenanta oprit` |
 
 **Enunț clar despre baza de date:** revenirea repune numai codul. Starea bazei dinaintea unei actualizări se obține exclusiv prin
 importul backupului SQL făcut înaintea actualizării, iar tot ce s-a introdus după acel backup se pierde. La (f) importul a fost

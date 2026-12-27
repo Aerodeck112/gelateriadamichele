@@ -1,53 +1,53 @@
-Dispunere ca într-un cont cPanel: /tmp/claude-0/s/383238380492/scratchpad/proba2/home/gdmtest/{app-private,public_html}
+Dispunere ca într-un cont cPanel: /tmp/claude-0/s/383238380492/scratchpad/proba3/home/gdmtest/{app-private,public_html}
 
-$ bash -c cd '/tmp/claude-0/s/383238380492/scratchpad/proba2/home/gdmtest' && ls -la && ls -la public_html && ls -la app-private && ls -la app-private/instalare
+$ bash -c cd '/tmp/claude-0/s/383238380492/scratchpad/proba3/home/gdmtest' && ls -la && ls -la public_html && ls -la app-private && ls -la app-private/instalare
 total 36
-drwxr-xr-x  4 root root  4096 Dec 26 18:21 .
-drwxr-xr-x  3 root root  4096 Dec 26 18:21 ..
--rw-r--r--  1 root root   950 Dec 26 18:21 CITESTE-MA.txt
--rw-r--r--  1 root root 13828 Dec 26 18:21 MANUAL-INSTALARE.md
-drwxr-xr-x 11 root root  4096 Dec 26 18:21 app-private
-drwxr-xr-x  4 root root  4096 Dec 26 18:21 public_html
+drwxr-xr-x  4 root root  4096 Dec 27 17:44 .
+drwxr-xr-x  3 root root  4096 Dec 27 17:44 ..
+-rw-r--r--  1 root root   950 Dec 27 17:44 CITESTE-MA.txt
+-rw-r--r--  1 root root 13828 Dec 27 17:44 MANUAL-INSTALARE.md
+drwxr-xr-x 11 root root  4096 Dec 27 17:44 app-private
+drwxr-xr-x  4 root root  4096 Dec 27 17:44 public_html
 total 56
-drwxr-xr-x 4 root root  4096 Dec 26 18:21 .
-drwxr-xr-x 4 root root  4096 Dec 26 18:21 ..
--rw-r--r-- 1 root root  1359 Dec 26 18:21 .htaccess
+drwxr-xr-x 4 root root  4096 Dec 27 17:44 .
+drwxr-xr-x 4 root root  4096 Dec 27 17:44 ..
+-rw-r--r-- 1 root root  1359 Dec 27 17:44 .htaccess
 -rw-r--r-- 1 root root 10613 Dec 26 17:58 admin.css
 -rw-r--r-- 1 root root  7268 Dec 26 17:52 admin.js
-drwxr-xr-x 3 root root  4096 Dec 26 18:21 build
--rw-r--r-- 1 root root   734 Dec 26 18:21 cale-aplicatie.php
+drwxr-xr-x 3 root root  4096 Dec 27 17:44 build
+-rw-r--r-- 1 root root   734 Dec 27 17:44 cale-aplicatie.php
 -rw-r--r-- 1 root root   155 Dec 26 17:24 favicon.svg
--rw-r--r-- 1 root root  2472 Dec 26 18:21 index.php
--rw-r--r-- 1 root root   913 Dec 26 18:21 install.php
-drwxr-xr-x 2 root root  4096 Dec 26 18:21 media
-total 380
-drwxr-xr-x 11 root root   4096 Dec 26 18:21 .
-drwxr-xr-x  4 root root   4096 Dec 26 18:21 ..
--rw-r--r--  1 root root    346 Dec 26 18:21 .htaccess
--rw-r--r--  1 root root      6 Dec 26 18:21 VERSION
+-rw-r--r-- 1 root root  2472 Dec 27 17:44 index.php
+-rw-r--r-- 1 root root   913 Dec 27 17:44 install.php
+drwxr-xr-x 2 root root  4096 Dec 27 17:44 media
+total 384
+drwxr-xr-x 11 root root   4096 Dec 27 17:44 .
+drwxr-xr-x  4 root root   4096 Dec 27 17:44 ..
+-rw-r--r--  1 root root    346 Dec 27 17:44 .htaccess
+-rw-r--r--  1 root root      6 Dec 27 17:44 VERSION
 drwxr-xr-x 10 root root   4096 Dec 26 17:47 app
 -rwxr-xr-x  1 root root    425 Sep 30 13:56 artisan
 drwxr-xr-x  3 root root   4096 Sep 30 13:56 bootstrap
--rw-r--r--  1 root root   2711 Dec 26 17:06 composer.json
--rw-r--r--  1 root root 325629 Dec 26 17:06 composer.lock
+-rw-r--r--  1 root root   2750 Dec 27 15:10 composer.json
+-rw-r--r--  1 root root 329508 Dec 27 15:10 composer.lock
 drwxr-xr-x  2 root root   4096 Dec 26 17:07 config
-drwxr-xr-x  4 root root   4096 Dec 26 18:21 database
-drwxr-xr-x  2 root root   4096 Dec 26 18:21 instalare
-drwxr-xr-x  3 root root   4096 Dec 26 18:21 resources
-drwxr-xr-x  2 root root   4096 Dec 26 17:18 routes
-drwxr-xr-x  5 root root   4096 Dec 26 18:21 storage
-drwxr-xr-x 31 root root   4096 Dec 26 18:21 vendor
-total 1064
-drwxr-xr-x  2 root root   4096 Dec 26 18:21 .
-drwxr-xr-x 11 root root   4096 Dec 26 18:21 ..
--rw-r--r--  1 root root  66913 Dec 26 18:21 Instalator.php
--rw-r--r--  1 root root 979068 Dec 26 18:21 MANIFEST.sha256
--rw-r--r--  1 root root  21324 Dec 26 18:21 actualizare.php
--rw-r--r--  1 root root     72 Dec 26 18:21 token.hash
-Server de test: php -S 127.0.0.1:8137 -t public_html router.php (PID 21021), PHP 8.3.6 (cli) (built: Nov 18 2026 23:42:07) (NTS)
+drwxr-xr-x  4 root root   4096 Dec 27 17:44 database
+drwxr-xr-x  2 root root   4096 Dec 27 17:44 instalare
+drwxr-xr-x  3 root root   4096 Dec 27 17:44 resources
+drwxr-xr-x  2 root root   4096 Dec 27 15:13 routes
+drwxr-xr-x  5 root root   4096 Dec 27 17:44 storage
+drwxr-xr-x 33 root root   4096 Dec 27 17:44 vendor
+total 1072
+drwxr-xr-x  2 root root   4096 Dec 27 17:44 .
+drwxr-xr-x 11 root root   4096 Dec 27 17:44 ..
+-rw-r--r--  1 root root  66913 Dec 27 17:44 Instalator.php
+-rw-r--r--  1 root root 991084 Dec 27 17:44 MANIFEST.sha256
+-rw-r--r--  1 root root  21324 Dec 27 17:44 actualizare.php
+-rw-r--r--  1 root root     72 Dec 27 17:44 token.hash
+Server de test: php -S 127.0.0.1:8137 -t public_html router.php (PID 24717), PHP 8.3.6 (cli) (built: Nov 18 2026 23:42:07) (NTS)
 router.php (în afara pachetului) ține locul regulii de rescriere din .htaccess, pe care php -S nu o citește:
 
-$ cat /tmp/claude-0/s/383238380492/scratchpad/proba2/router.php
+$ cat /tmp/claude-0/s/383238380492/scratchpad/proba3/router.php
 <?php
 $cale = parse_url($_SERVER['REQUEST_URI'], PHP_URL_PATH);
 if ($cale !== '/' && is_file($_SERVER['DOCUMENT_ROOT'].$cale)) {

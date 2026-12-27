@@ -50,7 +50,7 @@ rsync -a "$RADACINA/resources/views" "$PRIV/resources/"
 printf '%s\n' "$VERSIUNE" > "$PRIV/VERSION"
 
 # Fișiere de dezvoltare care nu ajung în producție.
-rm -rf "$PRIV/database/factories" "$PRIV/database/seeders/DemoSeeder.php" "$PRIV/database/seeders/DatabaseSeeder.php"
+rm -rf "$PRIV/database/factories" "$PRIV/database/seeders/DemoSeeder.php" "$PRIV/database/seeders/DemoCasaSeeder.php" "$PRIV/database/seeders/DatabaseSeeder.php"
 find "$PRIV/database" -maxdepth 1 -type f \( -name '*.sqlite*' -o -name '.gitignore' \) -delete
 find "$PRIV/bootstrap/cache" -type f ! -name '.gitignore' -delete
 
@@ -120,7 +120,7 @@ verifica() { # $1 = directorul rădăcină al pachetului
         -name '.env' -o -name '.env.*' -o -name '.git' -o -name '.gitattributes' -o -name '.github' -o -name 'node_modules' \
         -o -name '*.sql' -o -name '*.sql.gz' -o -name '*.sqlite' -o -name '*.sqlite3' -o -name '*.log' -o -name '*.bak' -o -name '*.orig' \
         -o -name '*.tar' -o -name '*.tar.gz' -o -name '*.tgz' -o -name '*.zip' -o -name '*.7z' -o -name '*.rar' -o -name '*backup*' -o -name '*TOKEN*' \
-        -o -name 'phpunit.xml*' -o -name '.phpunit*' -o -name 'DemoSeeder.php' -o -name 'package.json' -o -name 'package-lock.json' -o -name 'vite.config.js' \
+        -o -name 'phpunit.xml*' -o -name '.phpunit*' -o -name 'DemoSeeder.php' -o -name 'DemoCasaSeeder.php' -o -name 'package.json' -o -name 'package-lock.json' -o -name 'vite.config.js' \
         -o -path './app-private/tests' -o -path './app-private/tools' -o -path './app-private/docs' -o -path './app-private/database/factories' \
         -o -path './app-private/public' -o -path './app-private/resources/css' -o -path './app-private/resources/js' \
         -o -path './app-private/copii-cod' -o -path './app-private/actualizari' -o -path './app-private/import' \
